@@ -1,0 +1,542 @@
+[
+ {
+  "id": "boss-algo-01",
+  "title": "Missing Number",
+  "url": "https://cses.fi/problemset/task/1083/",
+  "site": "CSES",
+  "level": 1,
+  "minutes": 20,
+  "skill": "algo-complexite"
+ },
+ {
+  "id": "boss-algo-02",
+  "title": "Maximum Subarray Sum",
+  "url": "https://cses.fi/problemset/task/1643/",
+  "site": "CSES",
+  "level": 2,
+  "minutes": 30,
+  "skill": "algo-complexite"
+ },
+ {
+  "id": "boss-algo-03",
+  "title": "Premier absent",
+  "url": "https://www.france-ioi.org/algo/task.php?idChapter=385&idTask=1173",
+  "site": "France-IOI",
+  "level": 2,
+  "minutes": 40,
+  "skill": "algo-complexite"
+ },
+ {
+  "id": "boss-algo-04",
+  "title": "Two Sum",
+  "url": "https://leetcode.com/problems/two-sum/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 20,
+  "skill": "algo-hachage"
+ },
+ {
+  "id": "boss-algo-05",
+  "title": "Registration System",
+  "url": "https://codeforces.com/problemset/problem/4/C",
+  "site": "Codeforces",
+  "level": 1,
+  "minutes": 25,
+  "skill": "algo-hachage"
+ },
+ {
+  "id": "boss-algo-06",
+  "title": "Group Anagrams",
+  "url": "https://leetcode.com/problems/group-anagrams/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 30,
+  "skill": "algo-hachage"
+ },
+ {
+  "id": "boss-algo-07",
+  "title": "Longest Consecutive Sequence",
+  "url": "https://leetcode.com/problems/longest-consecutive-sequence/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 35,
+  "skill": "algo-hachage"
+ },
+ {
+  "id": "boss-algo-08",
+  "title": "Valid Palindrome",
+  "url": "https://leetcode.com/problems/valid-palindrome/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 20,
+  "skill": "algo-deux-pointeurs"
+ },
+ {
+  "id": "boss-algo-09",
+  "title": "Ferris Wheel",
+  "url": "https://cses.fi/problemset/task/1090/",
+  "site": "CSES",
+  "level": 1,
+  "minutes": 25,
+  "skill": "algo-deux-pointeurs"
+ },
+ {
+  "id": "boss-algo-10",
+  "title": "3Sum",
+  "url": "https://leetcode.com/problems/3sum/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 40,
+  "skill": "algo-deux-pointeurs"
+ },
+ {
+  "id": "boss-algo-11",
+  "title": "Books",
+  "url": "https://codeforces.com/problemset/problem/279/B",
+  "site": "Codeforces",
+  "level": 1,
+  "minutes": 30,
+  "skill": "algo-fenetre"
+ },
+ {
+  "id": "boss-algo-12",
+  "title": "Longest Substring Without Repeating Characters",
+  "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 35,
+  "skill": "algo-fenetre"
+ },
+ {
+  "id": "boss-algo-13",
+  "title": "Permutation in String",
+  "url": "https://leetcode.com/problems/permutation-in-string/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 35,
+  "skill": "algo-fenetre"
+ },
+ {
+  "id": "boss-algo-14",
+  "title": "Matching Brackets",
+  "url": "https://exercism.org/tracks/python/exercises/matching-brackets",
+  "site": "Exercism",
+  "level": 1,
+  "minutes": 25,
+  "skill": "algo-pile"
+ },
+ {
+  "id": "boss-algo-15",
+  "title": "Min Stack",
+  "url": "https://leetcode.com/problems/min-stack/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 30,
+  "skill": "algo-pile"
+ },
+ {
+  "id": "boss-algo-16",
+  "title": "Daily Temperatures",
+  "url": "https://leetcode.com/problems/daily-temperatures/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 35,
+  "skill": "algo-pile"
+ },
+ {
+  "id": "boss-algo-17",
+  "title": "Shadows of the Knight - Episode 1",
+  "url": "https://www.codingame.com/training/medium/shadows-of-the-knight-episode-1",
+  "site": "CodinGame",
+  "level": 2,
+  "minutes": 40,
+  "skill": "algo-dichotomie"
+ },
+ {
+  "id": "boss-algo-18",
+  "title": "Search in Rotated Sorted Array",
+  "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 40,
+  "skill": "algo-dichotomie"
+ },
+ {
+  "id": "boss-algo-19",
+  "title": "Factory Machines",
+  "url": "https://cses.fi/problemset/task/1620/",
+  "site": "CSES",
+  "level": 2,
+  "minutes": 40,
+  "skill": "algo-dichotomie"
+ },
+ {
+  "id": "boss-algo-20",
+  "title": "Reverse Linked List",
+  "url": "https://leetcode.com/problems/reverse-linked-list/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 20,
+  "skill": "algo-listes-chainees"
+ },
+ {
+  "id": "boss-algo-21",
+  "title": "Linked List Cycle",
+  "url": "https://leetcode.com/problems/linked-list-cycle/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 20,
+  "skill": "algo-listes-chainees"
+ },
+ {
+  "id": "boss-algo-22",
+  "title": "Linked List",
+  "url": "https://exercism.org/tracks/python/exercises/linked-list",
+  "site": "Exercism",
+  "level": 2,
+  "minutes": 45,
+  "skill": "algo-listes-chainees"
+ },
+ {
+  "id": "boss-algo-23",
+  "title": "Maximum Depth of Binary Tree",
+  "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 20,
+  "skill": "algo-arbres"
+ },
+ {
+  "id": "boss-algo-24",
+  "title": "Binary Tree Level Order Traversal",
+  "url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 30,
+  "skill": "algo-arbres"
+ },
+ {
+  "id": "boss-algo-25",
+  "title": "Validate Binary Search Tree",
+  "url": "https://leetcode.com/problems/validate-binary-search-tree/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 35,
+  "skill": "algo-arbres"
+ },
+ {
+  "id": "boss-algo-26",
+  "title": "Kefa and Park",
+  "url": "https://codeforces.com/problemset/problem/580/C",
+  "site": "Codeforces",
+  "level": 2,
+  "minutes": 40,
+  "skill": "algo-arbres"
+ },
+ {
+  "id": "boss-algo-27",
+  "title": "Number of Islands",
+  "url": "https://leetcode.com/problems/number-of-islands/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 35,
+  "skill": "algo-graphes"
+ },
+ {
+  "id": "boss-algo-28",
+  "title": "Course Schedule",
+  "url": "https://leetcode.com/problems/course-schedule/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 40,
+  "skill": "algo-graphes"
+ },
+ {
+  "id": "boss-algo-29",
+  "title": "Labyrinth",
+  "url": "https://cses.fi/problemset/task/1193",
+  "site": "CSES",
+  "level": 2,
+  "minutes": 45,
+  "skill": "algo-graphes"
+ },
+ {
+  "id": "boss-algo-30",
+  "title": "Dwarfs standing on the shoulders of giants",
+  "url": "https://www.codingame.com/training/medium/dwarfs-standing-on-the-shoulders-of-giants",
+  "site": "CodinGame",
+  "level": 2,
+  "minutes": 35,
+  "skill": "algo-graphes"
+ },
+ {
+  "id": "boss-algo-31",
+  "title": "Kth Largest Element in a Stream",
+  "url": "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 25,
+  "skill": "algo-tas"
+ },
+ {
+  "id": "boss-algo-32",
+  "title": "Last Stone Weight",
+  "url": "https://leetcode.com/problems/last-stone-weight/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 20,
+  "skill": "algo-tas"
+ },
+ {
+  "id": "boss-algo-33",
+  "title": "Find Median from Data Stream",
+  "url": "https://leetcode.com/problems/find-median-from-data-stream/",
+  "site": "LeetCode",
+  "level": 3,
+  "minutes": 50,
+  "skill": "algo-tas"
+ },
+ {
+  "id": "boss-algo-34",
+  "title": "Tours de Hanoï",
+  "url": "https://www.france-ioi.org/algo/task.php?idChapter=526&idTask=516",
+  "site": "France-IOI",
+  "level": 1,
+  "minutes": 30,
+  "skill": "algo-recursion"
+ },
+ {
+  "id": "boss-algo-35",
+  "title": "Subsets",
+  "url": "https://leetcode.com/problems/subsets/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 35,
+  "skill": "algo-recursion"
+ },
+ {
+  "id": "boss-algo-36",
+  "title": "Chessboard and Queens",
+  "url": "https://cses.fi/problemset/task/1624/",
+  "site": "CSES",
+  "level": 3,
+  "minutes": 50,
+  "skill": "algo-recursion"
+ },
+ {
+  "id": "boss-algo-37",
+  "title": "Climbing Stairs",
+  "url": "https://leetcode.com/problems/climbing-stairs/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 20,
+  "skill": "algo-dynamique"
+ },
+ {
+  "id": "boss-algo-38",
+  "title": "Knapsack",
+  "url": "https://exercism.org/tracks/python/exercises/knapsack",
+  "site": "Exercism",
+  "level": 2,
+  "minutes": 45,
+  "skill": "algo-dynamique"
+ },
+ {
+  "id": "boss-algo-39",
+  "title": "Coin Change",
+  "url": "https://leetcode.com/problems/coin-change/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 40,
+  "skill": "algo-dynamique"
+ },
+ {
+  "id": "boss-algo-40",
+  "title": "Edit Distance",
+  "url": "https://cses.fi/problemset/task/1639",
+  "site": "CSES",
+  "level": 3,
+  "minutes": 50,
+  "skill": "algo-dynamique"
+ },
+ {
+  "id": "boss-sql-01",
+  "title": "SELECT within SELECT Tutorial",
+  "url": "https://sqlzoo.net/wiki/SELECT_within_SELECT_Tutorial",
+  "site": "SQLZoo",
+  "level": 2,
+  "minutes": 40,
+  "skill": "sql-select"
+ },
+ {
+  "id": "boss-sql-02",
+  "title": "Second Highest Salary",
+  "url": "https://leetcode.com/problems/second-highest-salary/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 20,
+  "skill": "sql-select"
+ },
+ {
+  "id": "boss-sql-03",
+  "title": "Using Null",
+  "url": "https://sqlzoo.net/wiki/Using_Null",
+  "site": "SQLZoo",
+  "level": 1,
+  "minutes": 30,
+  "skill": "sql-null"
+ },
+ {
+  "id": "boss-sql-04",
+  "title": "Customers Who Never Order",
+  "url": "https://leetcode.com/problems/customers-who-never-order/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 15,
+  "skill": "sql-null"
+ },
+ {
+  "id": "boss-sql-05",
+  "title": "SUM and COUNT",
+  "url": "https://sqlzoo.net/wiki/SUM_and_COUNT",
+  "site": "SQLZoo",
+  "level": 1,
+  "minutes": 25,
+  "skill": "sql-agregats"
+ },
+ {
+  "id": "boss-sql-06",
+  "title": "Department Highest Salary",
+  "url": "https://leetcode.com/problems/department-highest-salary/",
+  "site": "LeetCode",
+  "level": 2,
+  "minutes": 30,
+  "skill": "sql-agregats"
+ },
+ {
+  "id": "boss-sql-07",
+  "title": "The JOIN operation",
+  "url": "https://sqlzoo.net/wiki/The_JOIN_operation",
+  "site": "SQLZoo",
+  "level": 1,
+  "minutes": 40,
+  "skill": "sql-jointures"
+ },
+ {
+  "id": "boss-sql-08",
+  "title": "Page With No Likes",
+  "url": "https://datalemur.com/questions/sql-page-with-no-likes",
+  "site": "DataLemur",
+  "level": 1,
+  "minutes": 15,
+  "skill": "sql-jointures"
+ },
+ {
+  "id": "boss-sql-09",
+  "title": "Produce a list of costly bookings",
+  "url": "https://pgexercises.com/questions/joins/threejoin2.html",
+  "site": "PostgreSQL Exercises",
+  "level": 2,
+  "minutes": 30,
+  "skill": "sql-jointures"
+ },
+ {
+  "id": "boss-sql-10",
+  "title": "Produce a list of costly bookings, using a subquery",
+  "url": "https://pgexercises.com/questions/joins/tjsub.html",
+  "site": "PostgreSQL Exercises",
+  "level": 2,
+  "minutes": 30,
+  "skill": "sql-cte"
+ },
+ {
+  "id": "boss-sql-11",
+  "title": "Find the upward recommendation chain for member ID 27",
+  "url": "https://pgexercises.com/questions/recursive/getupward.html",
+  "site": "PostgreSQL Exercises",
+  "level": 3,
+  "minutes": 40,
+  "skill": "sql-cte"
+ },
+ {
+  "id": "boss-sql-12",
+  "title": "Window functions",
+  "url": "https://sqlzoo.net/wiki/Window_functions",
+  "site": "SQLZoo",
+  "level": 2,
+  "minutes": 35,
+  "skill": "sql-fenetres"
+ },
+ {
+  "id": "boss-sql-13",
+  "title": "Tweets' Rolling Averages",
+  "url": "https://datalemur.com/questions/rolling-average-tweets",
+  "site": "DataLemur",
+  "level": 2,
+  "minutes": 25,
+  "skill": "sql-fenetres"
+ },
+ {
+  "id": "boss-sql-14",
+  "title": "Department Top Three Salaries",
+  "url": "https://leetcode.com/problems/department-top-three-salaries/",
+  "site": "LeetCode",
+  "level": 3,
+  "minutes": 40,
+  "skill": "sql-fenetres"
+ },
+ {
+  "id": "boss-sql-15",
+  "title": "Calculate a rolling average of total revenue",
+  "url": "https://pgexercises.com/questions/aggregates/rollingavg.html",
+  "site": "PostgreSQL Exercises",
+  "level": 3,
+  "minutes": 45,
+  "skill": "sql-fenetres"
+ },
+ {
+  "id": "boss-sql-16",
+  "title": "Classify results into buckets",
+  "url": "https://pgexercises.com/questions/basic/classify.html",
+  "site": "PostgreSQL Exercises",
+  "level": 1,
+  "minutes": 10,
+  "skill": "sql-case-dates"
+ },
+ {
+  "id": "boss-sql-17",
+  "title": "Laptop vs Mobile Viewership",
+  "url": "https://datalemur.com/questions/laptop-mobile-viewership",
+  "site": "DataLemur",
+  "level": 1,
+  "minutes": 15,
+  "skill": "sql-case-dates"
+ },
+ {
+  "id": "boss-sql-18",
+  "title": "Rising Temperature",
+  "url": "https://leetcode.com/problems/rising-temperature/",
+  "site": "LeetCode",
+  "level": 1,
+  "minutes": 15,
+  "skill": "sql-case-dates"
+ },
+ {
+  "id": "boss-sql-19",
+  "title": "Work out the utilisation percentage for each facility by month",
+  "url": "https://pgexercises.com/questions/date/utilisationpermonth.html",
+  "site": "PostgreSQL Exercises",
+  "level": 3,
+  "minutes": 45,
+  "skill": "sql-case-dates"
+ },
+ {
+  "id": "boss-sql-20",
+  "title": "3-Minute Quiz: How Much do You Know About PostgreSQL Indexing?",
+  "url": "https://use-the-index-luke.com/3-minute-quiz/postgresql",
+  "site": "Use The Index, Luke",
+  "level": 2,
+  "minutes": 15,
+  "skill": "sql-index-transactions"
+ }
+]

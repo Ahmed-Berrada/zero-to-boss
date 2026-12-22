@@ -1,0 +1,32 @@
+[
+ {
+  "title": "Human Coders News",
+  "url": "https://news.humancoders.com/",
+  "note": "Articles de développement, en français."
+ },
+ {
+  "title": "Journal du hacker",
+  "url": "https://www.journalduhacker.net/",
+  "note": "Sélection de la communauté, en français."
+ },
+ {
+  "title": "LinuxFr.org",
+  "url": "https://linuxfr.org/",
+  "note": "Logiciel libre et système, en français."
+ },
+ {
+  "title": "Blog Ippon",
+  "url": "https://blog.ippon.fr/",
+  "note": "Data, cloud et développement, en français."
+ },
+ {
+  "title": "Hugging Face Blog",
+  "url": "https://huggingface.co/blog",
+  "note": "Modèles et outils d’IA, en anglais."
+ },
+ {
+  "title": "Simon Willison",
+  "url": "https://simonwillison.net/",
+  "note": "LLM en pratique, en anglais."
+ }
+]

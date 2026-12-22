@@ -43,7 +43,7 @@ Champs communs : `id` (`<skill>-01`…, unique), `type`, `level` (0, 1, 2), `pro
 ## Dosage par compétence
 - algo, python : 11 exercices : 2 recall, 1 mcq, 2 predict, 1 bug, 2 parsons, 1 fill, 2 code.
 - sql : 10 : 2 recall, 2 mcq, 1 bug, 2 fill, 3 sql.
-- socle : 8 : 3 recall, 4 mcq, 1 fill ou bug (`lang: "text"` pour une commande, sans `check`).
+- socle : 9 : 3 recall, 4 mcq, 2 fill ou bug. `lang: "text"` pour une commande ou un fichier, sans `check` ; `lang: "python"` avec `check` dès que le sujet s'y prête (tests, statistiques, ML, LLM).
 - entretien : 6 : 4 recall, 2 mcq.
 
 ## Règles de fond
@@ -54,3 +54,4 @@ Champs communs : `id` (`<skill>-01`…, unique), `type`, `level` (0, 1, 2), `pro
 - Français simple, tutoiement, phrases courtes. Leçon : 150 à 300 mots, au moins un exemple résolu commenté.
 - Python 3.14 standard, sans bibliothèque externe. SQL : dialecte SQLite, en signalant les différences avec PostgreSQL.
 - Tout est en `brouillon`.
+- Sources et sous-thèmes par compétence : `docs/research/sources.json` (`sources[].skills`, `topics[].skill`). `requires`, `order` et `title` : `docs/research/curriculum.json`.

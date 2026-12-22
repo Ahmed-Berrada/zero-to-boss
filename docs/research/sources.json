@@ -1,0 +1,2767 @@
+{
+ "sources": [
+  {
+   "name": "Python (fr) - FAQ : valeurs par défaut partagées",
+   "url": "https://docs.python.org/fr/3/faq/programming.html#why-are-default-values-shared-between-objects",
+   "license": "PSF-2.0 (exemples aussi en 0BSD) ; contributions de traduction versées à la PSF sous CC0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-mutabilite",
+    "py-fonctions"
+   ],
+   "note": "Note de licence de python/python-docs-fr lue. Vaut pour toutes les pages docs.python.org/fr ci-dessous. Traduction partielle."
+  },
+  {
+   "name": "Python (fr) - Modèle de données",
+   "url": "https://docs.python.org/fr/3/reference/datamodel.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-mutabilite",
+    "py-classes"
+   ]
+  },
+  {
+   "name": "Python (fr) - module copy",
+   "url": "https://docs.python.org/fr/3/library/copy.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-mutabilite"
+   ]
+  },
+  {
+   "name": "Python (fr) - Types natifs, chaînes",
+   "url": "https://docs.python.org/fr/3/builtins/stdtypes.html#text-sequence-type-str",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-chaines",
+    "py-listes-dicts"
+   ]
+  },
+  {
+   "name": "Python (fr) - Guide Unicode",
+   "url": "https://docs.python.org/fr/3/howto/unicode.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-chaines"
+   ]
+  },
+  {
+   "name": "Python (fr) - Structures de données (dont compréhensions)",
+   "url": "https://docs.python.org/fr/3/tutorial/datastructures.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-listes-dicts",
+    "py-comprehensions",
+    "algo-pile",
+    "algo-hachage"
+   ],
+   "note": "Ancre #list-comprehensions pour les compréhensions."
+  },
+  {
+   "name": "Python (fr) - Définition des fonctions",
+   "url": "https://docs.python.org/fr/3/tutorial/controlflow.html#more-on-defining-functions",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-fonctions"
+   ]
+  },
+  {
+   "name": "Python (fr) - module functools",
+   "url": "https://docs.python.org/fr/3/library/functools.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-fonctions",
+    "algo-dynamique"
+   ]
+  },
+  {
+   "name": "Python (fr) - Classes (dont générateurs)",
+   "url": "https://docs.python.org/fr/3/tutorial/classes.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-classes",
+    "py-generateurs"
+   ],
+   "note": "Ancre #generators pour les générateurs."
+  },
+  {
+   "name": "Python (fr) - Guide de programmation fonctionnelle",
+   "url": "https://docs.python.org/fr/3/howto/functional.html#generators",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-generateurs",
+    "py-comprehensions"
+   ]
+  },
+  {
+   "name": "Python (fr) - module itertools",
+   "url": "https://docs.python.org/fr/3/library/itertools.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-generateurs"
+   ],
+   "note": "Ajout. Titre encore en anglais."
+  },
+  {
+   "name": "Python (fr) - Erreurs et exceptions",
+   "url": "https://docs.python.org/fr/3/tutorial/errors.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-exceptions"
+   ]
+  },
+  {
+   "name": "Python (fr) - module collections",
+   "url": "https://docs.python.org/fr/3/library/collections.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-listes-dicts",
+    "algo-hachage",
+    "algo-fenetre",
+    "algo-pile"
+   ]
+  },
+  {
+   "name": "Python (fr) - Guide du tri",
+   "url": "https://docs.python.org/fr/3/howto/sorting.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-listes-dicts",
+    "algo-deux-pointeurs",
+    "algo-dichotomie",
+    "algo-tri"
+   ],
+   "note": "Ajout : le tri est un préalable non couvert par une compétence. Titre encore en anglais."
+  },
+  {
+   "name": "Python (fr) - module bisect",
+   "url": "https://docs.python.org/fr/3/library/bisect.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-dichotomie"
+   ]
+  },
+  {
+   "name": "Python (fr) - module heapq",
+   "url": "https://docs.python.org/fr/3/library/heapq.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-tas"
+   ]
+  },
+  {
+   "name": "Python (fr) - module unittest",
+   "url": "https://docs.python.org/fr/3/library/unittest.html",
+   "license": "PSF-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "itw-demarche",
+    "socle-tests"
+   ],
+   "note": "Ajout pour une future compétence tests."
+  },
+  {
+   "name": "pytest - premiers pas",
+   "url": "https://docs.pytest.org/en/stable/getting-started.html",
+   "license": "MIT (dépôt pytest-dev/pytest)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "itw-demarche",
+    "socle-tests"
+   ],
+   "note": "Ajout pour une future compétence tests. En anglais."
+  },
+  {
+   "name": "PEP 8",
+   "url": "https://peps.python.org/pep-0008/",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "py-fonctions",
+    "py-classes"
+   ]
+  },
+  {
+   "name": "exercism/python",
+   "url": "https://github.com/exercism/python",
+   "license": "MIT",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "py-mutabilite",
+    "py-chaines",
+    "py-listes-dicts",
+    "py-comprehensions",
+    "py-fonctions",
+    "py-classes",
+    "py-generateurs",
+    "py-exceptions",
+    "algo-recursion"
+   ],
+   "note": "Licence permissive, mais dépôt fait surtout d'énoncés : taxonomie du dossier concepts/ et liens seulement."
+  },
+  {
+   "name": "exercism/problem-specifications",
+   "url": "https://github.com/exercism/problem-specifications",
+   "license": "MIT",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-hachage",
+    "algo-dichotomie",
+    "algo-pile",
+    "py-chaines"
+   ],
+   "note": "Énoncés : noms et liens seulement."
+  },
+  {
+   "name": "satwikkansal/wtfpython",
+   "url": "https://github.com/satwikkansal/wtfpython",
+   "license": "WTFPL-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-mutabilite",
+    "py-chaines",
+    "py-fonctions",
+    "py-generateurs",
+    "py-exceptions",
+    "py-classes"
+   ],
+   "note": "Carte des pièges Python. Écrire des exemples originaux."
+  },
+  {
+   "name": "Chalarangelo/30-seconds-of-code",
+   "url": "https://github.com/Chalarangelo/30-seconds-of-code",
+   "license": "CC-BY-4.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-git",
+    "py-chaines",
+    "py-listes-dicts",
+    "py-comprehensions",
+    "py-fonctions"
+   ]
+  },
+  {
+   "name": "trekhleb/learn-python",
+   "url": "https://github.com/trekhleb/learn-python",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-chaines",
+    "py-listes-dicts",
+    "py-fonctions",
+    "py-classes",
+    "py-exceptions",
+    "py-generateurs"
+   ],
+   "note": "Contenu non parcouru en détail."
+  },
+  {
+   "name": "zedr/clean-code-python",
+   "url": "https://github.com/zedr/clean-code-python",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "py-fonctions",
+    "py-classes"
+   ]
+  },
+  {
+   "name": "learnbyexample/100_page_python_intro",
+   "url": "https://github.com/learnbyexample/100_page_python_intro",
+   "license": "Texte CC-BY-NC-SA-4.0 ; code MIT",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "py-chaines",
+    "py-listes-dicts",
+    "py-comprehensions",
+    "py-fonctions",
+    "py-exceptions"
+   ],
+   "note": "RÉTROGRADÉ : le README réserve MIT aux extraits de code."
+  },
+  {
+   "name": "dabeaz-course/practical-python",
+   "url": "https://github.com/dabeaz-course/practical-python",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "py-listes-dicts",
+    "py-fonctions",
+    "py-classes",
+    "py-generateurs",
+    "py-exceptions"
+   ]
+  },
+  {
+   "name": "futurecoder (français)",
+   "url": "https://fr.futurecoder.io/course/",
+   "license": "MIT",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "py-listes-dicts",
+    "py-chaines",
+    "py-fonctions"
+   ],
+   "note": "Exercices : lien seul. Modèle utile de Python exécuté dans le navigateur."
+  },
+  {
+   "name": "Cours de Python, Université Paris Cité - chaînes",
+   "url": "https://python.sdv.u-pariscite.fr/11_plus_sur_les_chaines_de_caracteres/",
+   "license": "CC BY-SA (version non relevée)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "py-chaines"
+   ],
+   "note": "Francophone."
+  },
+  {
+   "name": "Cours de Python, Université Paris Cité - listes",
+   "url": "https://python.sdv.u-pariscite.fr/12_plus_sur_les_listes/",
+   "license": "CC BY-SA (version non relevée)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "py-listes-dicts",
+    "py-comprehensions",
+    "py-mutabilite"
+   ]
+  },
+  {
+   "name": "Cours de Python, Université Paris Cité - fonctions",
+   "url": "https://python.sdv.u-pariscite.fr/13_plus_sur_les_fonctions/",
+   "license": "CC BY-SA (version non relevée)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "py-fonctions",
+    "algo-recursion"
+   ]
+  },
+  {
+   "name": "Cours de Python, Université Paris Cité - classes",
+   "url": "https://python.sdv.u-pariscite.fr/23_avoir_la_classe_avec_les_objets/",
+   "license": "CC BY-SA (version non relevée)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "py-classes"
+   ]
+  },
+  {
+   "name": "PCEP-30-03 - syllabus officiel",
+   "url": "https://pythoninstitute.org/pcep-exam-syllabus",
+   "license": "Propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "py-listes-dicts",
+    "py-chaines",
+    "py-fonctions",
+    "py-exceptions",
+    "py-mutabilite"
+   ]
+  },
+  {
+   "name": "PCAP-31-04 - syllabus officiel",
+   "url": "https://pythoninstitute.org/pcap-exam-syllabus",
+   "license": "Propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "py-classes",
+    "py-exceptions",
+    "py-chaines",
+    "py-comprehensions",
+    "py-fonctions",
+    "socle-git"
+   ]
+  },
+  {
+   "name": "PCAD-31-02 - syllabus officiel (data)",
+   "url": "https://pythoninstitute.org/pcad-exam-syllabus",
+   "license": "Propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-select",
+    "sql-jointures",
+    "sql-agregats",
+    "py-listes-dicts",
+    "socle-ml"
+   ]
+  },
+  {
+   "name": "OpenDSA - analyse asymptotique",
+   "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html",
+   "license": "MIT (MIT-license.txt du dépôt)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-complexite"
+   ],
+   "note": "Vaut pour toutes les pages OpenDSA ci-dessous. En anglais."
+  },
+  {
+   "name": "OpenDSA - hachage",
+   "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/HashIntro.html",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-hachage"
+   ]
+  },
+  {
+   "name": "OpenDSA - piles",
+   "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/StackArray.html",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-pile"
+   ]
+  },
+  {
+   "name": "OpenDSA - listes chaînées",
+   "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/ListLinked.html",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-listes-chainees"
+   ]
+  },
+  {
+   "name": "OpenDSA - parcours d'arbres binaires",
+   "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BinaryTreeTraversal.html",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-arbres",
+    "algo-recursion"
+   ]
+  },
+  {
+   "name": "OpenDSA - arbres binaires de recherche",
+   "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BST.html",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-arbres"
+   ],
+   "note": "Ajout."
+  },
+  {
+   "name": "OpenDSA - tas et files de priorité",
+   "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/Heaps.html",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-tas"
+   ]
+  },
+  {
+   "name": "OpenDSA - implémentation de la récursion",
+   "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/StackRecur.html",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-recursion",
+    "algo-pile"
+   ]
+  },
+  {
+   "name": "OpenDSA - parcours de graphes",
+   "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/GraphTraversal.html",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-graphes"
+   ]
+  },
+  {
+   "name": "TheAlgorithms/Python",
+   "url": "https://github.com/TheAlgorithms/Python",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-dichotomie",
+    "algo-listes-chainees",
+    "algo-arbres",
+    "algo-graphes",
+    "algo-tas",
+    "algo-hachage",
+    "algo-pile",
+    "algo-recursion",
+    "algo-dynamique"
+   ],
+   "note": "Implémentations à relire. Exclure project_euler/ et tout énoncé."
+  },
+  {
+   "name": "keon/algorithms",
+   "url": "https://github.com/keon/algorithms",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-pile",
+    "algo-tas",
+    "algo-arbres",
+    "algo-graphes",
+    "algo-dynamique"
+   ],
+   "note": "Code seul ; ignorer les énoncés en commentaire."
+  },
+  {
+   "name": "trekhleb/javascript-algorithms",
+   "url": "https://github.com/trekhleb/javascript-algorithms",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-complexite",
+    "algo-hachage",
+    "algo-listes-chainees",
+    "algo-arbres",
+    "algo-graphes",
+    "algo-tas",
+    "algo-dynamique"
+   ]
+  },
+  {
+   "name": "yangshun/tech-interview-handbook",
+   "url": "https://github.com/yangshun/tech-interview-handbook",
+   "license": "MIT ; le README ne parle que du code",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-complexite",
+    "algo-hachage",
+    "algo-pile",
+    "algo-dichotomie",
+    "algo-listes-chainees",
+    "algo-arbres",
+    "algo-graphes",
+    "algo-tas",
+    "algo-recursion",
+    "algo-dynamique",
+    "itw-presentation",
+    "itw-star",
+    "itw-demarche"
+   ],
+   "note": "RÉTROGRADÉ : portée sur la prose ambiguë. Exclure les listes de questions et les pages par entreprise."
+  },
+  {
+   "name": "jwasham/coding-interview-university",
+   "url": "https://github.com/jwasham/coding-interview-university",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-complexite",
+    "algo-hachage",
+    "algo-pile",
+    "algo-dichotomie",
+    "algo-listes-chainees",
+    "algo-arbres",
+    "algo-graphes",
+    "algo-tas",
+    "algo-recursion",
+    "algo-dynamique"
+   ]
+  },
+  {
+   "name": "donnemartin/interactive-coding-challenges",
+   "url": "https://github.com/donnemartin/interactive-coding-challenges",
+   "license": "Apache-2.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-pile",
+    "algo-listes-chainees",
+    "algo-arbres",
+    "algo-graphes",
+    "algo-recursion",
+    "algo-dynamique"
+   ],
+   "note": "Énoncés d'entretien : sujets et liens seulement."
+  },
+  {
+   "name": "seanprashad/leetcode-patterns",
+   "url": "https://github.com/seanprashad/leetcode-patterns",
+   "license": "CC-BY-NC-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-deux-pointeurs",
+    "algo-fenetre",
+    "algo-pile",
+    "algo-dichotomie",
+    "algo-tas",
+    "algo-graphes",
+    "algo-dynamique"
+   ],
+   "note": "Noms de motifs seulement, jamais la liste de problèmes."
+  },
+  {
+   "name": "cp-algorithms - recherche dichotomique",
+   "url": "https://cp-algorithms.com/num_methods/binary_search.html",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-dichotomie"
+   ]
+  },
+  {
+   "name": "cp-algorithms - pile et file à minimum",
+   "url": "https://cp-algorithms.com/data_structures/stack_queue_modification.html",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-pile",
+    "algo-fenetre"
+   ]
+  },
+  {
+   "name": "cp-algorithms - détection de cycle",
+   "url": "https://cp-algorithms.com/others/tortoise_and_hare.html",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-listes-chainees",
+    "algo-deux-pointeurs"
+   ]
+  },
+  {
+   "name": "cp-algorithms - parcours en largeur",
+   "url": "https://cp-algorithms.com/graph/breadth-first-search.html",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-graphes"
+   ]
+  },
+  {
+   "name": "cp-algorithms - introduction à la programmation dynamique",
+   "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-dynamique"
+   ]
+  },
+  {
+   "name": "USACO Guide - Two Pointers",
+   "url": "https://usaco.guide/silver/two-pointers",
+   "license": "CC-BY-NC-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-deux-pointeurs"
+   ]
+  },
+  {
+   "name": "USACO Guide - Sliding Window",
+   "url": "https://usaco.guide/gold/sliding-window",
+   "license": "CC-BY-NC-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-fenetre"
+   ],
+   "note": "Parfois au-dessus du niveau junior."
+  },
+  {
+   "name": "Wikipédia - Analyse de la complexité des algorithmes",
+   "url": "https://fr.wikipedia.org/wiki/Analyse_de_la_complexit%C3%A9_des_algorithmes",
+   "license": "CC BY-SA",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-complexite"
+   ]
+  },
+  {
+   "name": "Wikipédia - Table de hachage",
+   "url": "https://fr.wikipedia.org/wiki/Table_de_hachage",
+   "license": "CC BY-SA",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-hachage"
+   ]
+  },
+  {
+   "name": "Wikipédia - Recherche dichotomique",
+   "url": "https://fr.wikipedia.org/wiki/Recherche_dichotomique",
+   "license": "CC BY-SA",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-dichotomie"
+   ]
+  },
+  {
+   "name": "Wikipédia - Liste chaînée",
+   "url": "https://fr.wikipedia.org/wiki/Liste_cha%C3%AEn%C3%A9e",
+   "license": "CC BY-SA",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-listes-chainees"
+   ]
+  },
+  {
+   "name": "Wikipédia - Tas binaire",
+   "url": "https://fr.wikipedia.org/wiki/Tas_binaire",
+   "license": "CC BY-SA",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-tas"
+   ]
+  },
+  {
+   "name": "Terminale NSI (G. Lassus) - listes, piles, files",
+   "url": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.1_Listes_Piles_Files/cours/",
+   "license": "CC BY-SA (version non relevée)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-pile",
+    "algo-listes-chainees"
+   ],
+   "note": "Francophone."
+  },
+  {
+   "name": "Terminale NSI (G. Lassus) - arbres",
+   "url": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.3_Arbres/cours/",
+   "license": "CC BY-SA (version non relevée)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-arbres"
+   ]
+  },
+  {
+   "name": "Terminale NSI (G. Lassus) - graphes",
+   "url": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.4_Graphes/cours/",
+   "license": "CC BY-SA (version non relevée)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-graphes"
+   ]
+  },
+  {
+   "name": "Terminale NSI (G. Lassus) - récursivité",
+   "url": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/",
+   "license": "CC BY-SA (version non relevée)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-recursion"
+   ]
+  },
+  {
+   "name": "Terminale NSI (G. Lassus) - programmation dynamique",
+   "url": "https://glassus.github.io/terminale_nsi/T3_Algorithmique/3.2_Programmation_dynamique/cours/",
+   "license": "CC BY-SA (version non relevée)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-dynamique"
+   ]
+  },
+  {
+   "name": "Programme officiel NSI terminale (PDF)",
+   "url": "https://eduscol.education.gouv.fr/sites/default/files/document/spe247annexe1158933pdf-89502.pdf",
+   "license": "non relevée",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-pile",
+    "algo-hachage",
+    "algo-arbres",
+    "algo-graphes",
+    "algo-recursion",
+    "algo-dynamique",
+    "sql-select",
+    "sql-jointures"
+   ],
+   "note": "Vocabulaire français de référence. PDF accessible, pas lu en entier."
+  },
+  {
+   "name": "CodEx - le code par les exercices",
+   "url": "https://codex.forge.apps.education.fr/",
+   "license": "CC-BY-SA-4.0 (contenus)",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "algo-hachage",
+    "algo-pile",
+    "algo-arbres",
+    "algo-graphes",
+    "algo-recursion",
+    "algo-dynamique",
+    "py-listes-dicts",
+    "py-chaines"
+   ],
+   "note": "Défis externes francophones : bon candidat pour les boss."
+  },
+  {
+   "name": "e-nsi - exercices pratiques",
+   "url": "https://e-nsi.gitlab.io/pratique/",
+   "license": "CC-BY-NC-SA-4.0",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "algo-recursion",
+    "algo-hachage",
+    "py-listes-dicts"
+   ],
+   "note": "Défis externes francophones."
+  },
+  {
+   "name": "France-IOI",
+   "url": "https://www.france-ioi.org/",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "algo-complexite",
+    "algo-graphes",
+    "algo-dynamique"
+   ],
+   "note": "Défis externes francophones avec évaluation automatique ; accueil seul vérifié."
+  },
+  {
+   "name": "SQLite - SELECT",
+   "url": "https://www.sqlite.org/lang_select.html",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-select",
+    "sql-jointures",
+    "sql-agregats"
+   ]
+  },
+  {
+   "name": "SQLite - NULL",
+   "url": "https://www.sqlite.org/nulls.html",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-null"
+   ]
+  },
+  {
+   "name": "SQLite - agrégats",
+   "url": "https://www.sqlite.org/lang_aggfunc.html",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-agregats"
+   ]
+  },
+  {
+   "name": "SQLite - clause WITH",
+   "url": "https://www.sqlite.org/lang_with.html",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-cte"
+   ]
+  },
+  {
+   "name": "SQLite - fonctions de fenêtre",
+   "url": "https://www.sqlite.org/windowfunctions.html",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-fenetres"
+   ]
+  },
+  {
+   "name": "SQLite - CASE",
+   "url": "https://www.sqlite.org/lang_expr.html#the_case_expression",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-case-dates"
+   ]
+  },
+  {
+   "name": "SQLite - dates et heures",
+   "url": "https://www.sqlite.org/lang_datefunc.html",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-case-dates"
+   ],
+   "note": "Syntaxe propre à SQLite : signaler l'écart avec PostgreSQL."
+  },
+  {
+   "name": "SQLite - planification et index",
+   "url": "https://www.sqlite.org/queryplanner.html",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-index-transactions"
+   ]
+  },
+  {
+   "name": "SQLite - EXPLAIN QUERY PLAN",
+   "url": "https://www.sqlite.org/eqp.html",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-index-transactions"
+   ],
+   "note": "Ajout : utilisable directement si les exercices tournent sous SQLite."
+  },
+  {
+   "name": "SQLite - transactions",
+   "url": "https://www.sqlite.org/lang_transaction.html",
+   "license": "Domaine public",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-index-transactions"
+   ]
+  },
+  {
+   "name": "PostgreSQL (fr) - expressions de table",
+   "url": "https://docs.postgresql.fr/current/queries-table-expressions.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-select",
+    "sql-jointures",
+    "sql-agregats"
+   ],
+   "note": "RÉTROGRADÉ, comme toutes les pages docs.postgresql.fr ci-dessous, faute de licence claire sur la traduction."
+  },
+  {
+   "name": "PostgreSQL (fr) - jointures",
+   "url": "https://docs.postgresql.fr/current/tutorial-join.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-jointures"
+   ]
+  },
+  {
+   "name": "PostgreSQL (fr) - agrégats",
+   "url": "https://docs.postgresql.fr/current/tutorial-agg.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-agregats"
+   ]
+  },
+  {
+   "name": "PostgreSQL (fr) - comparaisons et NULL",
+   "url": "https://docs.postgresql.fr/current/functions-comparison.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-null"
+   ]
+  },
+  {
+   "name": "PostgreSQL (fr) - requêtes WITH",
+   "url": "https://docs.postgresql.fr/current/queries-with.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-cte"
+   ]
+  },
+  {
+   "name": "PostgreSQL (fr) - fenêtrage",
+   "url": "https://docs.postgresql.fr/current/tutorial-window.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-fenetres"
+   ]
+  },
+  {
+   "name": "PostgreSQL (fr) - CASE, COALESCE, NULLIF",
+   "url": "https://docs.postgresql.fr/current/functions-conditional.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-case-dates",
+    "sql-null"
+   ]
+  },
+  {
+   "name": "PostgreSQL (fr) - dates et heures",
+   "url": "https://docs.postgresql.fr/current/functions-datetime.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-case-dates"
+   ],
+   "note": "Ajout."
+  },
+  {
+   "name": "PostgreSQL (fr) - index",
+   "url": "https://docs.postgresql.fr/current/indexes.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-index-transactions"
+   ]
+  },
+  {
+   "name": "PostgreSQL (fr) - utiliser EXPLAIN",
+   "url": "https://docs.postgresql.fr/current/using-explain.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-index-transactions"
+   ],
+   "note": "Ajout."
+  },
+  {
+   "name": "PostgreSQL (fr) - isolation des transactions",
+   "url": "https://docs.postgresql.fr/current/transaction-iso.html",
+   "license": "Licence PostgreSQL ; droits de la traduction non vérifiés",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-index-transactions"
+   ]
+  },
+  {
+   "name": "swcarpentry/sql-novice-survey",
+   "url": "https://github.com/swcarpentry/sql-novice-survey",
+   "license": "CC-BY-4.0 (contenu pédagogique, version confirmée)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-select",
+    "sql-null",
+    "sql-agregats",
+    "sql-jointures"
+   ],
+   "note": "Ne pas reprendre les exercices."
+  },
+  {
+   "name": "datacarpentry/sql-ecology-lesson",
+   "url": "https://github.com/datacarpentry/sql-ecology-lesson",
+   "license": "CC-BY-4.0 (contenu pédagogique, version confirmée)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-select",
+    "sql-agregats",
+    "sql-jointures"
+   ]
+  },
+  {
+   "name": "bobbyiliev/introduction-to-sql",
+   "url": "https://github.com/bobbyiliev/introduction-to-sql",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-select",
+    "sql-jointures",
+    "sql-agregats"
+   ],
+   "note": "Contenu non parcouru."
+  },
+  {
+   "name": "jpwhite3/northwind-SQLite3",
+   "url": "https://github.com/jpwhite3/northwind-SQLite3",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-jointures",
+    "sql-agregats",
+    "sql-cte",
+    "sql-fenetres",
+    "sql-case-dates"
+   ],
+   "note": "Jeu de données pour exercices originaux."
+  },
+  {
+   "name": "lerocha/chinook-database",
+   "url": "https://github.com/lerocha/chinook-database",
+   "license": "MIT (texte de LICENSE.md lu ; non détectée par l'API)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "sql-jointures",
+    "sql-agregats",
+    "sql-fenetres",
+    "sql-case-dates"
+   ],
+   "note": "PROMU : licence levée. Jeu de données alternatif."
+  },
+  {
+   "name": "PostgreSQL Exercises (site et dépôt AlisdairO/pgexercises)",
+   "url": "https://pgexercises.com/",
+   "license": "Code BSD ; questions/ en CC BY-SA (LICENSE lu)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-select",
+    "sql-jointures",
+    "sql-agregats",
+    "sql-cte",
+    "sql-fenetres",
+    "sql-case-dates"
+   ],
+   "note": "Doublon site/dépôt fusionné. Défi externe à lier, questions jamais reprises."
+  },
+  {
+   "name": "Dalibo - Initiation au langage SQL",
+   "url": "https://public.dalibo.com/exports/formation/manuels/formations/dev1/dev1.handout.html",
+   "license": "CC BY-NC-SA 2.0 FR",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-select",
+    "sql-null",
+    "sql-agregats",
+    "sql-jointures",
+    "sql-case-dates"
+   ],
+   "note": "Francophone."
+  },
+  {
+   "name": "Use The Index, Luke (fr)",
+   "url": "https://use-the-index-luke.com/fr/sql/anatomie-dun-index",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "sql-index-transactions"
+   ]
+  },
+  {
+   "name": "SQL.sh - jointures",
+   "url": "https://sql.sh/cours/jointures",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "sql-jointures"
+   ]
+  },
+  {
+   "name": "Wikipédia - Propriétés ACID",
+   "url": "https://fr.wikipedia.org/wiki/Propri%C3%A9t%C3%A9s_ACID",
+   "license": "CC BY-SA",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-index-transactions"
+   ]
+  },
+  {
+   "name": "sql-exercices.github.io",
+   "url": "https://github.com/sql-exercices/sql-exercices.github.io",
+   "license": "MIT",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "sql-select",
+    "sql-jointures",
+    "sql-agregats"
+   ],
+   "note": "Exercices francophones ; contenu non parcouru."
+  },
+  {
+   "name": "Oracle 1Z0-171 - page officielle (Japon)",
+   "url": "https://www.oracle.com/jp/education/certification/certification-exam-list/1z0-171-exam/",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "sql-select"
+   ],
+   "note": "Retestée : répond 200, titre « Oracle AI Database 26ai SQL Associate ». Page en japonais, poids non lus."
+  },
+  {
+   "name": "Microsoft DP-900 - guide d'étude officiel",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-900",
+   "license": "Propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-select",
+    "sql-jointures",
+    "sql-index-transactions",
+    "socle-cloud"
+   ]
+  },
+  {
+   "name": "Databricks Data Engineer Associate - guide officiel",
+   "url": "https://www.databricks.com/sites/default/files/2026-10/Databricks-Certified-Data-Engineer-Associate-Exam-Guide-August-2026.pdf",
+   "license": "non relevée, traiter comme propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-jointures",
+    "sql-agregats",
+    "sql-null",
+    "socle-git"
+   ],
+   "note": "Ne pas reprendre d'éventuelles questions d'exemple."
+  },
+  {
+   "name": "Databricks Data Analyst Associate",
+   "url": "https://www.databricks.com/learn/certification/data-analyst-associate",
+   "license": "non relevée, traiter comme propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-select",
+    "sql-agregats",
+    "sql-jointures",
+    "sql-index-transactions"
+   ]
+  },
+  {
+   "name": "eficode-academy/git-katas",
+   "url": "https://github.com/eficode-academy/git-katas",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-git"
+   ],
+   "note": "Carte de sujets ; écrire des scénarios originaux."
+  },
+  {
+   "name": "swcarpentry/git-novice",
+   "url": "https://github.com/swcarpentry/git-novice",
+   "license": "CC-BY-4.0 (contenu pédagogique, version confirmée)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-git"
+   ]
+  },
+  {
+   "name": "GitHub Docs (fr) - flux GitHub",
+   "url": "https://docs.github.com/fr/get-started/using-github/github-flow",
+   "license": "CC-BY-4.0 (dépôt github/docs)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-git"
+   ],
+   "note": "Ajout : branche, demande de fusion, revue. En français et compatible."
+  },
+  {
+   "name": "Git - git-rebase (fr)",
+   "url": "https://git-scm.com/docs/git-rebase/fr",
+   "license": "non identifiée (NOASSERTION pour git/git)",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "socle-git"
+   ],
+   "note": "Ajout."
+  },
+  {
+   "name": "Pro Git (fr) - branches et fusions",
+   "url": "https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Branches-et-fusions%C2%A0%3A-les-bases",
+   "license": "CC-BY-NC-SA-3.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-git"
+   ]
+  },
+  {
+   "name": "Pro Git (fr) - reset démystifié",
+   "url": "https://git-scm.com/book/fr/v2/Utilitaires-Git-Reset-d%C3%A9mystifi%C3%A9",
+   "license": "CC-BY-NC-SA-3.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-git"
+   ]
+  },
+  {
+   "name": "Learn Git Branching (fr)",
+   "url": "https://learngitbranching.js.org/?locale=fr_FR",
+   "license": "MIT",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "socle-git"
+   ],
+   "note": "Pratique externe interactive. Doublon avec le dépôt fusionné."
+  },
+  {
+   "name": "GitHub Foundations GH-900 - guide officiel",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-900",
+   "license": "Propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-git"
+   ]
+  },
+  {
+   "name": "linkedin/school-of-sre",
+   "url": "https://github.com/linkedin/school-of-sre",
+   "license": "CC-BY-4.0 (LICENSE lu)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-linux",
+    "socle-git",
+    "socle-http",
+    "socle-conteneurs",
+    "sql-index-transactions"
+   ],
+   "note": "Sommaire désormais contrôlé : level101 contient linux_basics, git, linux_networking (dns, http, tcp), databases_sql (dont performance), security ; level102 contient conteneurs et CI/CD. Meilleure source unique pour le socle."
+  },
+  {
+   "name": "alex/what-happens-when",
+   "url": "https://github.com/alex/what-happens-when",
+   "license": "CC0 (déclarée dans le README)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-http"
+   ]
+  },
+  {
+   "name": "MDN (fr) - aperçu de HTTP",
+   "url": "https://developer.mozilla.org/fr/docs/Web/HTTP/Guides/Overview",
+   "license": "CC-BY-SA-2.5 (textes)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-http"
+   ]
+  },
+  {
+   "name": "MDN (fr) - codes de statut",
+   "url": "https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Status",
+   "license": "CC-BY-SA-2.5 (textes)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-http"
+   ]
+  },
+  {
+   "name": "MDN (fr) - méthodes HTTP",
+   "url": "https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Methods",
+   "license": "CC-BY-SA-2.5 (textes)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-http"
+   ]
+  },
+  {
+   "name": "MDN (fr) - CORS",
+   "url": "https://developer.mozilla.org/fr/docs/Web/HTTP/Guides/CORS",
+   "license": "CC-BY-SA-2.5 (textes)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-http"
+   ]
+  },
+  {
+   "name": "RFC 9110 - sémantique HTTP",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "socle-http"
+   ],
+   "note": "Ajout : norme de référence pour trancher méthodes, idempotence et statuts."
+  },
+  {
+   "name": "OWASP Top 10 (2025)",
+   "url": "https://top10.owasp.org/2025/",
+   "license": "CC-BY-SA-4.0 (LICENSE lu)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-http"
+   ],
+   "note": "Ajout pour une future compétence sécurité web."
+  },
+  {
+   "name": "OWASP Cheat Sheet - injection SQL",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "sql-select"
+   ],
+   "note": "Ajout : requêtes paramétrées."
+  },
+  {
+   "name": "swcarpentry/shell-novice",
+   "url": "https://github.com/swcarpentry/shell-novice",
+   "license": "CC-BY-4.0 (contenu pédagogique, version confirmée)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-linux"
+   ]
+  },
+  {
+   "name": "tldr-pages/tldr",
+   "url": "https://github.com/tldr-pages/tldr",
+   "license": "CC-BY-4.0 (pages) ; MIT (scripts/)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-linux",
+    "socle-git",
+    "socle-conteneurs"
+   ],
+   "note": "Le dossier français pages.fr/common existe et contient 615 entrées."
+  },
+  {
+   "name": "bobbyiliev/introduction-to-bash-scripting",
+   "url": "https://github.com/bobbyiliev/introduction-to-bash-scripting",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-linux"
+   ],
+   "note": "Contenu non parcouru."
+  },
+  {
+   "name": "L'art de la ligne de commande (fr)",
+   "url": "https://github.com/jlevy/the-art-of-command-line/blob/master/README-fr.md",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-linux"
+   ]
+  },
+  {
+   "name": "Wikipédia - Permissions UNIX",
+   "url": "https://fr.wikipedia.org/wiki/Permissions_UNIX",
+   "license": "CC BY-SA",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-linux"
+   ]
+  },
+  {
+   "name": "trimstray/test-your-sysadmin-skills",
+   "url": "https://github.com/trimstray/test-your-sysadmin-skills",
+   "license": "MIT",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-linux",
+    "socle-http"
+   ],
+   "note": "Questions-réponses : thèmes seulement."
+  },
+  {
+   "name": "LPI Linux Essentials - objectifs officiels",
+   "url": "https://www.lpi.org/our-certifications/exam-010-objectives/",
+   "license": "Propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-linux",
+    "socle-http"
+   ]
+  },
+  {
+   "name": "bregman-arie/devops-exercises",
+   "url": "https://github.com/bregman-arie/devops-exercises",
+   "license": "Creative Commons BY-NC-ND : clauses non commerciale et sans adaptation lues ; numéro de version non affiché",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-git",
+    "socle-linux",
+    "socle-conteneurs",
+    "socle-cloud",
+    "socle-http"
+   ],
+   "note": "Noms de thèmes seulement."
+  },
+  {
+   "name": "jpetazzo/container.training",
+   "url": "https://github.com/jpetazzo/container.training",
+   "license": "Supports CC-BY-4.0 ; code Apache-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-conteneurs"
+   ]
+  },
+  {
+   "name": "Docker - cache de construction",
+   "url": "https://docs.docker.com/build/cache/",
+   "license": "Apache-2.0 (dépôt docker/docs)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-conteneurs"
+   ]
+  },
+  {
+   "name": "Docker - volumes",
+   "url": "https://docs.docker.com/engine/storage/volumes/",
+   "license": "Apache-2.0 (dépôt docker/docs)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-conteneurs"
+   ],
+   "note": "Ajout."
+  },
+  {
+   "name": "Docker Learn - qu'est-ce qu'un conteneur",
+   "url": "https://docs.docker.com/learn/content/what-is-a-container/",
+   "license": "Appartenance de cette section au dépôt Apache-2.0 non confirmée",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-conteneurs"
+   ],
+   "note": "RÉTROGRADÉ par prudence."
+  },
+  {
+   "name": "Kubernetes (fr) - vue d'ensemble",
+   "url": "https://kubernetes.io/fr/docs/concepts/overview/",
+   "license": "CC-BY-4.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-conteneurs"
+   ],
+   "note": "Doublon avec kubernetes/website fusionné."
+  },
+  {
+   "name": "CNCF curriculum - KCNA",
+   "url": "https://github.com/cncf/curriculum",
+   "license": "CC-BY-4.0 (README ; non détectée par l'API)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-conteneurs",
+    "socle-cloud"
+   ]
+  },
+  {
+   "name": "Docker Certified Associate - guide v1.5",
+   "url": "https://a.storyblok.com/f/146871/x/2001ce939c/docker-study-guide_v1-5-jan-2025.pdf",
+   "license": "non relevée, traiter comme propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-conteneurs"
+   ],
+   "note": "Garder images, réseau, volumes ; Swarm et UCP datés."
+  },
+  {
+   "name": "Stéphane Robert - formation Docker (fr)",
+   "url": "https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/docker/",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "socle-conteneurs",
+    "socle-linux"
+   ]
+  },
+  {
+   "name": "NIST SP 800-145",
+   "url": "https://csrc.nist.gov/pubs/sp/800/145/final",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "socle-cloud"
+   ],
+   "note": "Définition neutre du cloud."
+  },
+  {
+   "name": "MicrosoftDocs/learn",
+   "url": "https://github.com/MicrosoftDocs/learn",
+   "license": "CC-BY-4.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-cloud",
+    "socle-ml",
+    "socle-git"
+   ],
+   "note": "Exclure les quiz. La licence du dépôt ne s'étend pas aux guides d'étude du site."
+  },
+  {
+   "name": "open-guides/og-aws",
+   "url": "https://github.com/open-guides/og-aws",
+   "license": "CC-BY-4.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-cloud"
+   ],
+   "note": "Dernier push août 2024 : revérifier chaque fait."
+  },
+  {
+   "name": "donnemartin/system-design-primer",
+   "url": "https://github.com/donnemartin/system-design-primer",
+   "license": "CC-BY-4.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-http",
+    "socle-cloud",
+    "sql-index-transactions"
+   ],
+   "note": "Se limiter aux bases."
+  },
+  {
+   "name": "The Twelve-Factor App (fr)",
+   "url": "https://12factor.net/fr/",
+   "license": "MIT (dépôt heroku/12factor)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-cloud",
+    "socle-conteneurs"
+   ],
+   "note": "Ajout francophone : configuration, journaux, processus sans état. Rattachement de la traduction au dépôt non contrôlé en détail."
+  },
+  {
+   "name": "AWS (fr) - responsabilité partagée",
+   "url": "https://aws.amazon.com/fr/compliance/shared-responsibility-model/",
+   "license": "Propriétaire",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "socle-cloud"
+   ]
+  },
+  {
+   "name": "AZ-900 - guide d'étude officiel (fr)",
+   "url": "https://learn.microsoft.com/fr-fr/credentials/certifications/resources/study-guides/az-900",
+   "license": "Propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-cloud"
+   ],
+   "note": "Doublon avec la version anglaise fusionné."
+  },
+  {
+   "name": "AWS CLF-C02 - guide officiel",
+   "url": "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html",
+   "license": "CC-BY-SA-4.0 selon les conditions générales AWS",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-cloud"
+   ]
+  },
+  {
+   "name": "Google Cloud Digital Leader - guide officiel",
+   "url": "https://services.google.com/fh/files/misc/cloud_digital_leader_exam_guide_english.pdf",
+   "license": "non relevée, traiter comme propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-cloud",
+    "socle-ml"
+   ]
+  },
+  {
+   "name": "MOOC scikit-learn (Inria)",
+   "url": "https://inria.github.io/scikit-learn-mooc/",
+   "license": "CC-BY-4.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml"
+   ],
+   "note": "Doublon avec le dépôt fusionné. Ne pas reprendre les quiz."
+  },
+  {
+   "name": "Google ML Crash Course (fr) - surapprentissage",
+   "url": "https://developers.google.com/machine-learning/crash-course/overfitting?hl=fr",
+   "license": "CC-BY-4.0 (code Apache-2.0)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml"
+   ]
+  },
+  {
+   "name": "Google ML Crash Course (fr) - précision, rappel",
+   "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=fr",
+   "license": "CC-BY-4.0 (lue sur une page voisine du cours)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml"
+   ]
+  },
+  {
+   "name": "scikit-learn - validation croisée",
+   "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+   "license": "BSD-3-Clause",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml"
+   ]
+  },
+  {
+   "name": "scikit-learn - métriques",
+   "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+   "license": "BSD-3-Clause",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml"
+   ]
+  },
+  {
+   "name": "scikit-learn - pièges courants",
+   "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+   "license": "BSD-3-Clause",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml"
+   ],
+   "note": "Fuite de données."
+  },
+  {
+   "name": "Pense-bêtes ML Stanford CS 229 (français)",
+   "url": "https://github.com/afshinea/stanford-cs-229-machine-learning",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml",
+    "socle-stats"
+   ],
+   "note": "Version française confirmée : dossier fr/ avec 7 PDF (supervisé, non supervisé, profond, astuces, probabilités, algèbre)."
+  },
+  {
+   "name": "Hugging Face - cours LLM (fr)",
+   "url": "https://huggingface.co/learn/llm-course/fr/chapter1/1",
+   "license": "Apache-2.0 (dépôt huggingface/course)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml",
+    "socle-llm"
+   ],
+   "note": "Ajout : bases des transformers et LLM en français. Exclure les quiz."
+  },
+  {
+   "name": "Hugging Face Cookbook - évaluation d'un RAG",
+   "url": "https://huggingface.co/learn/cookbook/rag_evaluation",
+   "license": "Apache-2.0 (dépôt huggingface/cookbook)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml",
+    "socle-llm"
+   ],
+   "note": "Ajout pour une future compétence LLM/RAG. En anglais."
+  },
+  {
+   "name": "mlabonne/llm-course",
+   "url": "https://github.com/mlabonne/llm-course",
+   "license": "Apache-2.0",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml",
+    "socle-llm"
+   ]
+  },
+  {
+   "name": "microsoft/ML-For-Beginners",
+   "url": "https://github.com/microsoft/ML-For-Beginners",
+   "license": "MIT",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml"
+   ],
+   "note": "Exclure les quiz."
+  },
+  {
+   "name": "pandas - groupby",
+   "url": "https://pandas.pydata.org/docs/user_guide/groupby.html",
+   "license": "BSD-3-Clause",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml",
+    "sql-agregats"
+   ],
+   "note": "Ajout pour une future compétence pandas."
+  },
+  {
+   "name": "pandas - fusion et jointure",
+   "url": "https://pandas.pydata.org/docs/user_guide/merging.html",
+   "license": "BSD-3-Clause",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml",
+    "sql-jointures"
+   ],
+   "note": "Ajout."
+  },
+  {
+   "name": "NumPy - broadcasting",
+   "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html",
+   "license": "Texte de type BSD (LICENSE.txt lu ; non détectée par l'API)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "socle-ml"
+   ],
+   "note": "Ajout."
+  },
+  {
+   "name": "alexeygrigorev/data-science-interviews",
+   "url": "https://github.com/alexeygrigorev/data-science-interviews",
+   "license": "CC-BY-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-ml",
+    "sql-select",
+    "sql-agregats"
+   ],
+   "note": "Questions-réponses : sommaire seulement."
+  },
+  {
+   "name": "donnemartin/data-science-ipython-notebooks",
+   "url": "https://github.com/donnemartin/data-science-ipython-notebooks",
+   "license": "Mixte : Apache-2.0 pour l'auteur, autres licences pour les contenus tiers (LICENSE lu)",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-ml"
+   ]
+  },
+  {
+   "name": "KalyanKS-NLP/LLM-Interview-Questions-and-Answers-Hub",
+   "url": "https://github.com/KalyanKS-NLP/LLM-Interview-Questions-and-Answers-Hub",
+   "license": "Apache-2.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-ml"
+   ],
+   "note": "Thèmes seulement."
+  },
+  {
+   "name": "Python pour la data science (L. Galiana)",
+   "url": "https://pythonds.linogaliana.fr/content/modelisation/",
+   "license": "CC BY-NC-SA",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-ml"
+   ],
+   "note": "Francophone."
+  },
+  {
+   "name": "AWS AIF-C01 - guide officiel",
+   "url": "https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html",
+   "license": "CC-BY-SA-4.0 selon les conditions générales AWS",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-ml"
+   ]
+  },
+  {
+   "name": "Microsoft AI-901 - guide officiel (remplace AI-900)",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901",
+   "license": "Propriétaire",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "socle-ml"
+   ]
+  },
+  {
+   "name": "France Travail - réussir ses entretiens",
+   "url": "https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/des-entretiens-dembauche-100---r.html",
+   "license": "Tous droits réservés",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "itw-presentation"
+   ]
+  },
+  {
+   "name": "France Travail - poser les bonnes questions",
+   "url": "https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/entretien-embauche-pose-question.html",
+   "license": "Tous droits réservés",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "itw-presentation"
+   ]
+  },
+  {
+   "name": "France Travail - attentes des recruteurs 2026",
+   "url": "https://www.francetravail.fr/actualites/a-laffiche/2026/comprendre-attentes-recruteurs.html",
+   "license": "Tous droits réservés",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "itw-presentation",
+    "itw-projets"
+   ]
+  },
+  {
+   "name": "Apec - se présenter rapidement",
+   "url": "https://www.apec.fr/candidat/etre-accompagne-dans-votre-recherche-demploi/cibler-les-opportunites/fiche-conseils/savoir-vous-presenter-rapidement-en-toutes-circonstances.html",
+   "license": "non relevée",
+   "verified": false,
+   "use": "link-only",
+   "skills": [
+    "itw-presentation"
+   ],
+   "note": "Retestée : toujours 403 pour un client automatique. À ouvrir à la main avant publication."
+  },
+  {
+   "name": "Apec - simulateur d'entretien",
+   "url": "https://www.apec.fr/tous-nos-outils/fiche-outils/simulateur--sentrainer-a-lentretien-de-recrutement.html",
+   "license": "non relevée",
+   "verified": false,
+   "use": "link-only",
+   "skills": [
+    "itw-presentation",
+    "itw-star"
+   ],
+   "note": "Retestée : toujours 403. À ouvrir à la main."
+  },
+  {
+   "name": "Welcome to the Jungle - méthode STAR",
+   "url": "https://www.welcometothejungle.com/fr/articles/methode-star-entretien-embauche",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "itw-star"
+   ]
+  },
+  {
+   "name": "JobTeaser - méthode STAR",
+   "url": "https://www.jobteaser.com/fr/advices/methode-star-reussir-entretiens-embauche",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "itw-star"
+   ]
+  },
+  {
+   "name": "Wikipedia (en) - STAR",
+   "url": "https://en.wikipedia.org/wiki/Situation,_task,_action,_result",
+   "license": "CC BY-SA",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "itw-star"
+   ]
+  },
+  {
+   "name": "ashishps1/awesome-behavioral-interviews",
+   "url": "https://github.com/ashishps1/awesome-behavioral-interviews",
+   "license": "GPL-3.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "itw-star",
+    "itw-presentation",
+    "itw-projets"
+   ],
+   "note": "Thèmes seulement."
+  },
+  {
+   "name": "OpenClassrooms - discussions techniques",
+   "url": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6171136-preparez-vous-aux-discussions-techniques",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "itw-projets",
+    "itw-demarche"
+   ],
+   "note": "Le site redirige vers openclassrooms.edu."
+  },
+  {
+   "name": "OpenClassrooms - mini-projets de développement",
+   "url": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6173226-preparez-vous-aux-mini-projets-de-developpement",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "itw-projets"
+   ]
+  },
+  {
+   "name": "OpenClassrooms - étapes d'entretien en data",
+   "url": "https://openclassrooms.edu/fr/courses/8106476-trouvez-votre-premier-emploi-en-data/8284293-passez-les-etapes-d-entretien",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "itw-demarche",
+    "itw-presentation"
+   ],
+   "note": "Ajout francophone pour les profils data."
+  },
+  {
+   "name": "University of Washington Bothell - technical interviews",
+   "url": "https://www.uwb.edu/career-services/resources/interviews/technical-interviews",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "itw-demarche"
+   ]
+  },
+  {
+   "name": "viraptor/reverse-interview",
+   "url": "https://github.com/viraptor/reverse-interview",
+   "license": "CC-BY-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "itw-demarche"
+   ],
+   "note": "Thèmes de questions au recruteur."
+  },
+  {
+   "name": "EbookFoundation - livres libres en français",
+   "url": "https://github.com/EbookFoundation/free-programming-books/blob/main/books/free-programming-books-fr.md",
+   "license": "CC-BY-4.0 (liste, pas les livres)",
+   "verified": true,
+   "use": "reuse-with-attribution",
+   "skills": [
+    "algo-complexite",
+    "py-fonctions",
+    "sql-select",
+    "socle-git",
+    "socle-linux"
+   ]
+  },
+  {
+   "name": "krahets/hello-algo",
+   "url": "https://github.com/krahets/hello-algo",
+   "license": "CC-BY-NC-SA-4.0",
+   "verified": true,
+   "use": "topic-map-only",
+   "skills": [
+    "algo-complexite",
+    "algo-hachage",
+    "algo-arbres",
+    "algo-graphes",
+    "algo-tas"
+   ]
+  },
+  {
+   "name": "roadmap.sh (nilbuild/developer-roadmap)",
+   "url": "https://roadmap.sh/data-analyst",
+   "license": "Propriétaire : usage personnel",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "socle-ml",
+    "sql-select"
+   ],
+   "note": "Dépôt public mais non libre."
+  },
+  {
+   "name": "Dépôts de solutions LeetCode : neetcode-gh, doocs, azl397985856, labuladong",
+   "url": "https://github.com/neetcode-gh/leetcode",
+   "license": "MIT, CC-BY-SA-4.0, CC-BY-NC-ND-4.0 et aucune, respectivement",
+   "verified": true,
+   "use": "avoid",
+   "skills": [
+    "algo-deux-pointeurs",
+    "algo-fenetre"
+   ],
+   "note": "Entrées regroupées. La licence du code ne couvre pas les énoncés tiers."
+  },
+  {
+   "name": "Dépôts de questions sans licence : learning-zone/sql-basics, Devinterview-io, kansiris, MLQuestions, khangich, youssefHosni, zhiwehu, internship-preparation-kit",
+   "url": "https://github.com/learning-zone/sql-basics",
+   "license": "Aucune licence détectée",
+   "verified": true,
+   "use": "avoid",
+   "skills": [
+    "sql-select",
+    "socle-ml",
+    "py-listes-dicts"
+   ],
+   "note": "Entrées regroupées. Tous droits réservés par défaut ; le dernier liste aussi des questions par entreprise."
+  },
+  {
+   "name": "ExamTopics",
+   "url": "https://www.examtopics.com",
+   "license": "non vérifiée",
+   "verified": false,
+   "use": "avoid",
+   "skills": [
+    "socle-cloud"
+   ],
+   "note": "Site non consulté, selon la consigne. Remplacé par les guides officiels des éditeurs."
+  },
+  {
+   "name": "Human Coders News",
+   "url": "https://news.humancoders.com/newsletter",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "veille"
+   ],
+   "note": "Choix francophone par défaut. RSS : https://news.humancoders.com/items/feed.rss"
+  },
+  {
+   "name": "Journal du hacker (RSS)",
+   "url": "https://www.journalduhacker.net/rss",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "veille"
+   ]
+  },
+  {
+   "name": "LinuxFr.org (Atom)",
+   "url": "https://linuxfr.org/news.atom",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "veille"
+   ]
+  },
+  {
+   "name": "CERT-FR (RSS)",
+   "url": "https://cert.cyber.gouv.fr/feed/",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "veille"
+   ]
+  },
+  {
+   "name": "CNIL (RSS)",
+   "url": "https://www.cnil.fr/fr/rss.xml",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "veille"
+   ]
+  },
+  {
+   "name": "Blog Ippon (RSS)",
+   "url": "https://blog.ippon.fr/rss/",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "veille"
+   ]
+  },
+  {
+   "name": "Hugging Face Blog (RSS)",
+   "url": "https://huggingface.co/blog/feed.xml",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "veille",
+    "socle-llm"
+   ],
+   "note": "En anglais."
+  },
+  {
+   "name": "Simon Willison (Atom)",
+   "url": "https://simonwillison.net/atom/everything/",
+   "license": "non relevée",
+   "verified": true,
+   "use": "link-only",
+   "skills": [
+    "veille"
+   ],
+   "note": "En anglais, LLM en pratique."
+  }
+ ],
+ "topics": [
+  {
+   "skill": "algo-complexite",
+   "subtopics": [
+    "ordres de grandeur",
+    "temps et mémoire",
+    "coût des opérations list, dict, set",
+    "pire cas, cas moyen, amorti",
+    "lire la complexité d'une double boucle"
+   ],
+   "importance": 5,
+   "evidence": "Présent dans OpenDSA et les deux grands guides ; transversal."
+  },
+  {
+   "skill": "algo-hachage",
+   "subtopics": [
+    "comptage",
+    "appartenance en temps moyen constant",
+    "regroupement par clé",
+    "complément déjà vu",
+    "collisions"
+   ],
+   "importance": 5,
+   "evidence": "Section dédiée dans OpenDSA, les guides et le programme NSI."
+  },
+  {
+   "skill": "algo-deux-pointeurs",
+   "subtopics": [
+    "pointeurs convergents sur données triées",
+    "lecture et écriture en place",
+    "lent et rapide",
+    "invariant"
+   ],
+   "importance": 4,
+   "evidence": "Module USACO dédié ; importance éditoriale."
+  },
+  {
+   "skill": "algo-fenetre",
+   "subtopics": [
+    "fenêtre fixe",
+    "fenêtre variable",
+    "mise à jour incrémentale",
+    "condition de rétrécissement"
+   ],
+   "importance": 4,
+   "evidence": "Module USACO dédié ; importance éditoriale."
+  },
+  {
+   "skill": "algo-pile",
+   "subtopics": [
+    "LIFO et FIFO",
+    "symboles appariés",
+    "deque",
+    "pile monotone"
+   ],
+   "importance": 4,
+   "evidence": "OpenDSA, NSI, guides."
+  },
+  {
+   "skill": "algo-dichotomie",
+   "subtopics": [
+    "invariant et bornes",
+    "première ou dernière occurrence",
+    "module bisect",
+    "recherche sur la réponse"
+   ],
+   "importance": 4,
+   "evidence": "cp-algorithms, bisect, guides."
+  },
+  {
+   "skill": "algo-listes-chainees",
+   "subtopics": [
+    "parcours et insertion",
+    "inversion",
+    "détection de cycle",
+    "nœud sentinelle"
+   ],
+   "importance": 3,
+   "evidence": "Sections dédiées OpenDSA et guides."
+  },
+  {
+   "skill": "algo-arbres",
+   "subtopics": [
+    "parcours en profondeur et en largeur",
+    "hauteur",
+    "arbre binaire de recherche",
+    "version récursive et itérative"
+   ],
+   "importance": 4,
+   "evidence": "OpenDSA, NSI, guides."
+  },
+  {
+   "skill": "algo-graphes",
+   "subtopics": [
+    "liste d'adjacence",
+    "parcours en largeur et profondeur",
+    "grille vue comme graphe",
+    "composantes connexes",
+    "tri topologique"
+   ],
+   "importance": 4,
+   "evidence": "OpenDSA, NSI, guides. Tri topologique en approfondissement."
+  },
+  {
+   "skill": "algo-tas",
+   "subtopics": [
+    "file de priorité",
+    "k plus grands éléments",
+    "heapq",
+    "coût d'insertion et d'extraction"
+   ],
+   "importance": 3,
+   "evidence": "OpenDSA, heapq, guides."
+  },
+  {
+   "skill": "algo-recursion",
+   "subtopics": [
+    "cas de base",
+    "pile d'appels",
+    "retour sur trace",
+    "passage à l'itératif"
+   ],
+   "importance": 4,
+   "evidence": "OpenDSA, NSI, guides ; préalable aux arbres."
+  },
+  {
+   "skill": "algo-dynamique",
+   "subtopics": [
+    "état et transition",
+    "mémoïsation",
+    "tabulation",
+    "réduction mémoire"
+   ],
+   "importance": 3,
+   "evidence": "NSI, cp-algorithms, guides ; cas à une dimension d'abord."
+  },
+  {
+   "skill": "py-mutabilite",
+   "subtopics": [
+    "identité et égalité",
+    "alias",
+    "argument par défaut mutable",
+    "copie superficielle et profonde"
+   ],
+   "importance": 5,
+   "evidence": "FAQ officielle ; concept aliasing d'Exercism."
+  },
+  {
+   "skill": "py-chaines",
+   "subtopics": [
+    "immutabilité",
+    "découpage",
+    "méthodes usuelles",
+    "formatage",
+    "str et bytes"
+   ],
+   "importance": 4,
+   "evidence": "PCAP-31-04 : 9,5 % ; documentation officielle."
+  },
+  {
+   "skill": "py-listes-dicts",
+   "subtopics": [
+    "choix de structure",
+    "tri avec clé",
+    "Counter, defaultdict, deque",
+    "ensembles",
+    "dépaquetage"
+   ],
+   "importance": 5,
+   "evidence": "PCEP-30-03 : collections 26 %, plus gros poids."
+  },
+  {
+   "skill": "py-comprehensions",
+   "subtopics": [
+    "filtre et transformation",
+    "dictionnaires et ensembles",
+    "lisibilité",
+    "expression génératrice"
+   ],
+   "importance": 4,
+   "evidence": "Tutoriel officiel ; trois concepts Exercism ; section PCAP à 24 %."
+  },
+  {
+   "skill": "py-fonctions",
+   "subtopics": [
+    "args et kwargs",
+    "portée et fermetures",
+    "fonctions comme valeurs",
+    "décorateurs"
+   ],
+   "importance": 4,
+   "evidence": "PCEP-30-03 : fonctions et exceptions 20 %."
+  },
+  {
+   "skill": "py-classes",
+   "subtopics": [
+    "attributs de classe et d'instance",
+    "méthodes spéciales",
+    "héritage ou composition",
+    "dataclasses"
+   ],
+   "importance": 4,
+   "evidence": "PCAP-31-04 : objet 28,5 % ; ramené à 4 pour un entretien junior (jugement)."
+  },
+  {
+   "skill": "py-generateurs",
+   "subtopics": [
+    "yield",
+    "protocole d'itération",
+    "évaluation paresseuse et mémoire",
+    "itertools"
+   ],
+   "importance": 3,
+   "evidence": "Tutoriel officiel ; non relevé dans PCEP et PCAP."
+  },
+  {
+   "skill": "py-exceptions",
+   "subtopics": [
+    "try, except, else, finally",
+    "exceptions précises",
+    "exceptions personnalisées",
+    "gestionnaires de contexte"
+   ],
+   "importance": 3,
+   "evidence": "PCAP-31-04 : 12 %."
+  },
+  {
+   "skill": "sql-select",
+   "subtopics": [
+    "ordre logique d'évaluation",
+    "filtres",
+    "tri et limite",
+    "dédoublonnage",
+    "requêtes paramétrées"
+   ],
+   "importance": 5,
+   "evidence": "PCAD-31-02 : bloc programmation et bases 33,3 % ; Databricks Analyst : 20 %."
+  },
+  {
+   "skill": "sql-null",
+   "subtopics": [
+    "logique à trois valeurs",
+    "IS NULL",
+    "COALESCE et NULLIF",
+    "NOT IN avec NULL",
+    "NULL dans les agrégats"
+   ],
+   "importance": 4,
+   "evidence": "Page SQLite et épisode Software Carpentry dédiés."
+  },
+  {
+   "skill": "sql-agregats",
+   "subtopics": [
+    "GROUP BY",
+    "HAVING ou WHERE",
+    "COUNT(*) ou COUNT(colonne)",
+    "agrégat conditionnel"
+   ],
+   "importance": 5,
+   "evidence": "PCAD-31-02 ; catégorie dédiée de pgexercises."
+  },
+  {
+   "skill": "sql-jointures",
+   "subtopics": [
+    "interne et externe",
+    "anti-jointure",
+    "auto-jointure",
+    "multiplication des lignes",
+    "condition dans ON ou WHERE"
+   ],
+   "importance": 5,
+   "evidence": "PCAD-31-02 ; catégorie dédiée de pgexercises."
+  },
+  {
+   "skill": "sql-cte",
+   "subtopics": [
+    "découpage en étapes",
+    "CTE ou sous-requête",
+    "sous-requête corrélée",
+    "CTE récursive"
+   ],
+   "importance": 4,
+   "evidence": "Pages SQLite et PostgreSQL ; importance éditoriale."
+  },
+  {
+   "skill": "sql-fenetres",
+   "subtopics": [
+    "PARTITION BY et ORDER BY",
+    "ROW_NUMBER, RANK, DENSE_RANK",
+    "premier par groupe",
+    "LAG et LEAD",
+    "cumul et cadre"
+   ],
+   "importance": 4,
+   "evidence": "Pages dédiées ; absent des certifications lues. 4 vise les profils data, moins pour le dev."
+  },
+  {
+   "skill": "sql-case-dates",
+   "subtopics": [
+    "CASE",
+    "regroupement par mois",
+    "écarts de dates",
+    "différences entre moteurs"
+   ],
+   "importance": 3,
+   "evidence": "Pages dédiées ; catégorie date de pgexercises."
+  },
+  {
+   "skill": "sql-index-transactions",
+   "subtopics": [
+    "rôle et coût d'un index",
+    "index composé",
+    "lire un plan d'exécution",
+    "ACID",
+    "clés et normalisation"
+   ],
+   "importance": 3,
+   "evidence": "SQLite, PostgreSQL, school-of-sre ; niveaux d'isolation en approfondissement."
+  },
+  {
+   "skill": "socle-git",
+   "subtopics": [
+    "trois zones",
+    "fusion et rebase",
+    "conflits",
+    "reset, revert, restore",
+    "demande de fusion et revue"
+   ],
+   "importance": 4,
+   "evidence": "git-katas, Pro Git, GH-900 : bases 25-30 %."
+  },
+  {
+   "skill": "socle-http",
+   "subtopics": [
+    "trajet d'une requête : DNS, TCP, TLS",
+    "méthodes et idempotence",
+    "codes de statut",
+    "cookies et sessions",
+    "CORS",
+    "API REST"
+   ],
+   "importance": 4,
+   "evidence": "Rubriques MDN ; school-of-sre. Quasi absent des certifications lues."
+  },
+  {
+   "skill": "socle-linux",
+   "subtopics": [
+    "permissions",
+    "tubes et redirections",
+    "processus et signaux",
+    "recherche de texte et de fichiers",
+    "lecture de journaux"
+   ],
+   "importance": 3,
+   "evidence": "Linux Essentials ; school-of-sre linux_basics."
+  },
+  {
+   "skill": "socle-conteneurs",
+   "subtopics": [
+    "image et conteneur",
+    "couches et cache",
+    "volumes et réseaux",
+    "conteneur ou machine virtuelle",
+    "Compose",
+    "rôle de Kubernetes"
+   ],
+   "importance": 3,
+   "evidence": "container.training ; DCA : images 20 %, réseau 15 %. Ramené à 3 pour un junior."
+  },
+  {
+   "skill": "socle-cloud",
+   "subtopics": [
+    "IaaS, PaaS, SaaS",
+    "responsabilité partagée",
+    "calcul, stockage, réseau",
+    "identités et moindre privilège",
+    "coûts à l'usage"
+   ],
+   "importance": 2,
+   "evidence": "Commun à CLF-C02, AZ-900 et Digital Leader. Un poids de certification n'est pas un poids d'entretien dev/data : ramené à 2."
+  },
+  {
+   "skill": "socle-ml",
+   "subtopics": [
+    "surapprentissage",
+    "séparation des données et validation croisée",
+    "précision, rappel, F1",
+    "fuite de données",
+    "classes déséquilibrées",
+    "modèles usuels et leur choix",
+    "bases des LLM et du RAG"
+   ],
+   "importance": 4,
+   "evidence": "scikit-learn, Inria, cours Google, AIF-C01. Vaut 5 pour data/IA, 2 pour dev (jugement)."
+  },
+  {
+   "skill": "itw-presentation",
+   "subtopics": [
+    "présentation courte adaptée à l'offre",
+    "fil rouge du parcours",
+    "motivation",
+    "questions au recruteur"
+   ],
+   "importance": 5,
+   "evidence": "Pages France Travail ; page dédiée du Tech Interview Handbook."
+  },
+  {
+   "skill": "itw-star",
+   "subtopics": [
+    "situation, tâche, action, résultat",
+    "rôle personnel",
+    "résultat mesurable",
+    "conflit et échec",
+    "banque d'histoires réelles"
+   ],
+   "importance": 4,
+   "evidence": "Welcome to the Jungle et JobTeaser."
+  },
+  {
+   "skill": "itw-projets",
+   "subtopics": [
+    "problème et utilisateurs",
+    "choix et alternatives",
+    "contribution personnelle et usage de l'IA",
+    "difficulté résolue",
+    "limites et suites"
+   ],
+   "importance": 5,
+   "evidence": "OpenClassrooms ; usage de l'IA et importance : jugement éditorial."
+  },
+  {
+   "skill": "itw-demarche",
+   "subtopics": [
+    "reformuler et clarifier",
+    "solution simple d'abord",
+    "penser à voix haute",
+    "tester les cas limites",
+    "annoncer la complexité",
+    "réagir à un blocage"
+   ],
+   "importance": 5,
+   "evidence": "UW Bothell, OpenClassrooms."
+  }
+ ],
+ "gaps": [
+  "PROGRAMME - tests logiciels : aucune compétence. Ajouter par exemple socle-tests (cas limites, tests unitaires, données de test, simulacres). Sources prêtes : pytest (MIT), unittest.",
+  "PROGRAMME - pandas et NumPy : absents, alors que les profils data en ont besoin. Ajouter data-pandas (sélection, groupby, merge, valeurs manquantes, vectorisation). Sources prêtes : pandas et NumPy (BSD).",
+  "PROGRAMME - LLM et RAG : noyés dans socle-ml alors que l'IA est une cible. Ajouter ia-llm (tokens et contexte, embeddings, RAG, évaluation, hallucinations, injection de prompt). Sources prêtes : cours Hugging Face en français et cookbook (Apache-2.0).",
+  "PROGRAMME - statistiques et probabilités : absentes. Ajouter data-stats (moyenne et médiane, variance, distributions, test d'hypothèse, corrélation et causalité). Source partielle : rappels en français de CS 229 (MIT) ; le reste est à chercher.",
+  "PROGRAMME - débogage et lecture de code : aucune compétence. Ajouter une compétence transversale : lire une trace d'erreur, prédire une sortie, corriger un extrait, relire une demande de fusion.",
+  "PROGRAMME - tri : aucune compétence, alors qu'il conditionne deux pointeurs et dichotomie. Créer algo-tri ou l'intégrer à algo-complexite (tri stable, clé, coût).",
+  "PROGRAMME - sécurité web de base : absente (injection, XSS, CSRF, secrets, authentification et autorisation). Créer socle-securite ou étendre socle-http.",
+  "PROGRAMME - API REST et modélisation relationnelle : réparties entre socle-http et sql-index-transactions, dont le périmètre est trop large. Séparer au minimum la modélisation (clés, normalisation).",
+  "PROGRAMME - priorité basse : typage Python et environnements virtuels, manipulation de bits, préfixes cumulés, CI/CD, conception de systèmes junior, ETL et entrepôt de données, JavaScript/TypeScript pour les profils web, anglais technique, test à rendre et négociation salariale.",
+  "PROGRAMME - importance par profil : une seule note par compétence masque les écarts (SQL fenêtres, ML, HTTP, cloud). Prévoir un poids distinct pour dev, data et IA.",
+  "Ordre conseillé des ajouts (jugement) : socle-tests, data-pandas, ia-llm, data-stats, débogage, puis tri et sécurité.",
+  "PREUVES - aucune donnée représentative sur les entretiens juniors en France n'a été trouvée. Les importances reposent sur des sommaires, des poids de certification et un jugement éditorial. Les résultats de recherche venant de Glassdoor n'ont pas été ouverts ni utilisés comme source.",
+  "DOCUMENTATION - chaque compétence a au moins une source. Les plus faibles sont algo-deux-pointeurs et algo-fenetre (USACO, en anglais et NC-SA ; une nouvelle recherche en français n'a rien donné), itw-projets et itw-demarche (liens seuls). Ces contenus sont à rédiger entièrement.",
+  "LICENCES LEVÉES - chinook-database est en MIT ; pgexercises/questions en CC BY-SA ; devops-exercises en BY-NC-ND (version non affichée) ; les leçons Carpentries en CC BY 4.0 ; les contributions de python-docs-fr sont versées sous CC0 à la PSF ; data-science-ipython-notebooks est mixte.",
+  "RÉTROGRADATIONS - 100_page_python_intro (prose NC-SA), tech-interview-handbook (portée sur la prose ambiguë), docs.postgresql.fr (droits de traduction non vérifiés), Docker Learn, exercism/python (énoncés). Les sites sans licence laissés en link-only relèvent d'un usage encore plus strict que topic-map-only.",
+  "À VÉRIFIER À LA MAIN - les deux pages Apec répondent 403 aux clients automatiques. Exclure ce domaine du contrôle de liens en CI.",
+  "PORTÉE DU CONTRÔLE - les licences douteuses, les URL non vérifiées et les ajouts ont été retestés. Les autres statuts verified=true viennent des recherches précédentes et n'ont pas tous été rouverts. Verified signifie page accessible ou dépôt vu, pas contenu relu.",
+  "RÈGLE - reuse-with-attribution autorise code et explications, jamais les énoncés, questions, réponses ou quiz, même sous MIT ou CC BY. Conserver les mentions MIT, BSD, Apache et PSF dans un fichier d'attributions distinct : ce matériel repris ne devient pas CC BY 4.0.",
+  "ENTRETIEN - préciser SQLite ou PostgreSQL sur chaque carte SQL de dates. Revoir DP-900 après le 15/01/2027 et le guide Databricks ML. La documentation Python française reste en partie en anglais.",
+  "TRI DES SOURCES - des dépôts redondants, trop avancés ou sans apport distinct ont été retirés de la liste finale (par exemple 90DaysOfDevOps, homemade-machine-learning, fxjollois/cours-sql, plusieurs flux de veille). La veille n'est rattachée à aucune compétence du programme."
+ ]
+}
