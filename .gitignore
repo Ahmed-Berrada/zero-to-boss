@@ -4,3 +4,7 @@ public/pyodide
 test-results
 playwright-report
 .env*
+# Notes de travail, gardées en local
+CLAUDE.md
+docs/brief.md
+docs/superpowers
