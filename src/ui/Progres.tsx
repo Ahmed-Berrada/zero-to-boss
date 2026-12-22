@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { skills } from '../content/load'
 import { LINE_IDS, LINES } from '../content/types'
 import { toDay } from '../state/day'
-import { CAUSES, emptyState, solvedAlone, station, type Cause } from '../state/model'
+import { CAUSES, emptyState, parseState, solvedAlone, station, type Cause } from '../state/model'
 import { exportText, importText, update, useAppState } from '../state/store'
 import { lineStyle, LineBadge } from './bits'
 import { WeekTicket } from './WeekTicket'
@@ -24,8 +24,10 @@ export function Progres() {
   const load = async (f: File | undefined) => {
     if (!f) return
     const text = await f.text()
+    if (!parseState(text)) return setMessage('Ce fichier n’est pas une sauvegarde valide. Ta progression n’a pas changé.')
     if (s.attempts.length && !confirm('Remplacer ta progression actuelle par ce fichier ?')) return
-    setMessage(importText(text) ? 'Progression importée.' : 'Ce fichier n’est pas une sauvegarde valide. Ta progression n’a pas changé.')
+    importText(text)
+    setMessage('Progression importée.')
   }
 
   return (
