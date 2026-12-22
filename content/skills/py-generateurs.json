@@ -1,0 +1,349 @@
+{
+ "id": "py-generateurs",
+ "line": "python",
+ "order": 7,
+ "title": "Itérateurs et générateurs",
+ "status": "brouillon",
+ "summary": "Tu sauras parcourir de gros volumes sans tout charger en mémoire, et éviter le piège du générateur déjà consommé.",
+ "requires": [
+  "py-fonctions",
+  "py-comprehensions"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Pour traiter un journal de 30 Go, tu ne peux pas en faire une liste. Mais tu n'as besoin que d'une ligne à la fois. Un **générateur** produit chaque valeur au moment où on la demande."
+   },
+   {
+    "kind": "text",
+    "text": "Deux mots à distinguer. Un **itérable** (liste, chaîne, fichier) sait fournir un itérateur, avec `iter()`. Un **itérateur** retient où il en est : `next()` donne la valeur suivante, puis lève `StopIteration` à la fin. Avec `next(it, None)`, tu reçois `None` à la place de l'erreur. La boucle `for` fait tout cela pour toi."
+   },
+   {
+    "kind": "text",
+    "text": "Une fonction qui contient `yield` devient une fonction génératrice. L'appeler n'exécute **rien** : tu reçois un générateur. Son code avance à chaque `next()`, se met en pause sur `yield`, puis repart de là avec ses variables intactes."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def cumuls(depots):\n    total = 0\n    for d in depots:\n        total += d\n        yield total          # pause ici, total est conservé\n\ng = cumuls([10, 5, 20])      # rien n'est encore calculé\nprint(next(g))               # 10 : premier tour de boucle\nprint(next(g))               # 15 : reprise après le yield\nprint(list(g))               # [35] : seulement ce qui reste\nprint(list(g))               # [] : le générateur est épuisé",
+    "caption": "Suis `total` : il survit entre deux appels à `next`. Remarque aussi que `list(g)` ne recommence pas au début."
+   },
+   {
+    "kind": "text",
+    "text": "L'écriture courte met des parenthèses à la place des crochets : `(d * 2 for d in depots)`. Pour déléguer à un autre itérable, `yield from` transmet ses valeurs une par une."
+   },
+   {
+    "kind": "text",
+    "text": "Le module `itertools` complète l'ensemble : `islice` prend un morceau, `chain` met des sources bout à bout, `count` compte sans fin. Tous sont paresseux."
+   },
+   {
+    "kind": "key",
+    "text": "Un générateur garde très peu en mémoire, mais ne se parcourt qu'une fois, sans `len()` ni accès par indice. Si tu dois relire les données et qu'elles tiennent en mémoire, prends une liste."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Python - générateurs (guide fonctionnel)",
+    "url": "https://docs.python.org/fr/3/howto/functional.html#generators"
+   },
+   {
+    "title": "Python - itérateurs (tutoriel)",
+    "url": "https://docs.python.org/fr/3/tutorial/classes.html#iterators"
+   },
+   {
+    "title": "Python - module itertools",
+    "url": "https://docs.python.org/fr/3/library/itertools.html"
+   }
+  ]
+ },
+ "say": "Explique en une minute ce qui se passe quand on appelle une fonction qui contient `yield`, et pourquoi c'est utile.",
+ "sayPoints": [
+  "L'appel renvoie un générateur sans exécuter le corps",
+  "`next` avance jusqu'au prochain `yield`, et l'état local est conservé",
+  "Peu de mémoire, même avec une source énorme ou infinie",
+  "Un seul parcours : ensuite le générateur est épuisé"
+ ],
+ "exercises": [
+  {
+   "id": "py-generateurs-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle est la différence entre un itérable et un itérateur ?",
+   "answer": "Un itérable peut fournir un itérateur, avec `iter()` : une liste, par exemple. Un itérateur retient sa position et donne la valeur suivante avec `next()`, jusqu'à `StopIteration`. On peut parcourir une liste plusieurs fois, mais un itérateur une seule fois.",
+   "explain": "Chaque `for` sur une liste crée un nouvel itérateur. Un itérateur, lui, se renvoie lui-même : il ne repart jamais du début.",
+   "source": "https://docs.python.org/fr/3/howto/functional.html#iterators"
+  },
+  {
+   "id": "py-generateurs-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ? Fais attention à l'ordre des lignes.",
+   "code": "def etapes():\n    print(\"ouverture\")\n    yield 1\n    print(\"fermeture\")\n\ng = etapes()\nprint(\"attente\")\nprint(next(g))",
+   "explain": "Appeler `etapes()` n'exécute rien. Le corps démarre au premier `next`, et s'arrête sur `yield`. \"fermeture\" n'est jamais affiché, car personne ne demande la suite.",
+   "source": "https://docs.python.org/fr/3/howto/functional.html#generators",
+   "lang": "python",
+   "answer": "attente\nouverture\n1"
+  },
+  {
+   "id": "py-generateurs-03",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Complète cette fonction, qui refait à la main le travail d'une boucle `for` et range les valeurs dans une liste.",
+   "code": "def parcourir(source):\n    resultat = []\n    it = ___(source)\n    while True:\n        try:\n            x = ___(it)\n        except ___:\n            return resultat\n        resultat.append(x)",
+   "blanks": [
+    [
+     "iter"
+    ],
+    [
+     "next"
+    ],
+    [
+     "StopIteration"
+    ]
+   ],
+   "options": [
+    "next",
+    "IndexError",
+    "iter",
+    "StopIteration",
+    "list"
+   ],
+   "explain": "`iter` donne un itérateur, `next` demande la valeur suivante, et `StopIteration` signale la fin. `IndexError` concerne l'accès par indice.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#iterators",
+   "check": [
+    {
+     "call": "[parcourir('abc'), parcourir([]), parcourir({4: 'x'})]",
+     "expected": "[['a', 'b', 'c'], [], [4]]"
+    }
+   ],
+   "lang": "python"
+  },
+  {
+   "id": "py-generateurs-04",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "code": "carres = (n * n for n in [1, 2, 3])\nprint(4 in carres)\nprint(list(carres))\nprint(sum(carres))",
+   "explain": "`in` consomme le générateur jusqu'à trouver 4 : 1 et 4 sont perdus. `list` prend ce qui reste, soit 9. Il ne reste alors plus rien à additionner.",
+   "source": "https://docs.python.org/fr/3/howto/functional.html#generators",
+   "lang": "python",
+   "answer": "True\n[9]\n0"
+  },
+  {
+   "id": "py-generateurs-05",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "`f` est un fichier texte ouvert, de 30 Go, avec des lignes courtes. Tu veux compter les lignes qui contiennent \"ERREUR\", et il peut y en avoir des millions. Quelle écriture garde une mémoire à peu près constante ?",
+   "lang": "python",
+   "choices": [
+    "`sum(1 for ligne in f if \"ERREUR\" in ligne)`",
+    "`len([ligne for ligne in f if \"ERREUR\" in ligne])`",
+    "`len(list(filter(lambda l: \"ERREUR\" in l, f)))`",
+    "`sum(\"ERREUR\" in ligne for ligne in f.readlines())`"
+   ],
+   "answer": 0,
+   "explain": "La première lit et oublie chaque ligne. Les deux suivantes gardent toutes les lignes trouvées dans une liste. La dernière a bien une expression génératrice, mais `readlines()` a déjà tout chargé.",
+   "source": "https://docs.python.org/fr/3/howto/functional.html#generators"
+  },
+  {
+   "id": "py-generateurs-06",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Donne deux cas où tu choisis un générateur, et deux cas où tu gardes une liste.",
+   "answer": "Générateur : source énorme ou infinie, ou traitement qui peut s'arrêter avant la fin. Liste : besoin de plusieurs parcours, ou besoin de `len()`, d'un tri ou d'un accès par indice. Une liste est aussi plus simple à inspecter si les données sont petites.",
+   "explain": "Le gain principal est la mémoire et le démarrage immédiat, pas forcément la vitesse totale.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#generators"
+  },
+  {
+   "id": "py-generateurs-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Ce générateur doit produire les valeurs deux par deux, dans l'ordre. S'il en manque une à la fin, `None` complète le dernier couple. Avec `[4, 7, 9]`, il produit `(4, 7)`, puis lève `RuntimeError`. Quelle ligne est fautive ?",
+   "code": "def par_deux(source):\n    it = iter(source)\n    for gauche in it:\n        droite = next(it)\n        yield gauche, droite",
+   "answer": 4,
+   "fix": "        droite = next(it, None)",
+   "explain": "Quand il ne reste rien, `next(it)` lève `StopIteration`. Si cette erreur s'échappe du corps d'un générateur, Python la change en `RuntimeError`. Une valeur par défaut dans `next` évite l'erreur.",
+   "source": "https://peps.python.org/pep-0479/",
+   "check": [
+    {
+     "call": "list(par_deux([4, 7, 9]))",
+     "expected": "[(4, 7), (9, None)]"
+    },
+    {
+     "call": "list(par_deux('abcd'))",
+     "expected": "[('a', 'b'), ('c', 'd')]"
+    },
+    {
+     "call": "list(par_deux([]))",
+     "expected": "[]"
+    }
+   ],
+   "lang": "python"
+  },
+  {
+   "id": "py-generateurs-08",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Construis un générateur qui produit l'écart entre chaque relevé et le précédent. La source peut être une liste ou un itérateur. Avec zéro ou un relevé, il ne produit rien.",
+   "lines": [
+    "def ecarts(releves):",
+    "    it = iter(releves)",
+    "    precedent = next(it, None)",
+    "    for valeur in it:",
+    "        yield valeur - precedent",
+    "        precedent = valeur"
+   ],
+   "distractors": [
+    "    for valeur in releves:",
+    "        return valeur - precedent"
+   ],
+   "explain": "On prend la première valeur avec `next`, puis la boucle continue sur le même itérateur, donc à partir de la deuxième. Boucler sur `releves` repartirait du début avec une liste. La mise à jour vient après le `yield`.",
+   "source": "https://docs.python.org/fr/3/howto/functional.html#iterators",
+   "check": [
+    {
+     "call": "list(ecarts([3, 8, 6, 6]))",
+     "expected": "[5, -2, 0]"
+    },
+    {
+     "call": "list(ecarts(iter([10, 4])))",
+     "expected": "[-6]"
+    },
+    {
+     "call": "list(ecarts([5]))",
+     "expected": "[]"
+    },
+    {
+     "call": "list(ecarts([]))",
+     "expected": "[]"
+    }
+   ],
+   "lang": "python"
+  },
+  {
+   "id": "py-generateurs-09",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un arbitre envoie des lignes de texte au format `joueur;points`, où les points sont un entier, parfois négatif. Écris un générateur `scores(lignes)` qui produit des couples `(joueur, points)`, avec les points convertis en `int`.\n\n- Les lignes vides ou composées seulement d'espaces sont ignorées.\n- Les lignes qui commencent par `#` sont ignorées.\n- La ligne `FIN` arrête tout : rien n'est produit ni lu après elle, même si la source continue sans fin.\n\nLes autres lignes sont toujours bien formées, sans espace au début ni à la fin. Un nom de joueur peut commencer par `FIN`. Une ligne n'est lue que lorsqu'on demande le score suivant. `lignes` est un itérable quelconque. S'il est vide, rien n'est produit.",
+   "starter": "def scores(lignes):\n    pass",
+   "explain": "On traite une ligne à la fois et on produit aussitôt. Dans un générateur, `return` termine le parcours proprement : l'appelant reçoit `StopIteration`. Construire une liste d'abord obligerait à tout lire.",
+   "source": "https://docs.python.org/fr/3/reference/expressions.html#yield-expressions",
+   "tests": [
+    {
+     "call": "list(scores(['lina;12', 'omar;-3']))",
+     "expected": "[('lina', 12), ('omar', -3)]"
+    },
+    {
+     "call": "list(scores(['# essai', '', 'lina;5', '   ']))",
+     "expected": "[('lina', 5)]"
+    },
+    {
+     "call": "list(scores([]))",
+     "expected": "[]"
+    },
+    {
+     "call": "(lambda s: (list(scores(s)), next(s)))(iter(['a;1', 'FIN', 'b;2']))",
+     "expected": "([('a', 1)], 'b;2')"
+    },
+    {
+     "call": "(lambda s: (next(scores(s)), next(s)))(iter(['x;7', 'y;8']))",
+     "expected": "(('x', 7), 'y;8')"
+    },
+    {
+     "call": "list(scores(['FIN']))",
+     "expected": "[]"
+    },
+    {
+     "call": "list(scores(__import__('itertools').chain(['a;4'], __import__('itertools').repeat('FIN'))))",
+     "expected": "[('a', 4)]"
+    },
+    {
+     "call": "hasattr(scores(['a;1']), '__next__')",
+     "expected": "True"
+    },
+    {
+     "call": "list(scores(['FINAL;3', 'b;0']))",
+     "expected": "[('FINAL', 3), ('b', 0)]"
+    }
+   ]
+  },
+  {
+   "id": "py-generateurs-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Un dossier est un dictionnaire : une valeur `dict` est un sous-dossier, toute autre valeur est la taille d'un fichier. Construis un générateur qui produit le chemin de chaque fichier, par exemple `\"photos/ete.png\"`, dans l'ordre du dictionnaire.",
+   "lines": [
+    "def chemins(dossier, prefixe=\"\"):",
+    "    for nom, contenu in dossier.items():",
+    "        if isinstance(contenu, dict):",
+    "            yield from chemins(contenu, prefixe + nom + \"/\")",
+    "        else:",
+    "            yield prefixe + nom"
+   ],
+   "distractors": [
+    "            yield chemins(contenu, prefixe + nom + \"/\")",
+    "            chemins(contenu, prefixe + nom + \"/\")"
+   ],
+   "explain": "`yield from` transmet une à une les valeurs du générateur interne. Un simple `yield` produirait l'objet générateur lui-même, et un appel seul ne ferait rien du tout.",
+   "source": "https://docs.python.org/fr/3/reference/expressions.html#yield-expressions",
+   "check": [
+    {
+     "call": "list(chemins({'a.txt': 3, 'photos': {'ete.png': 9, 'brut': {'x.raw': 40}}, 'z.txt': 1}))",
+     "expected": "['a.txt', 'photos/ete.png', 'photos/brut/x.raw', 'z.txt']"
+    },
+    {
+     "call": "list(chemins({'vide': {}}))",
+     "expected": "[]"
+    },
+    {
+     "call": "list(chemins({}))",
+     "expected": "[]"
+    }
+   ],
+   "lang": "python"
+  },
+  {
+   "id": "py-generateurs-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un site enregistre l'instant de chaque clic, en secondes, dans l'ordre croissant (deux instants peuvent être égaux). Deux clics voisins font partie de la même visite si leur écart est inférieur ou égal à `silence`.\n\nÉcris `visites(instants, silence)`, un générateur qui produit chaque visite sous forme de liste d'instants. Une visite doit être produite dès qu'on sait qu'elle est terminée, car la source peut être infinie. `instants` est un itérable quelconque, lisible une seule fois. S'il est vide, rien n'est produit.",
+   "starter": "def visites(instants, silence):\n    pass",
+   "explain": "On garde seulement la visite en cours. Un écart trop grand prouve qu'elle est finie : on la produit et on en commence une nouvelle, avec une nouvelle liste. L'oubli classique est la dernière visite, après la boucle.",
+   "source": "https://docs.python.org/fr/3/howto/functional.html#generators",
+   "tests": [
+    {
+     "call": "list(visites([1, 3, 20, 21], 5))",
+     "expected": "[[1, 3], [20, 21]]"
+    },
+    {
+     "call": "list(visites([0, 5, 11], 5))",
+     "expected": "[[0, 5], [11]]"
+    },
+    {
+     "call": "list(visites([], 10))",
+     "expected": "[]"
+    },
+    {
+     "call": "list(visites(iter([4]), 2))",
+     "expected": "[[4]]"
+    },
+    {
+     "call": "list(visites([7, 7, 8, 8], 0))",
+     "expected": "[[7, 7], [8, 8]]"
+    },
+    {
+     "call": "list(visites([1, 2, 3], 100))",
+     "expected": "[[1, 2, 3]]"
+    },
+    {
+     "call": "next(visites((i * i for i in __import__('itertools').count()), 6))",
+     "expected": "[0, 1, 4, 9]"
+    },
+    {
+     "call": "list(__import__('itertools').islice(visites(__import__('itertools').count(0, 10), 3), 3))",
+     "expected": "[[0], [10], [20]]"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,435 @@
+{
+ "id": "sql-case-dates",
+ "line": "sql",
+ "order": 5,
+ "title": "CASE et dates",
+ "status": "brouillon",
+ "summary": "Tu sauras classer des lignes avec CASE, compter selon une condition et calculer avec des dates sans piège de borne.",
+ "requires": [
+  "sql-agregats"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une table garde des valeurs brutes. Un rapport veut des catégories, des mois, des durées."
+   },
+   {
+    "kind": "text",
+    "text": "**CASE** est une expression : il produit une valeur pour chaque ligne. SQL lit les `WHEN` de haut en bas et garde le **premier** qui est vrai. Sans `ELSE`, une ligne sans correspondance reçoit NULL."
+   },
+   {
+    "kind": "text",
+    "text": "**Les dates.** SQLite n'a pas de type date. On stocke du texte `AAAA-MM-JJ` : l'ordre alphabétique est alors l'ordre du temps, donc `<` et `ORDER BY` marchent. PostgreSQL a de vrais types `date` et `timestamp`."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Besoin",
+     "SQLite",
+     "PostgreSQL"
+    ],
+    "rows": [
+     [
+      "Mois",
+      "`strftime('%Y-%m', d)`",
+      "`to_char(d, 'YYYY-MM')`"
+     ],
+     [
+      "Écart en jours",
+      "`julianday(b) - julianday(a)`",
+      "`b - a` (type `date`)"
+     ],
+     [
+      "Ajouter 7 jours",
+      "`date(d, '+7 days')`",
+      "`d + 7` (type `date`)"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** On veut le mois de départ, la durée en heures et le type de chaque trajet : « long » dès 2 h. Trajet 1 : 30 mai 22 h → 31 mai 1 h 30. Trajet 2 : 2 juin, 8 h → 8 h 45. Trajet 3 : départ le 10 juin, pas d'arrivée."
+   },
+   {
+    "kind": "code",
+    "lang": "sql",
+    "code": "SELECT strftime('%Y-%m', depart) AS mois,\n       ROUND((julianday(arrivee) - julianday(depart)) * 24, 2) AS heures,\n       CASE\n         WHEN arrivee IS NULL THEN 'en route'\n         WHEN unixepoch(arrivee) - unixepoch(depart) >= 2 * 3600 THEN 'long'\n         ELSE 'court'\n       END AS type\nFROM trajet;",
+    "caption": "Le cas NULL passe en premier, sinon `ELSE` donnerait « court »."
+   },
+   {
+    "kind": "text",
+    "text": "`julianday` compte en jours, donc on multiplie par 24. Trajet 1 : 3,5 h, « long ». Trajet 2 : 0,75 h, « court ». Trajet 3 : « en route ». Pour la limite, on compare des secondes entières avec `unixepoch` : `julianday` donne un nombre à virgule, parfois à peine sous 2 h pile."
+   },
+   {
+    "kind": "text",
+    "text": "**Le piège des bornes.** Si la colonne contient aussi l'heure, la borne haute `'2026-05-31'` se place avant toute heure du 31 : la journée disparaît. Utilise un début inclus et une fin exclue : `d >= '2026-05-01' AND d < '2026-06-01'`."
+   },
+   {
+    "kind": "key",
+    "text": "Avant d'écrire un `CASE`, pose deux questions : que devient NULL, et que devient une valeur pile sur la limite ?"
+   }
+  ],
+  "sources": [
+   {
+    "title": "SQLite - Expression CASE",
+    "url": "https://www.sqlite.org/lang_expr.html#the_case_expression"
+   },
+   {
+    "title": "SQLite - Fonctions de date et heure",
+    "url": "https://www.sqlite.org/lang_datefunc.html"
+   },
+   {
+    "title": "PostgreSQL (fr) - Fonctions de date",
+    "url": "https://docs.postgresql.fr/current/functions-datetime.html"
+   }
+  ]
+ },
+ "say": "En une minute, explique comment CASE choisit une valeur et comment tu filtres un mois entier sur une colonne qui contient l'heure.",
+ "sayPoints": [
+  "Le premier WHEN vrai gagne, donc l'ordre compte",
+  "Sans ELSE, le résultat est NULL",
+  "Début inclus, fin exclue pour un intervalle de dates",
+  "Les fonctions de date changent selon le moteur"
+ ],
+ "exercises": [
+  {
+   "id": "sql-case-dates-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Dans un `CASE`, que se passe-t-il si deux conditions `WHEN` sont vraies, et si aucune ne l'est ?",
+   "answer": "Le premier `WHEN` vrai gagne, les suivants sont ignorés. Si aucun n'est vrai, on obtient la valeur de `ELSE`, ou NULL s'il n'y a pas de `ELSE`.",
+   "explain": "`CASE` s'évalue de haut en bas et s'arrête au premier succès. On place donc les cas les plus précis avant les plus larges.",
+   "source": "https://www.sqlite.org/lang_expr.html#the_case_expression"
+  },
+  {
+   "id": "sql-case-dates-02",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Un vélo peut être rendu avec un retard en minutes. NULL veut dire « pas encore rendu ». Complète pour obtenir `dehors`, `à l'heure` ou `en retard`.",
+   "lang": "sql",
+   "code": "SELECT id,\n  CASE\n    WHEN retard ___ THEN 'dehors'\n    WHEN retard ___ THEN 'à l''heure'\n    ___ 'en retard'\n  END AS etat\nFROM velo;",
+   "blanks": [
+    [
+     "IS NULL"
+    ],
+    [
+     "= 0"
+    ],
+    [
+     "ELSE"
+    ]
+   ],
+   "options": [
+    "= 0",
+    "ELSE",
+    "= NULL",
+    "IS NULL",
+    "> 0",
+    "THEN"
+   ],
+   "setup": "CREATE TABLE velo (id INTEGER, retard INTEGER);\nINSERT INTO velo VALUES (1, 0), (2, 12), (3, NULL), (4, 0), (5, 3);",
+   "expected": [
+    [
+     1,
+     "à l'heure"
+    ],
+    [
+     2,
+     "en retard"
+    ],
+    [
+     3,
+     "dehors"
+    ],
+    [
+     4,
+     "à l'heure"
+    ],
+    [
+     5,
+     "en retard"
+    ]
+   ],
+   "explain": "`= NULL` n'est jamais vrai : seul `IS NULL` détecte l'absence de valeur. `ELSE` récupère tout le reste, ici les retards positifs.",
+   "source": "https://www.sqlite.org/lang_expr.html#the_case_expression"
+  },
+  {
+   "id": "sql-case-dates-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "La table `controle` contient quatre statuts : `ko`, `ok`, `ko` et NULL. Que renvoie cette requête ?",
+   "choices": [
+    "2, car seuls les statuts `ko` valent 1",
+    "3, car `COUNT` ignore la ligne au statut NULL",
+    "4, car `COUNT` compte aussi les zéros",
+    "1, car `CASE` ne renvoie qu'une seule valeur"
+   ],
+   "answer": 2,
+   "explain": "`COUNT(expression)` compte les valeurs non NULL, et 0 n'est pas NULL. Pour compter les `ko`, retire le `ELSE 0` ou remplace `COUNT` par `SUM`.",
+   "source": "https://www.sqlite.org/lang_aggfunc.html",
+   "code": "SELECT COUNT(CASE WHEN statut = 'ko' THEN 1 ELSE 0 END)\nFROM controle;",
+   "lang": "sql"
+  },
+  {
+   "id": "sql-case-dates-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Un abonnement commence le 31 janvier 2026. Que renvoie `date('2026-01-31', '+1 month')` dans SQLite ?",
+   "choices": [
+    "`2026-03-03`, car le 31 février déborde sur le mois de mars",
+    "`2026-02-28`, car SQLite s'arrête au dernier jour de février",
+    "`NULL`, car le 31 février n'existe pas dans le calendrier",
+    "`2026-03-02`, car un mois ajoute toujours exactement 30 jours"
+   ],
+   "answer": 0,
+   "explain": "SQLite change seulement le numéro du mois, puis corrige la date impossible : le « 31 février » 2026 devient le 3 mars. PostgreSQL, avec `+ interval '1 month'`, donne le 28 février. Pour une échéance, demande donc la règle voulue en fin de mois.",
+   "source": "https://www.sqlite.org/lang_datefunc.html"
+  },
+  {
+   "id": "sql-case-dates-05",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Une location dure 30 jours. Affiche l'échéance des locations commencées en mars 2026.",
+   "lang": "sql",
+   "code": "SELECT id, date(debut, ___) AS echeance\nFROM location\nWHERE strftime(___, debut) = '2026-03';",
+   "blanks": [
+    [
+     "'+30 days'"
+    ],
+    [
+     "'%Y-%m'"
+    ]
+   ],
+   "options": [
+    "'+1 month'",
+    "'%m'",
+    "'+30 days'",
+    "'%Y-%m'",
+    "'%m-%Y'"
+   ],
+   "setup": "CREATE TABLE location (id INTEGER, debut TEXT);\nINSERT INTO location VALUES (1, '2026-03-05'), (2, '2025-03-20'), (3, '2026-03-31'), (4, '2026-04-02'), (5, NULL);",
+   "expected": [
+    [
+     1,
+     "2026-04-04"
+    ],
+    [
+     3,
+     "2026-04-30"
+    ]
+   ],
+   "explain": "Un mois n'est pas une durée fixe : 30 jours et un mois donnent des échéances différentes. Le format doit produire exactement le texte comparé, année comprise.",
+   "source": "https://www.sqlite.org/lang_datefunc.html"
+  },
+  {
+   "id": "sql-case-dates-06",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette requête doit compter les incidents mois par mois, dans l'ordre du temps. Le rapport affiche trop peu de lignes. Quelle ligne est fautive ?",
+   "lang": "sql",
+   "code": "SELECT\n  strftime('%m', jour) AS mois,\n  COUNT(*) AS nb\nFROM incident\nGROUP BY mois\nORDER BY mois;",
+   "answer": 2,
+   "fix": "  strftime('%Y-%m', jour) AS mois,",
+   "setup": "CREATE TABLE incident (id INTEGER, jour TEXT);\nINSERT INTO incident VALUES (1, '2025-01-14'), (2, '2026-01-09'), (3, '2026-01-22'), (4, '2026-02-03');",
+   "expected": [
+    [
+     "2025-01",
+     1
+    ],
+    [
+     "2026-01",
+     2
+    ],
+    [
+     "2026-02",
+     1
+    ]
+   ],
+   "explain": "Sans l'année, janvier 2025 et janvier 2026 tombent dans le même groupe. L'erreur reste invisible tant que les données couvrent moins d'un an.",
+   "source": "https://www.sqlite.org/lang_datefunc.html"
+  },
+  {
+   "id": "sql-case-dates-07",
+   "type": "sql",
+   "level": 1,
+   "prompt": "La table `ticket` donne l'attente en minutes, ou NULL si le client attend encore. Compte les tickets par `tranche` : `court` (moins de 10), `moyen` (de 10 à 30 inclus), `long` (plus de 30), `en cours` (NULL). Colonnes : `tranche`, `nb`. Une tranche sans ticket n'apparaît pas. Ordre libre.",
+   "setup": "CREATE TABLE ticket (id INTEGER, attente INTEGER);\nINSERT INTO ticket VALUES (1, 4), (2, 10), (3, 30), (4, 31), (5, NULL), (6, 9), (7, 75), (8, NULL);",
+   "starter": "SELECT ",
+   "expected": [
+    [
+     "court",
+     2
+    ],
+    [
+     "en cours",
+     2
+    ],
+    [
+     "long",
+     2
+    ],
+    [
+     "moyen",
+     2
+    ]
+   ],
+   "ordered": false,
+   "extra": [
+    {
+     "setup": "CREATE TABLE ticket (id INTEGER, attente INTEGER);\nINSERT INTO ticket VALUES (1, 30), (2, 10), (3, NULL);",
+     "expected": [
+      [
+       "en cours",
+       1
+      ],
+      [
+       "moyen",
+       2
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE ticket (id INTEGER, attente INTEGER);\nINSERT INTO ticket VALUES (1, 0), (2, 31);",
+     "expected": [
+      [
+       "court",
+       1
+      ],
+      [
+       "long",
+       1
+      ]
+     ]
+    }
+   ],
+   "explain": "On calcule la catégorie de chaque ligne, puis on groupe dessus. NULL se traite en premier, et `COUNT(*)` compte bien les lignes sans attente connue.",
+   "source": "https://www.sqlite.org/lang_expr.html#the_case_expression"
+  },
+  {
+   "id": "sql-case-dates-08",
+   "type": "sql",
+   "level": 2,
+   "prompt": "La table `controle` contient un `resultat` par contrôle : `ok`, `ko` ou NULL (pas encore connu). Affiche une ligne par site : `site`, `nb_ok`, `nb_ko` et `taux_ko`, le pourcentage de `ko` parmi les résultats connus, arrondi à 1 décimale. Si un site n'a aucun résultat connu, les deux nombres valent 0 et le taux est NULL. Ordre libre.",
+   "setup": "CREATE TABLE controle (site TEXT NOT NULL, resultat TEXT);\nINSERT INTO controle VALUES ('Nord', 'ok'), ('Nord', 'ko'), ('Nord', 'ok'), ('Nord', NULL), ('Sud', 'ko'), ('Sud', 'ko'), ('Est', NULL);",
+   "starter": "SELECT ",
+   "expected": [
+    [
+     "Est",
+     0,
+     0,
+     null
+    ],
+    [
+     "Nord",
+     2,
+     1,
+     33.3
+    ],
+    [
+     "Sud",
+     0,
+     2,
+     100.0
+    ]
+   ],
+   "ordered": false,
+   "extra": [
+    {
+     "setup": "CREATE TABLE controle (site TEXT NOT NULL, resultat TEXT);\nINSERT INTO controle VALUES ('Quai', 'ok'), ('Quai', 'ok');",
+     "expected": [
+      [
+       "Quai",
+       2,
+       0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE controle (site TEXT NOT NULL, resultat TEXT);\nINSERT INTO controle VALUES ('A', NULL), ('A', NULL), ('B', 'ko'), ('B', 'ok'), ('B', NULL);",
+     "expected": [
+      [
+       "A",
+       0,
+       0,
+       null
+      ],
+      [
+       "B",
+       1,
+       1,
+       50.0
+      ]
+     ]
+    }
+   ],
+   "explain": "Chaque colonne compte sa propre condition sur le même groupe. `COUNT(resultat)` ne compte que les résultats connus, et `100.0` évite la division entière. SQLite renvoie NULL pour une division par zéro ; PostgreSQL lève une erreur, il faut alors `NULLIF`.",
+   "source": "https://www.sqlite.org/lang_expr.html#the_case_expression"
+  },
+  {
+   "id": "sql-case-dates-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "On te demande d'écrire la même requête mensuelle pour SQLite et PostgreSQL. Qu'est-ce qui change dans la gestion des dates ?",
+   "answer": "SQLite n'a pas de type date : on stocke souvent du texte `AAAA-MM-JJ` et on utilise `strftime`, `date` et `julianday`. PostgreSQL a de vrais types `date` et `timestamp`, avec `to_char`, `date_trunc` et la soustraction directe.",
+   "explain": "Les filtres du type `>= début AND < fin` s'écrivent pareil dans les deux moteurs. Les fonctions, elles, ne sont pas portables.",
+   "source": "https://docs.postgresql.fr/current/functions-datetime.html"
+  },
+  {
+   "id": "sql-case-dates-10",
+   "type": "sql",
+   "level": 2,
+   "prompt": "La table `mission` contient `debut` et `fin` au format `AAAA-MM-JJ`. `fin` est NULL si la mission continue. Pour chaque mois de fin, affiche `mois` (`AAAA-MM`), `nb` (missions terminées) et `duree_moyenne` en jours, arrondie à 1 décimale. Une mission commencée et finie le même jour dure 0 jour. Ignore les missions en cours. Trie par mois croissant.",
+   "setup": "CREATE TABLE mission (id INTEGER, debut TEXT NOT NULL, fin TEXT);\nINSERT INTO mission VALUES (1, '2025-12-28', '2026-01-04'), (2, '2026-01-10', '2026-01-10'), (3, '2026-01-15', '2026-02-02'), (4, '2026-02-01', NULL), (5, '2026-01-02', '2026-01-06');",
+   "starter": "SELECT ",
+   "expected": [
+    [
+     "2026-01",
+     3,
+     3.7
+    ],
+    [
+     "2026-02",
+     1,
+     18.0
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE mission (id INTEGER, debut TEXT NOT NULL, fin TEXT);\nINSERT INTO mission VALUES (1, '2025-01-01', '2025-01-03'), (2, '2026-01-01', '2026-01-02'), (3, '2024-02-28', '2024-03-01');",
+     "expected": [
+      [
+       "2024-03",
+       1,
+       2.0
+      ],
+      [
+       "2025-01",
+       1,
+       2.0
+      ],
+      [
+       "2026-01",
+       1,
+       1.0
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE mission (id INTEGER, debut TEXT NOT NULL, fin TEXT);\nINSERT INTO mission VALUES (1, '2026-05-01', NULL), (2, '2026-04-30', '2026-05-02');",
+     "expected": [
+      [
+       "2026-05",
+       1,
+       2.0
+      ]
+     ]
+    }
+   ],
+   "explain": "Soustraire deux textes dans SQLite soustrait seulement leur début numérique, donc l'année. `julianday` donne un vrai nombre de jours, même quand on change de mois ou d'année.",
+   "source": "https://www.sqlite.org/lang_datefunc.html"
+  }
+ ]
+}

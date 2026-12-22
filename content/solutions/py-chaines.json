@@ -1,0 +1,4 @@
+{
+ "py-chaines-09": "def lire_champs(ligne):\n    champs = {}\n    for morceau in ligne.split(\";\"):\n        if \"=\" not in morceau:\n            continue\n        nom, valeur = morceau.split(\"=\", 1)\n        champs[nom.strip()] = valeur.strip()\n    return champs\n",
+ "py-chaines-11": "def decouper(ligne):\n    champs = []\n    courant = []\n    protege = False\n    for c in ligne:\n        if c == '\"':\n            protege = not protege\n        elif c == \",\" and not protege:\n            champs.append(\"\".join(courant))\n            courant = []\n        else:\n            courant.append(c)\n    champs.append(\"\".join(courant))\n    return champs\n"
+}

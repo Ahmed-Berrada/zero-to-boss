@@ -1,0 +1,4 @@
+{
+ "py-generateurs-09": "def scores(lignes):\n    for ligne in lignes:\n        ligne = ligne.strip()\n        if ligne == \"FIN\":\n            return\n        if not ligne or ligne.startswith(\"#\"):\n            continue\n        joueur, points = ligne.split(\";\")\n        yield joueur, int(points)",
+ "py-generateurs-11": "def visites(instants, silence):\n    visite = []\n    for t in instants:\n        if visite and t - visite[-1] > silence:\n            yield visite\n            visite = []\n        visite.append(t)\n    if visite:\n        yield visite"
+}

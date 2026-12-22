@@ -1,0 +1,395 @@
+{
+ "id": "sql-jointures",
+ "line": "sql",
+ "order": 4,
+ "title": "Jointures",
+ "status": "brouillon",
+ "summary": "Tu sauras relier des tables, choisir le bon type de jointure et repérer des lignes perdues ou multipliées.",
+ "requires": [
+  "sql-null"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une base bien conçue range chaque information une seule fois, dans des tables séparées. Une jointure les recolle. Imagine que la base teste tous les couples de lignes et garde ceux où la condition `ON` est **vraie**."
+   },
+   {
+    "kind": "code",
+    "lang": "sql",
+    "code": "-- auteurs (id, nom)        : (1, Nour) (2, Théo) (3, Iris)\n-- notes (auteur_id, texte) : (1, plan) (1, budget) (3, visite)\nSELECT a.nom, n.texte\nFROM auteurs a\nLEFT JOIN notes n ON n.auteur_id = a.id\nORDER BY a.nom, n.texte\n-- Iris  | visite\n-- Nour  | budget   <- deux notes, donc deux lignes\n-- Nour  | plan\n-- Théo  | NULL     <- aucune note, mais gardé par LEFT",
+    "caption": "Une ligne de gauche peut sortir zéro, une ou plusieurs fois. Avec `INNER JOIN`, Théo disparaîtrait."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Besoin",
+     "Outil"
+    ],
+    "rows": [
+     [
+      "Seulement les lignes reliées",
+      "`INNER JOIN`, ou `JOIN`"
+     ],
+     [
+      "Toutes les lignes de gauche",
+      "`LEFT JOIN`"
+     ],
+     [
+      "Celles de gauche sans lien",
+      "`LEFT JOIN`, puis `WHERE droite.cle IS NULL`"
+     ],
+     [
+      "Une table reliée à elle-même",
+      "Deux alias de la même table"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Condition dans `ON` ou dans `WHERE` ?** Avec `LEFT JOIN`, `ON` décide ce qui est rattaché, puis `WHERE` filtre le résultat. Ici, `WHERE n.texte <> 'plan'` supprime aussi Théo, car son texte est `NULL`. Pour le garder, place la condition dans `ON`."
+   },
+   {
+    "kind": "text",
+    "text": "**Lignes multipliées.** Si la clé n'est pas unique à droite, la ligne de gauche est répétée. Une somme calculée ensuite sur la gauche est alors trop grande. Deux tables de détails reliées au même parent se multiplient entre elles."
+   },
+   {
+    "kind": "text",
+    "text": "Réflexe : demande-toi combien de lignes de droite existent pour une ligne de gauche. Puis compare le nombre de lignes avant et après."
+   },
+   {
+    "kind": "key",
+    "text": "Avant de joindre, réponds à deux questions : la clé est-elle unique ? Que faire des lignes sans correspondance ?"
+   }
+  ],
+  "sources": [
+   {
+    "title": "PostgreSQL : tutoriel sur les jointures",
+    "url": "https://docs.postgresql.fr/current/tutorial-join.html"
+   },
+   {
+    "title": "PostgreSQL : tables jointes",
+    "url": "https://docs.postgresql.fr/current/queries-table-expressions.html#QUERIES-JOIN"
+   },
+   {
+    "title": "SQLite : clause FROM",
+    "url": "https://www.sqlite.org/lang_select.html#fromclause"
+   }
+  ]
+ },
+ "say": "Explique en une minute comment tu choisis entre INNER JOIN et LEFT JOIN, et comment tu vérifies que ta jointure n'a ni perdu ni multiplié des lignes.",
+ "sayPoints": [
+  "INNER garde les couples, LEFT garde toute la table de gauche",
+  "Une condition sur la droite dans WHERE peut annuler le LEFT",
+  "Une clé non unique multiplie les lignes et fausse les sommes",
+  "Vérifier l'unicité de la clé et le nombre de lignes"
+ ],
+ "exercises": [
+  {
+   "id": "sql-jointures-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle différence entre `INNER JOIN` et `LEFT JOIN` ? Donne un cas où tu choisis le second.",
+   "answer": "`INNER JOIN` ne garde que les couples qui satisfont la condition. `LEFT JOIN` garde aussi les lignes de gauche sans correspondance, avec `NULL` dans les colonnes de droite. Exemple : lister toutes les salles, même celles sans réservation.",
+   "explain": "La question à poser : une ligne sans correspondance doit-elle rester dans le résultat ? `JOIN` seul signifie `INNER JOIN`.",
+   "source": "https://docs.postgresql.fr/current/tutorial-join.html"
+  },
+  {
+   "id": "sql-jointures-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "`clients` contient les `id` 1, 2 et 3. `commandes` a 4 lignes, de `client_id` 1, 1, 3 et `NULL`. Combien de lignes cette requête renvoie-t-elle ?",
+   "choices": [
+    "3 lignes, une par client",
+    "3 lignes, une par commande rattachée",
+    "4 lignes, dont une sans commande",
+    "5 lignes, dont une sans client"
+   ],
+   "answer": 2,
+   "code": "SELECT c.id, o.client_id\nFROM clients c\nLEFT JOIN commandes o ON o.client_id = c.id",
+   "lang": "sql",
+   "explain": "Le client 1 sort deux fois, le client 3 une fois. Le client 2 sort une fois avec `NULL` à droite. La commande sans client est à droite : un `LEFT JOIN` ne la garde pas.",
+   "source": "https://www.sqlite.org/lang_select.html#fromclause"
+  },
+  {
+   "id": "sql-jointures-03",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Affiche tous les vélos avec le nom de leur station. Un vélo en circulation n'a pas de station, mais il doit apparaître.",
+   "lang": "sql",
+   "code": "SELECT v.id, s.nom\nFROM velos v\n___ JOIN stations s ON v.station_id = ___",
+   "blanks": [
+    [
+     "LEFT"
+    ],
+    [
+     "s.id"
+    ]
+   ],
+   "options": [
+    "v.id",
+    "INNER",
+    "s.id",
+    "LEFT"
+   ],
+   "setup": "CREATE TABLE stations(id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nINSERT INTO stations VALUES (1,'Quai'),(2,'Parc'),(3,'Gare');\nCREATE TABLE velos(id INTEGER PRIMARY KEY, station_id INTEGER);\nINSERT INTO velos VALUES (1,2),(2,NULL),(3,1),(4,2);",
+   "expected": [
+    [
+     1,
+     "Parc"
+    ],
+    [
+     2,
+     null
+    ],
+    [
+     3,
+     "Quai"
+    ],
+    [
+     4,
+     "Parc"
+    ]
+   ],
+   "explain": "La table à conserver entièrement, `velos`, est à gauche. La condition relie la clé étrangère `station_id` à la clé primaire de `stations`.",
+   "source": "https://docs.postgresql.fr/current/queries-table-expressions.html#QUERIES-JOIN"
+  },
+  {
+   "id": "sql-jointures-04",
+   "type": "sql",
+   "level": 0,
+   "prompt": "Chaque trajet peut être rattaché à une ligne de transport par `ligne_id`. Affiche les trajets de plus de 10 minutes de retard avec le nom de leur ligne. Un trajet sans ligne connue n'apparaît pas. S'il n'y en a aucun, le résultat est vide.\n\nColonnes : `trajet_id`, `ligne`, `retard`. Ordre : `trajet_id` croissant.",
+   "setup": "CREATE TABLE lignes(id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE trajets(id INT PRIMARY KEY, ligne_id INTEGER, retard INTEGER NOT NULL);\nINSERT INTO lignes VALUES (1,'Côte'),(2,'Vallée'),(3,'Plateau');\nINSERT INTO trajets VALUES (14,1,3),(10,1,15),(15,9,30),(11,2,10),(13,2,22),(12,NULL,40);",
+   "starter": "SELECT t.id\nFROM trajets t\n",
+   "expected": [
+    [
+     10,
+     "Côte",
+     15
+    ],
+    [
+     13,
+     "Vallée",
+     22
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE lignes(id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE trajets(id INT PRIMARY KEY, ligne_id INTEGER, retard INTEGER NOT NULL);\nINSERT INTO lignes VALUES (5,'Nord'),(1,'Sud');\nINSERT INTO trajets VALUES (5,1,60),(1,5,11),(4,NULL,99),(3,5,10),(2,5,12);",
+     "expected": [
+      [
+       1,
+       "Nord",
+       11
+      ],
+      [
+       2,
+       "Nord",
+       12
+      ],
+      [
+       5,
+       "Sud",
+       60
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE lignes(id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE trajets(id INT PRIMARY KEY, ligne_id INTEGER, retard INTEGER NOT NULL);\nINSERT INTO lignes VALUES (1,'Sud');\nINSERT INTO trajets VALUES (1,1,2);",
+     "expected": []
+    }
+   ],
+   "explain": "Une jointure interne écarte à la fois `ligne_id` absent et `ligne_id` sans ligne existante. Préfixe les colonnes : `id` existe dans les deux tables, donc `id` seul serait ambigu.",
+   "source": "https://docs.postgresql.fr/current/tutorial-join.html"
+  },
+  {
+   "id": "sql-jointures-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Une commande a 2 articles et 3 paiements de 10 euros. Tu joins `commandes` à `articles`, puis à `paiements`. Combien de lignes obtiens-tu ? Quel est le danger pour un total, et comment l'éviter ?",
+   "answer": "6 lignes : chaque article se combine avec chaque paiement. La somme des paiements vaut 60 au lieu de 30. Il faut résumer chaque table par commande avant de les joindre, ou faire deux requêtes. Pour le repérer, compare le nombre de lignes avant et après la jointure.",
+   "explain": "Le problème vient de deux relations « un à plusieurs » indépendantes. `DISTINCT` masque le symptôme : `SUM(DISTINCT montant)` donnerait 10, car les trois montants sont égaux.",
+   "source": "https://docs.postgresql.fr/current/queries-table-expressions.html#QUERIES-JOIN"
+  },
+  {
+   "id": "sql-jointures-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Les tables `a` et `b` ont chacune 3 lignes, de `code` `'X'`, `'X'` et `NULL`. Combien de lignes cette requête renvoie-t-elle ?",
+   "choices": [
+    "2 lignes : chaque `'X'` trouve son équivalent",
+    "3 lignes : les tables sont identiques",
+    "5 lignes : 4 avec `'X'`, plus 1 avec `NULL`",
+    "4 lignes : 2 fois 2 `'X'`, rien pour `NULL`"
+   ],
+   "answer": 3,
+   "code": "SELECT a.code\nFROM a\nJOIN b ON a.code = b.code",
+   "lang": "sql",
+   "explain": "Une jointure forme tous les couples valables, donc 2 × 2. Et `NULL = NULL` n'est pas vrai : les codes absents ne se rejoignent jamais. Vérifie si ta clé est unique avant de joindre.",
+   "source": "https://docs.postgresql.fr/current/queries-table-expressions.html#QUERIES-JOIN"
+  },
+  {
+   "id": "sql-jointures-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette requête doit afficher toutes les machines, avec la date de leur panne ouverte s'il y en a une. Des machines manquent. Corrige la ligne fautive.",
+   "lang": "sql",
+   "code": "SELECT m.nom, p.debut\nFROM machines m\nLEFT JOIN pannes p ON p.machine_id = m.id\nWHERE p.statut = 'ouverte'",
+   "answer": 4,
+   "fix": "  AND p.statut = 'ouverte'",
+   "setup": "CREATE TABLE machines(id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nINSERT INTO machines VALUES (1,'Presse'),(2,'Four'),(3,'Tour');\nCREATE TABLE pannes(id INTEGER PRIMARY KEY, machine_id INTEGER NOT NULL, statut TEXT NOT NULL, debut TEXT NOT NULL);\nINSERT INTO pannes VALUES (1,1,'ouverte','2026-04-02'),(2,2,'close','2026-03-11'),(3,1,'close','2026-01-20');",
+   "expected": [
+    [
+     "Presse",
+     "2026-04-02"
+    ],
+    [
+     "Four",
+     null
+    ],
+    [
+     "Tour",
+     null
+    ]
+   ],
+   "explain": "Pour une machine sans panne, `p.statut` vaut `NULL` : le `WHERE` l'écarte et annule l'effet du `LEFT JOIN`. Ajouter `OR p.statut IS NULL` ne suffit pas : une machine dont toutes les pannes sont closes manquerait encore. Dans `ON`, la condition choisit les pannes à rattacher, sans supprimer de machine.",
+   "source": "https://docs.postgresql.fr/current/queries-table-expressions.html#QUERIES-JOIN"
+  },
+  {
+   "id": "sql-jointures-08",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Chaque tâche peut être bloquée par une autre tâche de la même table. Affiche le titre de chaque tâche et le titre de celle qui la bloque, s'il y en a une.",
+   "lang": "sql",
+   "code": "SELECT t.titre, ___.titre AS bloquante\nFROM taches t\nLEFT JOIN taches b ON b.id = t.___",
+   "blanks": [
+    [
+     "b"
+    ],
+    [
+     "bloquee_par"
+    ]
+   ],
+   "options": [
+    "id",
+    "b",
+    "bloquee_par",
+    "t"
+   ],
+   "setup": "CREATE TABLE taches(id INTEGER PRIMARY KEY, titre TEXT NOT NULL, bloquee_par INTEGER);\nINSERT INTO taches VALUES (1,'schéma',NULL),(2,'import',1),(3,'écran',2),(4,'tests',2);",
+   "expected": [
+    [
+     "schéma",
+     null
+    ],
+    [
+     "import",
+     "schéma"
+    ],
+    [
+     "écran",
+     "import"
+    ],
+    [
+     "tests",
+     "import"
+    ]
+   ],
+   "explain": "La même table joue deux rôles, donc deux alias : `t` pour la tâche, `b` pour la bloquante. `LEFT JOIN` garde les tâches que rien ne bloque.",
+   "source": "https://docs.postgresql.fr/current/queries-table-expressions.html#QUERIES-TABLE-ALIASES"
+  },
+  {
+   "id": "sql-jointures-09",
+   "type": "sql",
+   "level": 1,
+   "prompt": "Les techniciens passent des sessions de formation. Affiche ceux qui n'ont jamais validé le module `securite`. Le module est validé si `resultat` vaut `valide`. Un technicien sans aucune session compte aussi, tout comme celui qui a seulement échoué ou attend son résultat. Certaines sessions ne sont rattachées à personne. S'il n'y en a aucun, le résultat est vide.\n\nColonnes : `id`, `nom`. Ordre : `id` croissant, chaque technicien une seule fois.",
+   "setup": "CREATE TABLE techniciens(id INT PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE sessions(id INTEGER PRIMARY KEY, technicien_id INTEGER, module TEXT NOT NULL, resultat TEXT, remarque TEXT);\nINSERT INTO techniciens VALUES (3,'Célia'),(5,'Emma'),(4,'Driss'),(2,'Bruno'),(1,'Aya');\nINSERT INTO sessions VALUES (1,1,'securite','valide',NULL),(2,2,'securite','echec','à revoir'),(3,2,'securite','echec',NULL),(4,3,'reseau','valide',NULL),(5,5,'securite','echec',NULL),(6,5,'securite','valide',NULL),(7,NULL,'securite','valide',NULL);",
+   "starter": "SELECT t.id, t.nom\nFROM techniciens t\n",
+   "expected": [
+    [
+     2,
+     "Bruno"
+    ],
+    [
+     3,
+     "Célia"
+    ],
+    [
+     4,
+     "Driss"
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE techniciens(id INT PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE sessions(id INTEGER PRIMARY KEY, technicien_id INTEGER, module TEXT NOT NULL, resultat TEXT, remarque TEXT);\nINSERT INTO techniciens VALUES (3,'Lina'),(1,'Omar'),(2,'Omar');\nINSERT INTO sessions VALUES (1,3,'securite',NULL,NULL),(2,1,'securite','valide',NULL),(3,1,'securite','valide','bis'),(4,NULL,'securite','valide',NULL);",
+     "expected": [
+      [
+       2,
+       "Omar"
+      ],
+      [
+       3,
+       "Lina"
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE techniciens(id INT PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE sessions(id INTEGER PRIMARY KEY, technicien_id INTEGER, module TEXT NOT NULL, resultat TEXT, remarque TEXT);\nINSERT INTO techniciens VALUES (1,'Lina');\nINSERT INTO sessions VALUES (1,1,'securite','valide',NULL);",
+     "expected": []
+    }
+   ],
+   "explain": "C'est une **anti-jointure** : on cherche les validations, puis on garde les techniciens qui n'en ont pas. Teste `IS NULL` sur une colonne jamais absente, comme la clé `s.id`. `NOT EXISTS` convient aussi ; `NOT IN` ne renvoie rien ici si tu n'écartes pas les `technicien_id` absents.",
+   "source": "https://www.sqlite.org/lang_expr.html#exists_op"
+  },
+  {
+   "id": "sql-jointures-10",
+   "type": "sql",
+   "level": 2,
+   "prompt": "La table `reservations` donne des créneaux en minutes depuis minuit : `debut` est inclus, `fin` est exclue et toujours après `debut`. Affiche les paires de réservations en conflit : même salle et au moins une minute en commun. Une réservation qui commence quand l'autre finit n'est pas en conflit. Une réservation sans salle n'est jamais en conflit. S'il n'y en a aucune, le résultat est vide.\n\nColonnes : `premiere`, `seconde` (les deux `id`, le plus petit d'abord). Chaque paire apparaît une seule fois. Ordre : `premiere`, puis `seconde`.",
+   "setup": "CREATE TABLE reservations(id INT PRIMARY KEY, salle TEXT, debut INTEGER NOT NULL, fin INTEGER NOT NULL);\nINSERT INTO reservations VALUES (2,'Lune',600,660),(4,'Mars',540,700),(3,'Lune',590,610),(7,NULL,540,600),(1,'Lune',540,600),(6,NULL,540,600),(5,'Mars',600,620);",
+   "starter": "SELECT\nFROM reservations\n",
+   "expected": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE reservations(id INT PRIMARY KEY, salle TEXT, debut INTEGER NOT NULL, fin INTEGER NOT NULL);\nINSERT INTO reservations VALUES (4,'B',100,200),(1,'A',100,200),(3,'A',50,300),(2,'A',100,200),(6,'A',10,50),(5,'A',300,400);",
+     "expected": [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE reservations(id INT PRIMARY KEY, salle TEXT, debut INTEGER NOT NULL, fin INTEGER NOT NULL);\nINSERT INTO reservations VALUES (2,'A',10,20),(3,'B',0,20),(1,'A',0,10);",
+     "expected": []
+    }
+   ],
+   "explain": "La table est jointe à elle-même. `a.id < b.id` écarte une ligne comparée à elle-même et la paire inversée. Deux créneaux se chevauchent si chacun commence avant la fin de l'autre : ce test couvre aussi un créneau contenu dans l'autre.",
+   "source": "https://docs.postgresql.fr/current/tutorial-join.html"
+  }
+ ]
+}

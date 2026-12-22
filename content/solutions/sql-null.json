@@ -1,0 +1,5 @@
+{
+ "sql-null-04": "SELECT id, COALESCE(surnom, 'sans nom') AS libelle\nFROM capteurs\nORDER BY id",
+ "sql-null-09": "SELECT id, statut\nFROM livraisons\nWHERE statut <> 'remise'\n   OR statut IS NULL\nORDER BY id",
+ "sql-null-10": "SELECT id, avant, apres\nFROM controles\nWHERE avant <> apres\n   OR (avant IS NULL AND apres IS NOT NULL)\n   OR (avant IS NOT NULL AND apres IS NULL)\nORDER BY apres IS NULL, apres, id"
+}

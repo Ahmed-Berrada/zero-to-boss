@@ -1,0 +1,251 @@
+{
+ "id": "socle-http",
+ "line": "socle",
+ "order": 3,
+ "title": "HTTP et API",
+ "status": "brouillon",
+ "summary": "Tu sauras lire un échange HTTP, choisir une méthode et un statut, et situer une panne.",
+ "requires": [],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "HTTP est une conversation simple : un client envoie une **requête**, un serveur renvoie une **réponse**. Comprendre ces deux textes suffit pour déboguer la plupart des API."
+   },
+   {
+    "kind": "code",
+    "lang": "text",
+    "code": "PATCH /colis/42 HTTP/1.1\nHost: api.exemple.fr\nContent-Type: application/json\nContent-Length: 18\n\n{\"etat\": \"livré\"}\n\nHTTP/1.1 200 OK\nContent-Type: application/json\nContent-Length: 28\n\n{\"id\": 42, \"etat\": \"livré\"}",
+    "caption": "En haut la requête, en bas la réponse. Une ligne vide sépare les en-têtes du corps."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. **1.** La méthode dit l'intention : `PATCH` modifie une partie. **2.** Le chemin désigne la ressource : le colis 42. **3.** `Content-Type` indique comment lire le corps. **4.** Le serveur répond par un statut, puis renvoie le colis à jour. Si le colis n'existait pas, on attendrait 404. Si `etat` valait `\"bleu\"`, une erreur 4xx, car le client doit corriger sa demande."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Famille",
+     "Sens",
+     "Exemples"
+    ],
+    "rows": [
+     [
+      "2xx",
+      "Réussi",
+      "200, 201 créé, 204 sans corps"
+     ],
+     [
+      "3xx",
+      "Autre adresse ou copie locale",
+      "301, 304 inchangé"
+     ],
+     [
+      "4xx",
+      "La demande pose problème",
+      "400, 401, 403, 404, 409, 429"
+     ],
+     [
+      "5xx",
+      "Le serveur a échoué",
+      "500, 502, 503, 504"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Sûre et idempotente.** `GET` est sûre : elle ne sert qu'à lire. Une méthode est **idempotente** si l'envoyer plusieurs fois laisse le serveur dans le même état qu'une seule fois : `GET`, `PUT` et `DELETE` le sont, `POST` non. C'est vital sur un réseau instable : sans réponse, le client ignore si sa demande a été traitée."
+   },
+   {
+    "kind": "text",
+    "text": "**Sans état.** Chaque requête est indépendante : le serveur ne se souvient pas de la précédente. Le client doit donc fournir de quoi le reconnaître à chaque fois, par exemple un cookie ou un jeton."
+   },
+   {
+    "kind": "text",
+    "text": "**HTTPS** chiffre l'échange et vérifie, grâce à un certificat, que tu parles au bon domaine. Il ne garantit pas que le code du site est sûr."
+   },
+   {
+    "kind": "key",
+    "text": "4xx : regarde d'abord ta requête. 5xx : regarde d'abord le serveur et son journal."
+   }
+  ],
+  "sources": [
+   {
+    "title": "MDN : aperçu de HTTP (fr)",
+    "url": "https://developer.mozilla.org/fr/docs/Web/HTTP/Guides/Overview"
+   },
+   {
+    "title": "MDN : codes de statut (fr)",
+    "url": "https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Status"
+   },
+   {
+    "title": "RFC 9110 : sémantique HTTP (en anglais)",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+   }
+  ]
+ },
+ "say": "Un collègue dit : « l'API ne marche pas ». Explique en une minute comment tu trouves si le problème vient du client, du réseau ou du serveur.",
+ "sayPoints": [
+  "Reproduire avec une requête précise : méthode, adresse, en-têtes, corps",
+  "Pas de réponse du tout : penser DNS, connexion, certificat",
+  "4xx : vérifier la demande et les droits ; 5xx : lire le journal du serveur",
+  "Comparer avec une requête qui fonctionne"
+ ],
+ "exercises": [
+  {
+   "id": "socle-http-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Un voyageur ouvre pour la première fois le site `https://` de sa ligne de bus. Décris les étapes, du clic jusqu'à l'affichage des horaires.",
+   "answer": "Le navigateur cherche l'adresse IP du nom de domaine avec le DNS, sauf si elle est en cache. Il ouvre une connexion vers cette IP, puis TLS vérifie le certificat et chiffre l'échange. Il envoie une requête GET. Le serveur répond avec un statut, des en-têtes et du HTML. Le navigateur lit ce HTML, demande les fichiers CSS, JavaScript et images, puis affiche la page.",
+   "explain": "Cet ordre sert aussi à diagnostiquer : un échec DNS arrive avant toute réponse HTTP. Avec HTTP/3, la connexion passe par QUIC au lieu de TCP, mais les étapes logiques restent proches.",
+   "source": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work"
+  },
+  {
+   "id": "socle-http-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Léa est bien connectée avec son compte. Elle ouvre une page réservée aux administrateurs, ce qu'elle n'est pas. Quel statut décrit le mieux ce refus ?",
+   "choices": [
+    "400 Bad Request",
+    "401 Unauthorized",
+    "403 Forbidden",
+    "500 Internal Server Error"
+   ],
+   "answer": 2,
+   "explain": "Le serveur sait qui est Léa, mais refuse : 403. Le 401 signifie, malgré son nom, que l'identification manque ou n'est pas valable. Certaines API répondent 404 pour ne pas révéler que la page existe.",
+   "source": "https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Status/403"
+  },
+  {
+   "id": "socle-http-03",
+   "type": "fill",
+   "level": 0,
+   "lang": "text",
+   "prompt": "Complète cette requête. Elle crée un capteur dont le serveur choisira l'identifiant, annonce un corps en JSON et présente un jeton d'accès.",
+   "code": "___ /capteurs HTTP/1.1\nHost: api.exemple.fr\nContent-___: application/json\nAuthorization: ___ eyJhbGciOi\nContent-Length: 18\n\n{\"nom\": \"serre-2\"}",
+   "blanks": [
+    [
+     "POST"
+    ],
+    [
+     "Type"
+    ],
+    [
+     "Bearer"
+    ]
+   ],
+   "options": [
+    "Bearer",
+    "GET",
+    "Encoding",
+    "POST",
+    "Type",
+    "Basic",
+    "DELETE"
+   ],
+   "explain": "`POST` sur la collection laisse le serveur créer l'identifiant. `Content-Type` décrit le format du corps, `Content-Encoding` sa compression. `Bearer` annonce un jeton, alors que `Basic` annonce un identifiant et un mot de passe encodés.",
+   "source": "https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Methods/POST"
+  },
+  {
+   "id": "socle-http-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Un client envoie `DELETE /alertes/8` et reçoit 204. Il renvoie la même requête et reçoit 404. Que peux-tu dire de cette API ?",
+   "choices": [
+    "`DELETE` y reste idempotente : l'alerte est absente dans les deux cas",
+    "`DELETE` n'y est pas idempotente : les deux réponses sont différentes",
+    "Elle est fautive : le second appel devrait renvoyer une erreur 500",
+    "Elle est fautive : seule la méthode `GET` peut être idempotente"
+   ],
+   "answer": 0,
+   "explain": "L'idempotence porte sur l'état du serveur, pas sur la réponse. Après un ou deux appels, l'alerte 8 n'existe plus. Le client peut donc réessayer sans risque après une coupure.",
+   "source": "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods"
+  },
+  {
+   "id": "socle-http-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "HTTP ne garde pas la mémoire des requêtes. Comment un site sait-il quand même que tu es connecté ? Comment protèges-tu ce mécanisme ?",
+   "answer": "Après la connexion, le serveur crée une session et envoie son identifiant dans un cookie avec `Set-Cookie`. Le navigateur renvoie ce cookie à chaque requête, et le serveur retrouve la session. Je protège le cookie avec `HttpOnly` (illisible en JavaScript), `Secure` (HTTPS seulement) et `SameSite` (limite l'envoi depuis d'autres sites). La session doit aussi expirer.",
+   "explain": "Voler le cookie revient à voler la session. `HttpOnly` limite les effets d'une injection de script, `SameSite` ceux d'une requête forgée depuis un autre site.",
+   "source": "https://developer.mozilla.org/fr/docs/Web/HTTP/Guides/Cookies"
+  },
+  {
+   "id": "socle-http-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Ta page sur `https://app.exemple.fr` appelle `https://api.exemple.fr`. Avec `curl`, la réponse arrive. Dans le navigateur, ton code ne peut pas la lire : erreur CORS. Que corriges-tu ?",
+   "choices": [
+    "La page : ajouter `Access-Control-Allow-Origin` à la requête envoyée",
+    "La page : appeler `fetch` avec `mode: \"no-cors\"` pour lire la réponse",
+    "Le réseau : ouvrir le port de l'API, bloqué pour les navigateurs",
+    "L'API : renvoyer `Access-Control-Allow-Origin` avec l'origine de la page"
+   ],
+   "answer": 3,
+   "explain": "C'est le navigateur qui protège l'utilisateur, et l'API qui donne l'autorisation dans sa réponse. `curl` n'applique pas cette règle. Avec `no-cors`, la réponse reste illisible pour ton code.",
+   "source": "https://developer.mozilla.org/fr/docs/Web/HTTP/Guides/CORS"
+  },
+  {
+   "id": "socle-http-07",
+   "type": "bug",
+   "level": 2,
+   "lang": "python",
+   "prompt": "Cette fonction décide si un client peut renvoyer automatiquement une requête après une panne passagère. L'API ne sait pas détecter les demandes en double. Des clients ont été débités deux fois. Quelle ligne est en cause ?",
+   "code": "def peut_reessayer(methode, statut):\n    pannes = {502, 503, 504}\n    sans_risque = {\"GET\", \"PUT\", \"DELETE\", \"POST\"}\n    return statut in pannes and methode in sans_risque",
+   "answer": 3,
+   "fix": "    sans_risque = {\"GET\", \"PUT\", \"DELETE\"}",
+   "explain": "Une panne 504 ne dit pas si la demande a été traitée. `POST` n'est pas idempotente par définition : la renvoyer peut créer un second paiement. Pour l'autoriser, il faudrait une clé unique par demande, reconnue par le serveur.",
+   "source": "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods",
+   "check": [
+    {
+     "call": "peut_reessayer('GET', 503)",
+     "expected": "True"
+    },
+    {
+     "call": "peut_reessayer('PUT', 504)",
+     "expected": "True"
+    },
+    {
+     "call": "peut_reessayer('DELETE', 502)",
+     "expected": "True"
+    },
+    {
+     "call": "peut_reessayer('GET', 404)",
+     "expected": "False"
+    },
+    {
+     "call": "peut_reessayer('POST', 504)",
+     "expected": "False"
+    },
+    {
+     "call": "peut_reessayer('POST', 201)",
+     "expected": "False"
+    }
+   ]
+  },
+  {
+   "id": "socle-http-08",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Un serveur proxy est placé devant ton application. Les utilisateurs reçoivent soudain des erreurs 502 envoyées par ce proxy. Par où commences-tu ?",
+   "choices": [
+    "Le DNS du site : le navigateur ne trouve plus l'adresse du proxy",
+    "L'application derrière le proxy : est-elle lancée et répond-elle bien ?",
+    "Les requêtes des utilisateurs : leur format est sûrement incorrect",
+    "Les droits des utilisateurs : leur session a probablement expiré"
+   ],
+   "answer": 1,
+   "explain": "502 veut dire que le proxy a bien reçu la demande, mais pas de réponse valable du serveur derrière lui. Le DNS a donc fonctionné. Un format incorrect ou une session expirée donneraient plutôt un 4xx.",
+   "source": "https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Status/502"
+  },
+  {
+   "id": "socle-http-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Conçois les routes d'une API de réservation de salles : voir les réservations, en créer une, en annuler une. Quels statuts renvoies-tu si le créneau est déjà pris, ou si la date est invalide ?",
+   "answer": "`GET /reservations?salle=3&jour=2027-02-10` renvoie 200 et une liste, même vide. `POST /reservations` renvoie 201 avec la réservation et son adresse dans `Location`. `DELETE /reservations/18` renvoie 204. Un créneau déjà pris donne 409, car la demande est en conflit avec l'état actuel. Une date invalide donne 400 (ou 422), avec un message utile. J'ajoute une pagination si la liste devient longue.",
+   "explain": "L'adresse nomme une ressource, la méthode dit l'action : on évite `/creerReservation`. Entre 400 et 422, le plus important est de rester cohérent dans toute l'API.",
+   "source": "https://www.rfc-editor.org/rfc/rfc9110.html#name-status-codes"
+  }
+ ]
+}

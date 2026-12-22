@@ -1,0 +1,363 @@
+{
+ "id": "py-comprehensions",
+ "line": "python",
+ "order": 4,
+ "title": "Compréhensions",
+ "status": "brouillon",
+ "summary": "Tu sauras transformer et filtrer une collection en une expression lisible, et dire quand préférer une boucle.",
+ "requires": [
+  "py-listes-dicts"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Construire une collection à partir d'une autre est un geste constant : on prend chaque élément, on en garde certains, on les transforme. Une **compréhension** l'écrit en une seule expression. Le lecteur voit tout de suite le but : fabriquer une collection."
+   },
+   {
+    "kind": "text",
+    "text": "Exemple résolu : garder les distances valides et les convertir en kilomètres. On part de la boucle, puis on déplace chaque morceau."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "metres = [1500, None, 800]\n\n# Version boucle\nkm = []\nfor d in metres:              # 1. parcours\n    if d is not None:         # 2. filtre\n        km.append(d / 1000)   # 3. résultat\n\n# Version compréhension : 3, puis 1, puis 2\nkm = [d / 1000 for d in metres if d is not None]\nprint(km)                     # [1.5, 0.8]",
+    "caption": "Le résultat passe devant. Le parcours et le filtre gardent leur ordre. Le filtre s'exécute avant le calcul : `None / 1000` n'est jamais tenté."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Écriture",
+     "Résultat"
+    ],
+    "rows": [
+     [
+      "`[f(x) for x in xs]`",
+      "Liste"
+     ],
+     [
+      "`{f(x) for x in xs}`",
+      "Ensemble, sans doublon"
+     ],
+     [
+      "`{x: f(x) for x in xs}`",
+      "Dictionnaire"
+     ],
+     [
+      "`(f(x) for x in xs)`",
+      "Générateur, calculé à la demande"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Un `if` **à la fin** filtre : il peut réduire la longueur. Un `a if test else b` **au début** choisit une valeur : la longueur ne change pas."
+   },
+   {
+    "kind": "text",
+    "text": "Avec deux `for`, écris-les dans le même ordre que des boucles imbriquées : la boucle extérieure d'abord."
+   },
+   {
+    "kind": "text",
+    "text": "Pour `sum`, `any` ou `max`, donne directement un générateur, comme `sum(x * 2 for x in xs)`. Aucune liste intermédiaire n'est stockée. Mais un générateur ne se parcourt qu'**une fois**."
+   },
+   {
+    "kind": "text",
+    "text": "Reviens à une boucle si tu as plusieurs étapes, une gestion d'erreur ou un effet comme un affichage. Une ligne que tu dois relire deux fois n'est pas un progrès."
+   },
+   {
+    "kind": "key",
+    "text": "Une compréhension fabrique une collection. Pour toute autre intention, une boucle est plus claire."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Listes en compréhension",
+    "url": "https://docs.python.org/fr/3/tutorial/datastructures.html#list-comprehensions"
+   },
+   {
+    "title": "Référence : compréhensions",
+    "url": "https://docs.python.org/fr/3/reference/expressions.html#comprehensions"
+   },
+   {
+    "title": "Expressions génératrices et compréhensions",
+    "url": "https://docs.python.org/fr/3/howto/functional.html#generator-expressions-and-list-comprehensions"
+   }
+  ]
+ },
+ "say": "Explique en une minute comment tu passes d'une boucle à une compréhension, et dans quel cas tu gardes la boucle.",
+ "sayPoints": [
+  "Le résultat devant, puis le parcours, puis le filtre",
+  "Filtrer à la fin ou choisir une valeur au début",
+  "Différence entre liste et générateur",
+  "Un cas où la boucle reste plus lisible"
+ ],
+ "exercises": [
+  {
+   "id": "py-comprehensions-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Écris la boucle équivalente à `[f(x) for x in xs if garde(x)]`. Dans quel ordre les morceaux s'exécutent-ils ?",
+   "answer": "On part d'une liste vide. Pour chaque `x` de `xs`, on teste `garde(x)`. Si c'est vrai, on calcule `f(x)` et on l'ajoute avec `append`. L'ordre est donc : parcours, filtre, transformation.",
+   "explain": "Le filtre passe avant la transformation. C'est pour cela qu'il peut protéger `f` d'une valeur invalide.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#list-comprehensions"
+  },
+  {
+   "id": "py-comprehensions-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "delais = [4, 0, 7, 12]\nprint([d * 2 for d in delais if d > 4])\nprint([d > 4 for d in delais])",
+   "answer": "[14, 24]\n[False, False, True, True]",
+   "explain": "La condition est un filtre quand elle suit `if` à la fin. Placée devant le `for`, elle devient la valeur produite : on obtient un booléen par élément.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#list-comprehensions"
+  },
+  {
+   "id": "py-comprehensions-03",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Chaque capteur est décrit par un dictionnaire, comme `{\"actif\": True, \"pile\": 80}`. Complète la fonction : elle renvoie nom -> niveau de pile, pour les capteurs actifs seulement.",
+   "code": "def piles_actives(capteurs):\n    return {\n        nom: ___\n        for nom, infos in capteurs.___()\n        if infos[\"actif\"]\n    }",
+   "blanks": [
+    [
+     "infos[\"pile\"]"
+    ],
+    [
+     "items"
+    ]
+   ],
+   "options": [
+    "infos",
+    "items",
+    "infos[\"pile\"]",
+    "keys",
+    "values"
+   ],
+   "lang": "python",
+   "check": [
+    {
+     "call": "piles_actives({\"nord\": {\"actif\": True, \"pile\": 80}, \"quai\": {\"actif\": False, \"pile\": 15}})",
+     "expected": "{'nord': 80}"
+    },
+    {
+     "call": "piles_actives({\"toit\": {\"actif\": True, \"pile\": 5}, \"cave\": {\"actif\": True, \"pile\": 60}})",
+     "expected": "{'toit': 5, 'cave': 60}"
+    },
+    {
+     "call": "piles_actives({})",
+     "expected": "{}"
+    }
+   ],
+   "explain": "`items()` donne les couples clé et valeur, que l'on sépare en deux noms. À gauche du `for`, on écrit la nouvelle clé, deux-points, puis la nouvelle valeur.",
+   "source": "https://docs.python.org/fr/3/reference/expressions.html#dictionary-displays"
+  },
+  {
+   "id": "py-comprehensions-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "`soldes` contient des nombres. Tu veux une liste de même longueur, où chaque valeur négative est remplacée par 0. Quelle expression convient ?",
+   "choices": [
+    "`[s for s in soldes if s >= 0 else 0]`",
+    "`[s for s in soldes if s >= 0]`",
+    "`[s or 0 for s in soldes if s]`",
+    "`[s if s >= 0 else 0 for s in soldes]`"
+   ],
+   "answer": 3,
+   "explain": "Choisir entre deux valeurs se fait devant le `for`, avec `a if test else b`. Un `if` placé à la fin retire des éléments et n'accepte pas de `else`.",
+   "source": "https://docs.python.org/fr/3/reference/expressions.html#conditional-expressions"
+  },
+  {
+   "id": "py-comprehensions-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "durees = [2, 3, 5]\ndoubles = (d * 2 for d in durees)\nprint(sum(doubles))\nprint(sum(doubles))",
+   "answer": "20\n0",
+   "explain": "Un générateur ne stocke pas ses valeurs. Le premier `sum` les consomme toutes, donc le second ne trouve plus rien et renvoie 0.",
+   "source": "https://docs.python.org/fr/3/howto/functional.html#generator-expressions-and-list-comprehensions"
+  },
+  {
+   "id": "py-comprehensions-06",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Une salle est une liste de rangées, et une rangée est une liste de places comme `{\"libre\": True}`. La fonction doit compter les places libres, mais elle lève une erreur. Trouve la ligne fautive.",
+   "code": "def nb_libres(salle):\n    libres = [\n        place\n        for place in rangee for rangee in salle\n        if place[\"libre\"]\n    ]\n    return len(libres)",
+   "answer": 4,
+   "fix": "        for rangee in salle for place in rangee",
+   "lang": "python",
+   "check": [
+    {
+     "call": "nb_libres([[{\"libre\": True}, {\"libre\": False}], [{\"libre\": True}]])",
+     "expected": "2"
+    },
+    {
+     "call": "nb_libres([[], [{\"libre\": False}]])",
+     "expected": "0"
+    },
+    {
+     "call": "nb_libres([])",
+     "expected": "0"
+    }
+   ],
+   "explain": "Les `for` se lisent de gauche à droite, comme des boucles imbriquées. `rangee` doit être définie avant d'être parcourue.",
+   "source": "https://docs.python.org/fr/3/reference/expressions.html#comprehensions"
+  },
+  {
+   "id": "py-comprehensions-07",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Quelle est la différence entre `[x * 2 for x in xs]` et `(x * 2 for x in xs)` ? Quand choisis-tu la seconde ?",
+   "answer": "Les crochets créent toute la liste en mémoire. Les parenthèses créent un générateur, qui calcule chaque valeur à la demande et ne se parcourt qu'une fois. On le choisit pour un seul passage, surtout sur beaucoup de données, par exemple dans `sum` ou `any`.",
+   "explain": "Un générateur économise la mémoire, mais n'a ni longueur ni accès par position. S'il faut relire les résultats, garde une liste.",
+   "source": "https://docs.python.org/fr/3/howto/functional.html#generator-expressions-and-list-comprehensions"
+  },
+  {
+   "id": "py-comprehensions-08",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Remets les lignes en ordre. La fonction renvoie la moyenne des mesures présentes. `None` signale une mesure absente, et 0 est une vraie mesure. Sans mesure présente, elle renvoie `None`.",
+   "lang": "python",
+   "lines": [
+    "def moyenne(mesures):",
+    "    valides = [m for m in mesures if m is not None]",
+    "    if not valides:",
+    "        return None",
+    "    return sum(valides) / len(valides)"
+   ],
+   "distractors": [
+    "    valides = [m for m in mesures if m]",
+    "    valides = [m is not None for m in mesures]",
+    "    if valides is None:"
+   ],
+   "check": [
+    {
+     "call": "moyenne([0, None, 4])",
+     "expected": "2.0"
+    },
+    {
+     "call": "moyenne([None, None])",
+     "expected": "None"
+    },
+    {
+     "call": "moyenne([])",
+     "expected": "None"
+    },
+    {
+     "call": "moyenne([3])",
+     "expected": "3.0"
+    }
+   ],
+   "explain": "`if m` écarterait aussi 0, qui est faux en Python. Le test de liste vide évite une division par zéro.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#truth-value-testing"
+  },
+  {
+   "id": "py-comprehensions-09",
+   "type": "code",
+   "level": 1,
+   "prompt": "Des codes de colis sont saisis à la main. Écris `codes_propres(saisies)`, qui renvoie la liste des codes nettoyés : sans blancs autour (espaces ou tabulations), en majuscules.\n\nUne saisie vide ou faite seulement de blancs est ignorée. L'ordre et les doublons sont conservés. Les espaces à l'intérieur d'un code restent en place. Une liste vide donne `[]`.",
+   "starter": "def codes_propres(saisies):\n    ...",
+   "tests": [
+    {
+     "call": "codes_propres([\" ab12 \", \"cd34\"])",
+     "expected": "['AB12', 'CD34']"
+    },
+    {
+     "call": "codes_propres([])",
+     "expected": "[]"
+    },
+    {
+     "call": "codes_propres([\"\", \"   \", \"x9\"])",
+     "expected": "['X9']"
+    },
+    {
+     "call": "codes_propres([\"a1\", \"A1 \", \"a1\"])",
+     "expected": "['A1', 'A1', 'A1']"
+    },
+    {
+     "call": "codes_propres([\" lot b7 \"])",
+     "expected": "['LOT B7']"
+    },
+    {
+     "call": "codes_propres([\" \", \"\\t\"])",
+     "expected": "[]"
+    }
+   ],
+   "explain": "Le filtre doit porter sur le texte nettoyé : une saisie faite d'espaces n'est pas vide avant le nettoyage.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#list-comprehensions"
+  },
+  {
+   "id": "py-comprehensions-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Remets les lignes en ordre. On reçoit un dictionnaire nom de fichier -> texte. On renvoie un ensemble de couples `(nom, mot)`, pour chaque mot de plus de 3 caractères. Les mots sont séparés par des espaces.",
+   "lang": "python",
+   "lines": [
+    "def index_mots(fichiers):",
+    "    return {",
+    "        (nom, mot)",
+    "        for nom, texte in fichiers.items()",
+    "        for mot in texte.split()",
+    "        if len(mot) > 3",
+    "    }"
+   ],
+   "distractors": [
+    "        [nom, mot]",
+    "        for mot in texte",
+    "        if mot > 3"
+   ],
+   "check": [
+    {
+     "call": "index_mots({\"a.txt\": \"la porte est la porte\", \"b.txt\": \"quai nord\"})",
+     "expected": "{('b.txt', 'nord'), ('b.txt', 'quai'), ('a.txt', 'porte')}"
+    },
+    {
+     "call": "index_mots({\"c.txt\": \"\"})",
+     "expected": "set()"
+    }
+   ],
+   "explain": "Le résultat vient d'abord, puis les boucles de l'extérieur vers l'intérieur, puis le filtre qui utilise `mot`. Une liste n'est pas hachable, donc le couple doit être un tuple.",
+   "source": "https://docs.python.org/fr/3/reference/expressions.html#comprehensions"
+  },
+  {
+   "id": "py-comprehensions-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un dictionnaire associe chaque livreur à la liste de ses retards en minutes. `None` signale une livraison annulée, et un nombre négatif une avance. Écris `retards_graves(livraisons, limite)`, qui renvoie un dictionnaire livreur -> nombre de retards strictement supérieurs à `limite`.\n\nLes livraisons annulées ne comptent pas. Un livreur sans retard grave ne figure pas dans le résultat. Un retard égal à `limite` n'est pas grave. `limite` peut être nulle ou négative. Une liste ou un dictionnaire vide est possible.",
+   "starter": "def retards_graves(livraisons, limite):\n    ...",
+   "tests": [
+    {
+     "call": "retards_graves({\"lina\": [5, 20, 30], \"omar\": [2]}, 10)",
+     "expected": "{'lina': 2}"
+    },
+    {
+     "call": "retards_graves({}, 10)",
+     "expected": "{}"
+    },
+    {
+     "call": "retards_graves({\"lina\": [None, 15, None]}, 10)",
+     "expected": "{'lina': 1}"
+    },
+    {
+     "call": "retards_graves({\"lina\": [10], \"omar\": [11]}, 10)",
+     "expected": "{'omar': 1}"
+    },
+    {
+     "call": "retards_graves({\"lina\": [], \"omar\": [None]}, 0)",
+     "expected": "{}"
+    },
+    {
+     "call": "retards_graves({\"zoe\": [0, 1, 1], \"adam\": [-3]}, 0)",
+     "expected": "{'zoe': 2}"
+    },
+    {
+     "call": "retards_graves({\"zoe\": [0, -2]}, -1)",
+     "expected": "{'zoe': 1}"
+    }
+   ],
+   "explain": "Il faut écarter `None` avant de comparer, sinon Python lève `TypeError`. Le nombre sert deux fois, comme valeur et comme filtre : deux étapes simples se lisent mieux qu'une seule ligne dense.",
+   "source": "https://docs.python.org/fr/3/reference/expressions.html#comprehensions"
+  }
+ ]
+}

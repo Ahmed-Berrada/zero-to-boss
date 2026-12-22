@@ -1,0 +1,371 @@
+{
+ "id": "algo-pile",
+ "line": "algo",
+ "order": 6,
+ "title": "Piles et files",
+ "status": "brouillon",
+ "summary": "Tu sauras choisir entre une pile et une file, et utiliser une pile pour retenir ce qui attend.",
+ "requires": [
+  "algo-complexite"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une **pile** rend le dernier élément ajouté (LIFO), comme une pile d'assiettes. Une **file** rend le plus ancien (FIFO), comme une caisse de magasin. La bonne question est : quel élément en attente dois-je traiter maintenant ?"
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Besoin",
+     "Outil Python",
+     "Coût"
+    ],
+    "rows": [
+     [
+      "Empiler, dépiler",
+      "`liste.append(x)`, `liste.pop()`",
+      "O(1) amorti"
+     ],
+     [
+      "Enfiler, défiler",
+      "`deque.append(x)`, `deque.popleft()`",
+      "O(1)"
+     ],
+     [
+      "À éviter pour une file",
+      "`liste.pop(0)`",
+      "O(n)"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Une pile sert dès que la chose la plus récente doit se terminer en premier : appels de fonctions, blocs imbriqués, historique d'actions."
+   },
+   {
+    "kind": "text",
+    "text": "Exemple résolu : un journal note `+nom` à l'ouverture d'une étape et `-nom` à sa fermeture. On veut savoir si tout est bien imbriqué."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def bien_imbrique(journal):\n    ouvertes = []\n    for ligne in journal:\n        signe, nom = ligne[0], ligne[1:]\n        if signe == \"+\":\n            ouvertes.append(nom)\n        elif not ouvertes or ouvertes.pop() != nom:\n            return False\n    return not ouvertes\n\nprint(bien_imbrique([\"+lot\", \"+tri\", \"-lot\", \"-tri\"]))  # False",
+    "caption": "Trois erreurs possibles : fermer sans avoir ouvert, fermer la mauvaise étape, oublier de fermer."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas : `+lot` donne `[lot]`, puis `+tri` donne `[lot, tri]`. Arrive `-lot` : on dépile `tri`, qui n'est pas `lot`. On répond `False` tout de suite."
+   },
+   {
+    "kind": "text",
+    "text": "Variante utile : la **pile monotone**. On garde les valeurs dans un ordre fixe, par exemple décroissant. Avant d'empiler, on dépile tout ce que la nouvelle valeur dépasse. Chaque élément entre une fois et sort au plus une fois : le total reste en O(n), malgré la boucle interne."
+   },
+   {
+    "kind": "key",
+    "text": "Le plus récent d'abord : pile. Le plus ancien d'abord : file. Et avant de dépiler, vérifie toujours que ce n'est pas vide."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Listes utilisées comme piles, documentation Python",
+    "url": "https://docs.python.org/fr/3/tutorial/datastructures.html#using-lists-as-stacks"
+   },
+   {
+    "title": "collections.deque, documentation Python",
+    "url": "https://docs.python.org/fr/3/library/collections.html#collections.deque"
+   },
+   {
+    "title": "Piles, OpenDSA (en anglais)",
+    "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/StackArray.html"
+   },
+   {
+    "title": "Suites de parenthèses, cp-algorithms (en anglais)",
+    "url": "https://cp-algorithms.com/combinatorics/bracket_sequences.html"
+   }
+  ]
+ },
+ "say": "Explique en une minute la différence entre pile et file, avec un usage réel de chacune.",
+ "sayPoints": [
+  "Pile : dernier entré, premier sorti",
+  "File : premier entré, premier sorti",
+  "Un exemple réel pour chaque, comme l'historique d'actions et la file de tâches",
+  "En Python : une liste pour la pile, une deque pour la file",
+  "Le cas vide à vérifier avant de retirer"
+ ],
+ "exercises": [
+  {
+   "id": "algo-pile-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle est la différence entre une pile et une file ? Donne un usage réel de chacune.",
+   "explain": "Le choix dépend de l'élément à traiter en premier. Un exemple concret prouve que tu as compris l'usage, pas seulement les sigles.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#using-lists-as-stacks",
+   "answer": "Pile : on retire le dernier élément ajouté (LIFO). Exemple : l'historique d'annulation d'un éditeur. File : on retire le plus ancien (FIFO). Exemple : des tâches d'impression traitées dans l'ordre d'arrivée."
+  },
+  {
+   "id": "algo-pile-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce code ?",
+   "explain": "`pop()` retire le dernier ajouté : `c`, puis `d`. `pile[-1]` lit le sommet sans le retirer, donc la taille ne change pas.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#using-lists-as-stacks",
+   "lang": "python",
+   "code": "pile = [\"a\", \"b\"]\npile.append(\"c\")\nx = pile.pop()\npile.append(\"d\")\ny = pile.pop()\nprint(x, y)\nprint(pile[-1], len(pile))",
+   "answer": "c d\nb 2"
+  },
+  {
+   "id": "algo-pile-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Un programme garde 200 000 messages dans une liste et les traite par ordre d'arrivée avec `messages.pop(0)`. Il est lent. Quelle explication et quelle correction sont justes ?",
+   "explain": "Une liste Python est un tableau contigu : retirer le début coûte O(n). `popleft()` coûte O(1). `pop()` est rapide aussi, mais il retire le message le plus récent : l'ordre ne serait plus respecté.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#using-lists-as-queues",
+   "choices": [
+    "`pop(0)` décale tous les éléments restants ; une `deque` avec `popleft()` évite ce décalage.",
+    "`pop(0)` parcourt la liste pour trouver l'élément ; un `set` donnerait un accès direct.",
+    "`pop(0)` trie la liste à chaque appel ; il faut la trier une seule fois avant la boucle.",
+    "`pop(0)` recopie chaque message ; `pop()` ferait le même traitement sans copie."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "algo-pile-04",
+   "type": "parsons",
+   "level": 0,
+   "prompt": "Des colis sont empilés ; le dernier de la liste est au sommet. Remets les lignes dans l'ordre. `a_deplacer(pile, colis)` renvoie les colis à retirer pour atteindre `colis`, dans l'ordre où on les retire. Si `colis` est absent, tous sont retirés.",
+   "explain": "On teste `pile` avant `pile[-1]` : sur une pile vide, lire le sommet lèverait une `IndexError`. Python s'arrête au premier test faux d'un `and`.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#using-lists-as-stacks",
+   "lang": "python",
+   "lines": [
+    "def a_deplacer(pile, colis):",
+    "    retires = []",
+    "    while pile and pile[-1] != colis:",
+    "        retires.append(pile.pop())",
+    "    return retires"
+   ],
+   "distractors": [
+    "    while pile and pile[0] != colis:",
+    "        retires.append(pile.pop(0))",
+    "    while pile[-1] != colis:"
+   ],
+   "check": [
+    {
+     "call": "[a_deplacer(['x', 'y', 'z', 'w'], 'y'), a_deplacer(['x', 'y'], 'y'), a_deplacer(['x', 'y'], 'k'), a_deplacer([], 'k')]",
+     "expected": "[['w', 'z'], [], ['y', 'x'], []]"
+    }
+   ]
+  },
+  {
+   "id": "algo-pile-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Des tâches partagent un processeur, chacune avec un nombre de tours à faire. Qu'affiche ce code ?",
+   "explain": "Une tâche non terminée retourne au bout de la file. `B` finit au premier passage, `A` au deuxième, `C` au troisième.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#using-lists-as-queues",
+   "lang": "python",
+   "code": "from collections import deque\n\nfile = deque([(\"A\", 2), (\"B\", 1), (\"C\", 3)])\nfinies = []\nwhile file:\n    nom, tours = file.popleft()\n    if tours > 1:\n        file.append((nom, tours - 1))\n    else:\n        finies.append(nom)\nprint(finies)",
+   "answer": "['B', 'A', 'C']"
+  },
+  {
+   "id": "algo-pile-06",
+   "type": "bug",
+   "level": 1,
+   "prompt": "`minimum_final(operations)` empile des nombres, et `\"retirer\"` enlève le dernier. Elle renvoie le plus petit nombre encore présent, ou `None` si la pile est vide. Chaque opération doit rester en temps constant. On ne retire jamais sur une pile vide. Une ligne est fausse. Trouve-la et corrige-la.",
+   "explain": "Avec deux minimums égaux, `<` n'en note qu'un, mais le premier retrait l'efface. Les doublons doivent être notés autant de fois qu'ils sont empilés. L'intérêt de cette seconde pile : lire le minimum en O(1).",
+   "source": "https://cp-algorithms.com/data_structures/stack_queue_modification.html",
+   "lang": "python",
+   "code": "def minimum_final(operations):\n    pile, minimums = [], []\n    for op in operations:\n        if op == \"retirer\":\n            if pile.pop() == minimums[-1]:\n                minimums.pop()\n        else:\n            pile.append(op)\n            if not minimums or op < minimums[-1]:\n                minimums.append(op)\n    return minimums[-1] if minimums else None",
+   "answer": 9,
+   "fix": "            if not minimums or op <= minimums[-1]:",
+   "check": [
+    {
+     "call": "minimum_final([5, 2, 2, 'retirer'])",
+     "expected": "2"
+    },
+    {
+     "call": "minimum_final([4, 1, 'retirer'])",
+     "expected": "4"
+    },
+    {
+     "call": "minimum_final([])",
+     "expected": "None"
+    },
+    {
+     "call": "minimum_final([3, 'retirer'])",
+     "expected": "None"
+    },
+    {
+     "call": "minimum_final([1, 6, 8, 'retirer'])",
+     "expected": "1"
+    },
+    {
+     "call": "minimum_final([2, 2, 'retirer', 'retirer'])",
+     "expected": "None"
+    }
+   ]
+  },
+  {
+   "id": "algo-pile-07",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Pour vérifier qu'un texte avec des `()` et des `[]` est bien imbriqué, pourquoi compter les ouvertures et les fermetures de chaque type ne suffit-il pas ?",
+   "explain": "Avec un seul type de symbole, un compteur qui ne devient jamais négatif et finit à 0 suffit. Dès qu'il y a deux types, il faut l'ordre, donc la pile.",
+   "source": "https://cp-algorithms.com/combinatorics/bracket_sequences.html",
+   "answer": "Le compte ne retient pas l'ordre. Dans `([)]`, chaque type a une ouverture et une fermeture, mais les blocs se croisent. Une pile retient quel symbole a été ouvert en dernier : c'est lui qui doit se fermer en premier."
+  },
+  {
+   "id": "algo-pile-08",
+   "type": "fill",
+   "level": 1,
+   "prompt": "On construit une file avec deux piles. Complète le code. `rejouer` reçoit des valeurs à ajouter, ou `None` pour retirer la plus ancienne, et renvoie les valeurs retirées. On ne retire jamais d'une file vide.",
+   "explain": "Vider une pile dans une autre inverse l'ordre : le plus ancien arrive au sommet. On ne transvase que si `sortie` est vide, sinon on mélangerait les âges. Chaque élément bouge un nombre constant de fois, donc le coût est O(1) amorti.",
+   "source": "https://cp-algorithms.com/data_structures/stack_queue_modification.html",
+   "lang": "python",
+   "code": "class File:\n    def __init__(self):\n        self.entree = []\n        self.sortie = []\n\n    def ajouter(self, x):\n        self.___.append(x)\n\n    def retirer(self):\n        if not self.___:\n            while self.entree:\n                self.sortie.append(self.entree.___)\n        return self.sortie.pop()\n\ndef rejouer(operations):\n    file, retires = File(), []\n    for op in operations:\n        if op is None:\n            retires.append(file.retirer())\n        else:\n            file.ajouter(op)\n    return retires",
+   "blanks": [
+    [
+     "entree"
+    ],
+    [
+     "sortie"
+    ],
+    [
+     "pop()"
+    ]
+   ],
+   "options": [
+    "entree",
+    "sortie",
+    "pop()",
+    "pop(0)",
+    "copy()"
+   ],
+   "check": [
+    {
+     "call": "[rejouer([1, 2, 3, None, None, None]), rejouer([1, 2, None, 3, None, None]), rejouer([7, None, 8, None]), rejouer([1, 2, None, 3, 4, None, None, None])]",
+     "expected": "[[1, 2, 3], [1, 2, 3], [7, 8], [1, 2, 3, 4]]"
+    }
+   ]
+  },
+  {
+   "id": "algo-pile-09",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Des antennes sont alignées, de gauche à droite. Un observateur est tout à droite. Une antenne est cachée si une antenne située plus à droite est au moins aussi haute. Remets les lignes dans l'ordre : `visibles(hauteurs)` renvoie les indices des antennes visibles, de gauche à droite.",
+   "explain": "Une nouvelle antenne cache toutes celles, plus à gauche, qui ne la dépassent pas. La pile reste strictement décroissante, donc il suffit de regarder le sommet. Un `if` n'en retirerait qu'une seule.",
+   "source": "https://cp-algorithms.com/data_structures/stack_queue_modification.html",
+   "lang": "python",
+   "lines": [
+    "def visibles(hauteurs):",
+    "    pile = []",
+    "    for i, h in enumerate(hauteurs):",
+    "        while pile and hauteurs[pile[-1]] <= h:",
+    "            pile.pop()",
+    "        pile.append(i)",
+    "    return pile"
+   ],
+   "distractors": [
+    "        if pile and hauteurs[pile[-1]] <= h:",
+    "        while pile and hauteurs[pile[-1]] < h:",
+    "        while pile and hauteurs[pile[0]] <= h:"
+   ],
+   "check": [
+    {
+     "call": "[visibles([3, 2, 1, 5, 4]), visibles([4, 4]), visibles([5, 3, 4]), visibles([]), visibles([1, 2, 3]), visibles([6, 5, 1])]",
+     "expected": "[[3, 4], [1], [0, 2], [], [2], [0, 1, 2]]"
+    }
+   ]
+  },
+  {
+   "id": "algo-pile-10",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un éditeur enregistre une liste d'opérations. `\"annuler\"` supprime la dernière action en place. `\"retablir\"` remet la dernière action annulée. Tout autre texte est une nouvelle action : elle s'ajoute, et les actions annulées auparavant ne peuvent plus être rétablies.\n\nÉcris `actions_finales(operations)` qui renvoie la liste des actions en place à la fin, de la plus ancienne à la plus récente. Un `\"annuler\"` ou un `\"retablir\"` sans rien à traiter est ignoré. Une même action peut apparaître plusieurs fois. Une liste vide donne `[]`.",
+   "explain": "Les deux historiques se lisent du plus récent au plus ancien : ce sont deux piles. Annuler puis rétablir déplace un élément de l'une à l'autre. L'oubli classique est de vider les actions annulées quand une nouvelle action arrive.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#using-lists-as-stacks",
+   "starter": "def actions_finales(operations):\n    pass\n",
+   "tests": [
+    {
+     "call": "actions_finales(['gras', 'titre', 'annuler'])",
+     "expected": "['gras']"
+    },
+    {
+     "call": "actions_finales(['gras', 'titre', 'annuler', 'annuler', 'retablir'])",
+     "expected": "['gras']"
+    },
+    {
+     "call": "actions_finales([])",
+     "expected": "[]"
+    },
+    {
+     "call": "actions_finales(['annuler', 'retablir', 'gras'])",
+     "expected": "['gras']"
+    },
+    {
+     "call": "actions_finales(['gras', 'annuler', 'titre', 'retablir'])",
+     "expected": "['titre']"
+    },
+    {
+     "call": "actions_finales(['a', 'b', 'c', 'annuler', 'annuler', 'annuler', 'retablir', 'retablir', 'retablir', 'retablir'])",
+     "expected": "['a', 'b', 'c']"
+    },
+    {
+     "call": "actions_finales(['a', 'a', 'annuler'])",
+     "expected": "['a']"
+    },
+    {
+     "call": "actions_finales(['a', 'annuler', 'annuler', 'retablir'])",
+     "expected": "['a']"
+    }
+   ]
+  },
+  {
+   "id": "algo-pile-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Des colis passent sur un tapis, dans l'ordre. Chaque colis est un couple `(nom, poids)`. Pour chacun, on veut le nom du premier colis arrivé **après** lui qui est strictement plus lourd.\n\nÉcris `suivants_plus_lourds(colis)` qui renvoie une liste de même longueur, dans l'ordre d'arrivée, avec ce nom, ou `None` s'il n'existe pas. Deux colis de même poids ne se dépassent pas. Deux colis peuvent porter le même nom. Une liste vide donne `[]`. Le tapis peut voir passer des centaines de milliers de colis.",
+   "explain": "On garde les indices des colis qui attendent encore leur réponse. Leurs poids ne remontent jamais, donc un colis lourd résout d'abord les plus récents. Chaque indice entre et sort au plus une fois : O(n) au lieu de O(n²).",
+   "source": "https://cp-algorithms.com/data_structures/stack_queue_modification.html",
+   "starter": "def suivants_plus_lourds(colis):\n    pass\n",
+   "tests": [
+    {
+     "call": "suivants_plus_lourds([('a', 4), ('b', 2), ('c', 3), ('d', 9)])",
+     "expected": "['d', 'c', 'd', None]"
+    },
+    {
+     "call": "suivants_plus_lourds([('a', 5), ('b', 5), ('c', 6)])",
+     "expected": "['c', 'c', None]"
+    },
+    {
+     "call": "suivants_plus_lourds([])",
+     "expected": "[]"
+    },
+    {
+     "call": "suivants_plus_lourds([('a', 1)])",
+     "expected": "[None]"
+    },
+    {
+     "call": "suivants_plus_lourds([('a', 9), ('b', 7), ('c', 3)])",
+     "expected": "[None, None, None]"
+    },
+    {
+     "call": "suivants_plus_lourds([('a', 1), ('a', 2), ('a', 3)])",
+     "expected": "['a', 'a', None]"
+    },
+    {
+     "call": "suivants_plus_lourds([('a', 8), ('b', 3), ('c', 1), ('d', 5), ('e', 8), ('f', 10)])",
+     "expected": "['f', 'd', 'd', 'e', 'f', None]"
+    },
+    {
+     "call": "suivants_plus_lourds([('a', 2), ('b', 2)])",
+     "expected": "[None, None]"
+    },
+    {
+     "call": "suivants_plus_lourds([('a', 1)] * 30000).count(None)",
+     "expected": "30000"
+    }
+   ]
+  }
+ ]
+}

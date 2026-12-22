@@ -1,0 +1,240 @@
+{
+ "id": "socle-git",
+ "line": "socle",
+ "order": 1,
+ "title": "Git",
+ "status": "brouillon",
+ "summary": "Tu sauras préparer un commit propre, partager une branche et annuler une erreur sans gêner l'équipe.",
+ "requires": [],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Git enregistre des **commits** : des photos de ton projet, reliées à leur parent. Une **branche** est une étiquette posée sur un commit. Elle avance à chaque nouveau commit. Créer une branche ne copie donc pas les fichiers."
+   },
+   {
+    "kind": "text",
+    "text": "**Trois zones.** Ton dossier contient ce que tu modifies. L'**index** contient ce que tu as choisi pour le prochain commit. L'historique contient ce qui est déjà enregistré. L'index existe pour séparer deux sujets travaillés en même temps."
+   },
+   {
+    "kind": "code",
+    "lang": "text",
+    "code": "$ git status --short\n M export.py\n M lecture.py\n$ git add lecture.py\n$ git status --short\n M export.py\nM  lecture.py\n$ git commit -m \"Corrige la lecture des dates\"\n$ git status --short\n M export.py",
+    "caption": "Colonne de gauche : l'index. Colonne de droite : ton dossier."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. **1.** Deux fichiers ont changé, pour deux raisons différentes. **2.** `git add` place seulement `lecture.py` dans l'index : son `M` passe à gauche. **3.** Le commit prend l'index, rien d'autre. **4.** `export.py` reste modifié et aura son propre commit. Chacun pourra être relu ou annulé séparément."
+   },
+   {
+    "kind": "text",
+    "text": "**Annuler.** Demande-toi d'abord où se trouve l'erreur, puis si quelqu'un d'autre l'a déjà reçue."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Commande",
+     "Effet"
+    ],
+    "rows": [
+     [
+      "`git restore f`",
+      "Jette les modifications de `f` non indexées"
+     ],
+     [
+      "`git restore --staged f`",
+      "Sort `f` de l'index, garde le travail"
+     ],
+     [
+      "`git reset --soft HEAD~1`",
+      "Retire le dernier commit, garde tout dans l'index"
+     ],
+     [
+      "`git reset --hard HEAD~1`",
+      "Retire le commit et efface aussi les modifications suivies"
+     ],
+     [
+      "`git revert c`",
+      "Ajoute un commit qui fait l'inverse de `c`"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "`reset` déplace ta branche : il réécrit l'historique. `revert` le complète."
+   },
+   {
+    "kind": "text",
+    "text": "**Intégrer `main`.** `merge` relie les deux historiques. `rebase` rejoue tes commits par-dessus `main` et leur donne un nouvel identifiant."
+   },
+   {
+    "kind": "text",
+    "text": "**Filet de sécurité.** Un commit retiré reste souvent retrouvable un temps avec `git reflog`. Une modification jamais enregistrée, en général, non."
+   },
+   {
+    "kind": "key",
+    "text": "Historique privé : tu peux le réécrire. Historique partagé : ajoute un commit."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Git : git-add (fr)",
+    "url": "https://git-scm.com/docs/git-add/fr"
+   },
+   {
+    "title": "Git : git-revert (en anglais)",
+    "url": "https://git-scm.com/docs/git-revert"
+   },
+   {
+    "title": "Git : git-rebase (fr)",
+    "url": "https://git-scm.com/docs/git-rebase/fr"
+   },
+   {
+    "title": "GitHub Docs : flux GitHub (fr)",
+    "url": "https://docs.github.com/fr/get-started/using-github/github-flow"
+   }
+  ]
+ },
+ "say": "Raconte en une minute le trajet d'une correction, de la création de ta branche jusqu'à la branche principale.",
+ "sayPoints": [
+  "Une branche courte, créée depuis une branche principale à jour",
+  "Des commits qui portent chacun un seul sujet, choisis avec l'index",
+  "Une demande de fusion avec contexte, tests et relecture",
+  "Les conflits résolus en comprenant les deux versions, pas en écrasant l'autre"
+ ],
+ "exercises": [
+  {
+   "id": "socle-git-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle différence fais-tu entre `git fetch` et `git pull` ? Dans quel cas préfères-tu le premier ?",
+   "answer": "`git fetch` télécharge les nouveaux commits du dépôt distant et met à jour les repères comme `origin/main`. Ta branche et tes fichiers ne bougent pas. `git pull` fait un fetch, puis intègre ces commits dans ta branche, par fusion ou rebase. Je préfère fetch quand je veux regarder ce qui a changé avant de l'intégrer.",
+   "explain": "Pull = fetch + intégration. C'est la deuxième étape qui peut créer un conflit.",
+   "source": "https://git-scm.com/docs/git-fetch/fr"
+  },
+  {
+   "id": "socle-git-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Tu modifies `capteur.py`, tu lances `git add capteur.py`, puis tu modifies encore ce fichier. Tu lances ensuite `git commit -m \"Ajuste le seuil\"`. Que contient le commit ?",
+   "choices": [
+    "La dernière version du fichier, car le commit lit ton dossier",
+    "Rien, car modifier le fichier après `git add` vide l'index",
+    "La version présente au moment de `git add`, sans la suite",
+    "Les deux versions, enregistrées comme deux commits séparés"
+   ],
+   "answer": 2,
+   "explain": "`git add` copie le contenu du fichier à cet instant. La suite reste dans ton dossier : il faut refaire `git add` pour l'inclure.",
+   "source": "https://git-scm.com/docs/git-add/fr"
+  },
+  {
+   "id": "socle-git-03",
+   "type": "fill",
+   "level": 0,
+   "lang": "text",
+   "prompt": "Crée une branche et place-toi dessus, prépare le fichier, enregistre-le, puis envoie la branche. Le dernier trou doit mémoriser la branche distante, pour que `git push` seul suffise la prochaine fois.",
+   "code": "git switch ___ relance-alertes\ngit ___ alertes.py\ngit commit -m \"Relance les alertes sans réponse\"\ngit push ___ origin relance-alertes",
+   "blanks": [
+    [
+     "-c",
+     "--create"
+    ],
+    [
+     "add",
+     "stage"
+    ],
+    [
+     "-u",
+     "--set-upstream"
+    ]
+   ],
+   "options": [
+    "-u",
+    "add",
+    "-d",
+    "-c",
+    "restore",
+    "--force"
+   ],
+   "explain": "`switch -c` crée la branche et s'y place. `push -u` envoie la branche et l'associe à celle du dépôt distant. `--force` enverrait aussi la branche, mais sans créer cette association.",
+   "source": "https://git-scm.com/docs/git-push"
+  },
+  {
+   "id": "socle-git-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Le commit `a1b2c3` a cassé le calcul des tarifs. Il est sur `main`, l'équipe l'a déjà récupéré et deux bons commits ont suivi. Que fais-tu ?",
+   "choices": [
+    "`git revert a1b2c3`, je lance les tests, puis je pousse",
+    "`git reset --hard a1b2c3~1`, puis `git push --force`",
+    "`git restore --source=a1b2c3 .`, puis je crée un commit",
+    "`git commit --amend` avec la correction, puis `git push --force`"
+   ],
+   "answer": 0,
+   "explain": "Revert ajoute un commit inverse : l'historique partagé reste intact et les deux bons commits aussi. Le reset les supprimerait, et `restore --source=a1b2c3` remettrait justement la version cassée. `--amend` ne touche que le dernier commit, pas `a1b2c3`.",
+   "source": "https://git-scm.com/docs/git-revert"
+  },
+  {
+   "id": "socle-git-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Pour intégrer le travail de `main` dans ta branche, tu peux faire une fusion ou un rebase. Quelle est la différence, et quand évites-tu le rebase ?",
+   "answer": "La fusion relie les deux historiques, en général avec un commit de fusion : rien n'est réécrit. Le rebase rejoue mes commits au-dessus de `main` : l'historique devient linéaire, mais mes commits changent d'identifiant. J'évite le rebase sur une branche que d'autres utilisent, car leur copie ne correspondrait plus à la mienne.",
+   "explain": "Un commit dépend de son parent. Changer le parent crée donc un nouveau commit, même si le code est identique.",
+   "source": "https://git-scm.com/docs/git-rebase/fr"
+  },
+  {
+   "id": "socle-git-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Tu es sur `main` et tu as lancé `git merge tarif-nuit`. Git s'arrête et le fichier contient ceci. Quelle lecture est juste ?",
+   "choices": [
+    "30 vient de `tarif-nuit` : je garde 45 pour conserver `main`, puis je pousse",
+    "Git a retenu 30 et laissé 45 pour information : il ne reste qu'à pousser",
+    "Le fichier est abîmé : je le supprime, puis Git le recréera à la fusion",
+    "30 vient de `main` : je choisis, j'enlève les marqueurs, puis add et commit"
+   ],
+   "answer": 3,
+   "explain": "Pendant une fusion, `HEAD` désigne la branche où tu te trouves, ici `main`. Git ne peut pas savoir quelle valeur est juste : c'est une décision métier, à vérifier avec les tests ou l'auteur.",
+   "source": "https://git-scm.com/docs/git-merge",
+   "code": "<<<<<<< HEAD\ndelai = 30\n=======\ndelai = 45\n>>>>>>> tarif-nuit",
+   "lang": "text"
+  },
+  {
+   "id": "socle-git-07",
+   "type": "bug",
+   "level": 2,
+   "lang": "text",
+   "prompt": "Tu es seul à travailler sur ta branche `suivi-colis`, déjà poussée. Tu veux la remettre à jour par rapport à `main`, puis l'envoyer. Quelle ligne met l'équipe en danger ?",
+   "code": "git switch suivi-colis\ngit fetch origin\ngit rebase origin/main\ngit push --force origin main",
+   "answer": 4,
+   "fix": "git push --force-with-lease origin suivi-colis",
+   "explain": "Après un rebase, un envoi forcé est normal, mais seulement vers ta propre branche. Ici, la cible est `main` : des commits de l'équipe peuvent disparaître. `--force-with-lease` refuse d'écraser un état distant différent de celui que tu connais.",
+   "source": "https://git-scm.com/docs/git-push"
+  },
+  {
+   "id": "socle-git-08",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Tu as poussé un fichier `.env` qui contient une clé d'accès. Un collègue te le signale dix minutes plus tard. Que fais-tu en premier ?",
+   "choices": [
+    "Je supprime le fichier dans un nouveau commit, puis je pousse vite",
+    "Je révoque la clé et j'en crée une autre, puis je nettoie le dépôt",
+    "J'ajoute `.env` à `.gitignore`, puis je pousse ce changement",
+    "Je réécris l'historique avec un envoi forcé, et je garde la clé"
+   ],
+   "answer": 1,
+   "explain": "La clé a pu être copiée : seule la révocation la rend inutile. Un nouveau commit laisse l'ancien lisible. `.gitignore` n'agit pas sur un fichier déjà suivi, et réécrire l'historique n'efface pas les copies existantes.",
+   "source": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+  },
+  {
+   "id": "socle-git-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Ta demande de fusion compte 1 500 lignes. Elle mélange un renommage général et une correction de bug. Le relecteur dit qu'il ne peut pas la relire. Que fais-tu, et pourquoi ?",
+   "answer": "Je la découpe. D'abord une demande avec le renommage seul, sans changement de comportement. Ensuite une petite demande avec la correction et un test qui échouait avant. Dans chaque description, j'indique le problème, le choix fait et comment vérifier. Le relecteur voit mieux les erreurs, et on peut annuler la correction sans perdre le renommage.",
+   "explain": "Une relecture sert à trouver des erreurs. Un gros changement mécanique cache les quelques lignes qui comptent.",
+   "source": "https://docs.github.com/en/pull-requests/concepts/helping-others-review-your-changes"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+ "sql-agregats-04": "SELECT guichet, COUNT(*) AS visiteurs, MAX(minutes) AS attente_max\nFROM attentes\nGROUP BY guichet\nORDER BY guichet",
+ "sql-agregats-09": "SELECT tache,\n  COUNT(*) AS nb,\n  ROUND(100.0 * SUM(CASE WHEN statut = 'echec' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct_echec\nFROM executions\nGROUP BY tache\nORDER BY tache",
+ "sql-agregats-10": "SELECT compte, jour, montant, COUNT(*) - 1 AS en_trop\nFROM operations\nWHERE compte IS NOT NULL\n  AND statut <> 'annulee'\nGROUP BY compte, jour, montant\nHAVING COUNT(*) > 1\nORDER BY en_trop DESC, compte, jour, montant"
+}

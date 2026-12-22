@@ -1,0 +1,4 @@
+{
+ "algo-fenetre-10": "def creneau(trafic, k):\n    if k <= 0 or k > len(trafic):\n        return -1\n    total = minimum = sum(trafic[:k])\n    depart = 0\n    for i in range(k, len(trafic)):\n        total += trafic[i] - trafic[i - k]\n        if total < minimum:\n            minimum = total\n            depart = i - k + 1\n    return depart\n",
+ "algo-fenetre-11": "def plus_longue_tournee(clients, m):\n    compte = {}\n    debut = record = 0\n    for fin, client in enumerate(clients):\n        compte[client] = compte.get(client, 0) + 1\n        while compte[client] > m:\n            compte[clients[debut]] -= 1\n            debut += 1\n        record = max(record, fin - debut + 1)\n    return record\n"
+}

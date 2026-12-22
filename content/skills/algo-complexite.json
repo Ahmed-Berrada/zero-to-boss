@@ -1,0 +1,381 @@
+{
+ "id": "algo-complexite",
+ "line": "algo",
+ "order": 1,
+ "title": "Complexité",
+ "status": "brouillon",
+ "summary": "Tu sauras estimer le coût en temps et en mémoire d'un code, et le défendre à l'oral.",
+ "requires": [],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "La complexité ne mesure pas des secondes. Elle dit **comment le travail grandit** quand la taille `n` de l'entrée grandit. Si `n` double, un travail proportionnel à `n` double, un travail en `n²` quadruple, un travail en `log n` ne gagne qu'une étape."
+   },
+   {
+    "kind": "text",
+    "text": "On garde le terme qui domine et on retire les constantes : `3n + 20` donne O(n). Deux boucles **l'une après l'autre** s'additionnent. Deux boucles **imbriquées** se multiplient. Si la boucle interne fait toujours 3 tours, ce 3 n'est qu'une constante."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Opération Python",
+     "Coût"
+    ],
+    "rows": [
+     [
+      "`x in liste`",
+      "O(n)"
+     ],
+     [
+      "`x in ensemble`, `dico[cle]`",
+      "O(1) en moyenne"
+     ],
+     [
+      "`liste.append(x)`",
+      "O(1) amorti"
+     ],
+     [
+      "`liste.insert(0, x)`, `liste.pop(0)`",
+      "O(n)"
+     ],
+     [
+      "`sorted(liste)`",
+      "O(n log n)"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** On compte les badges refusés à une porte. Il y a `n` passages et `m` badges autorisés."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def nb_refus(passages, autorises):\n    total = 0\n    for badge in passages:          # n tours\n        if badge not in autorises:  # m comparaisons au pire\n            total += 1\n    return total",
+    "caption": "Le `not in` sur une liste cache une boucle : O(n × m)."
+   },
+   {
+    "kind": "text",
+    "text": "Étape 1 : la boucle visible fait `n` tours. Étape 2 : si `autorises` est une liste, chaque test la parcourt, donc `n × m`. Étape 3 : on écrit `permis = set(autorises)` avant la boucle, pour un coût O(m). Chaque test devient O(1) en moyenne. Total : O(n + m) en temps, contre O(m) de mémoire en plus."
+   },
+   {
+    "kind": "text",
+    "text": "Avec 10 000 passages et 10 000 badges, on passe, au pire, de 100 millions de comparaisons à environ 20 000 opérations. Précise toujours si tu parles du **pire cas** ou du **cas moyen**, et ce que ton gain coûte en mémoire."
+   },
+   {
+    "kind": "key",
+    "text": "Compte les tours de chaque boucle, puis cherche les boucles cachées dans `in`, `insert(0, …)`, les tranches et `sorted`."
+   }
+  ],
+  "sources": [
+   {
+    "title": "OpenDSA - Analyse asymptotique (en anglais)",
+    "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
+   },
+   {
+    "title": "Python Wiki - Coût des opérations (en anglais)",
+    "url": "https://wiki.python.org/python/language/TimeComplexity.html"
+   }
+  ]
+ },
+ "say": "En une minute, explique comment tu trouves la complexité d'une fonction que tu découvres. Prends un exemple avec une boucle qui contient un `in`.",
+ "sayPoints": [
+  "Définir `n` et compter les tours de boucle",
+  "Additionner les boucles successives, multiplier les boucles imbriquées",
+  "Repérer le coût caché de `x in liste`",
+  "Parler aussi de la mémoire et du pire cas"
+ ],
+ "exercises": [
+  {
+   "id": "algo-complexite-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Que veut dire « cet algorithme est en O(n) » ? Réponds sans parler de secondes.",
+   "answer": "Quand la taille `n` de l'entrée grandit, le travail grandit au plus proportionnellement à `n`, aux constantes près. Si `n` double, le travail est au pire multiplié par deux environ.",
+   "explain": "La notation décrit une croissance. Le temps réel dépend aussi de la machine, du langage et des constantes.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
+  },
+  {
+   "id": "algo-complexite-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "def compte(n):\n    pas = 0\n    for i in range(n):\n        for j in range(i):\n            pas += 1\n    return pas\n\nprint(compte(4))\nprint(compte(8))",
+   "answer": "6\n28",
+   "explain": "La boucle interne fait 0, 1, 2… tours, soit n(n-1)/2 au total. Quand `n` double, le total fait plus que quadrupler ici et tend vers ×4 : c'est du O(n²), même si la boucle interne est « plus courte ».",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalProgram.html"
+  },
+  {
+   "id": "algo-complexite-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "`n` est la longueur de `mesures`. Quel est le coût en temps de cette fonction ?",
+   "lang": "python",
+   "code": "def bilan(mesures):\n    somme = 0\n    alertes = 0\n    for m in mesures:\n        somme += m\n    for m in mesures:\n        for seuil in (10, 20, 30):\n            if m > seuil:\n                alertes += 1\n    return somme, alertes",
+   "choices": [
+    "O(n²), car deux boucles `for` sont imbriquées",
+    "O(n³), car la fonction contient trois boucles",
+    "O(n), car la boucle interne fait toujours 3 tours",
+    "O(n log n), car la boucle interne est plus courte"
+   ],
+   "answer": 2,
+   "explain": "La boucle interne ne dépend pas de `n`. On a donc n + 3n opérations, soit O(n) une fois la constante retirée. Une imbrication ne suffit pas à conclure O(n²).",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalProgram.html"
+  },
+  {
+   "id": "algo-complexite-04",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "def etapes(n):\n    pas = 0\n    while n > 1:\n        n //= 2\n        pas += 1\n    return pas\n\nprint(etapes(16))\nprint(etapes(32))\nprint(etapes(1024))",
+   "answer": "4\n5\n10",
+   "explain": "On compte combien de fois on peut diviser par 2 avant d'arriver à 1 : c'est le logarithme en base 2. De 32 à 1024, l'entrée est multipliée par 32, mais on n'ajoute que 5 étapes.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
+  },
+  {
+   "id": "algo-complexite-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "On dit que `liste.append(x)` coûte O(1) **amorti**. Que veut dire ce mot, et que se passe-t-il parfois ?",
+   "answer": "Parfois le tableau interne est plein : Python en réserve un plus grand et peut devoir tout recopier, ce qui coûte O(n). C'est assez rare pour que `n` ajouts coûtent O(n) au total, donc O(1) par ajout.",
+   "explain": "Amorti ne veut pas dire « en moyenne si on a de la chance ». C'est une garantie sur le total d'une longue suite d'opérations.",
+   "source": "https://docs.python.org/fr/3/faq/design.html#how-are-lists-implemented-in-cpython"
+  },
+  {
+   "id": "algo-complexite-06",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette fonction doit compter les chiffres d'un entier positif ou nul, en un nombre de tours proportionnel au nombre de chiffres. Quelle ligne est fautive ?",
+   "lang": "python",
+   "code": "def nb_chiffres(n):\n    total = 1\n    while n >= 10:\n        n -= 10\n        total += 1\n    return total",
+   "answer": 4,
+   "fix": "        n //= 10",
+   "check": [
+    {
+     "call": "nb_chiffres(7)",
+     "expected": "1"
+    },
+    {
+     "call": "nb_chiffres(10)",
+     "expected": "2"
+    },
+    {
+     "call": "nb_chiffres(345)",
+     "expected": "3"
+    },
+    {
+     "call": "nb_chiffres(0)",
+     "expected": "1"
+    },
+    {
+     "call": "nb_chiffres(99999)",
+     "expected": "5"
+    }
+   ],
+   "explain": "Soustraire 10 enlève une dizaine, pas un chiffre : le résultat est faux et le nombre de tours est proportionnel à `n`. Diviser par 10 retire un chiffre à chaque tour, soit O(log n) tours, où `n` est la valeur de l'entier.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalProgram.html"
+  },
+  {
+   "id": "algo-complexite-07",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Remets les lignes dans l'ordre. La fonction reçoit une liste non vide et compte les records en un seul passage. La première mesure est un record. Une mesure suivante en est un si elle dépasse strictement toutes les précédentes.",
+   "lang": "python",
+   "lines": [
+    "def nb_records(mesures):",
+    "    record, total = mesures[0], 1",
+    "    for m in mesures:",
+    "        if m > record:",
+    "            record, total = m, total + 1",
+    "    return total"
+   ],
+   "distractors": [
+    "        if m >= record:",
+    "    record, total = 0, 1"
+   ],
+   "check": [
+    {
+     "call": "nb_records([3, 1, 4, 4, 5])",
+     "expected": "3"
+    },
+    {
+     "call": "nb_records([5])",
+     "expected": "1"
+    },
+    {
+     "call": "nb_records([2, 2, 2])",
+     "expected": "1"
+    },
+    {
+     "call": "nb_records([-3, -5, -1])",
+     "expected": "2"
+    },
+    {
+     "call": "nb_records([9, 8, 7])",
+     "expected": "1"
+    }
+   ],
+   "explain": "Garder le record courant évite de relire toutes les mesures précédentes. On passe de O(n²) à O(n), avec deux variables en plus.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalProgram.html"
+  },
+  {
+   "id": "algo-complexite-08",
+   "type": "fill",
+   "level": 1,
+   "prompt": "On reçoit beaucoup de périodes `(debut, fin)`, bornes incluses, et on veut le total des ventes de chacune sans relire les ventes à chaque fois. Complète.",
+   "lang": "python",
+   "code": "def totaux(ventes, periodes):\n    cumul = [0]\n    for v in ventes:\n        cumul.append(___ + v)\n    return [cumul[fin + 1] - cumul[___] for debut, fin in periodes]",
+   "blanks": [
+    [
+     "cumul[-1]"
+    ],
+    [
+     "debut"
+    ]
+   ],
+   "options": [
+    "debut + 1",
+    "cumul[-1]",
+    "cumul[0]",
+    "debut",
+    "fin"
+   ],
+   "check": [
+    {
+     "call": "totaux([5, 1, 4, 2], [(0, 3), (1, 2), (2, 2)])",
+     "expected": "[12, 5, 4]"
+    },
+    {
+     "call": "totaux([7], [(0, 0)])",
+     "expected": "[7]"
+    },
+    {
+     "call": "totaux([3, 3], [])",
+     "expected": "[]"
+    },
+    {
+     "call": "totaux([10, -4, 6, 1], [(1, 3), (0, 1)])",
+     "expected": "[3, 6]"
+    }
+   ],
+   "explain": "On paie O(n) une fois pour préparer les cumuls, puis chaque période coûte O(1). Pour n ventes et q périodes : O(n + q) au lieu de O(n × q), contre O(n) de mémoire.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
+  },
+  {
+   "id": "algo-complexite-09",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un service écrit une ligne d'état par minute : `\"OK\"` ou `\"ERREUR\"`. Écris `depuis_erreur(etats)`.\n\nPour chaque position, renvoie le nombre de lignes écoulées depuis la dernière `\"ERREUR\"`. Sur une ligne `\"ERREUR\"`, c'est 0. S'il n'y a pas encore eu d'erreur, c'est -1.\n\nExemple : `[\"OK\", \"ERREUR\", \"OK\", \"OK\"]` donne `[-1, 0, 1, 2]`. Une liste vide donne `[]`. La liste peut contenir 20 000 lignes.",
+   "starter": "def depuis_erreur(etats):\n    pass",
+   "tests": [
+    {
+     "call": "depuis_erreur([\"OK\", \"ERREUR\", \"OK\", \"OK\"])",
+     "expected": "[-1, 0, 1, 2]"
+    },
+    {
+     "call": "depuis_erreur([])",
+     "expected": "[]"
+    },
+    {
+     "call": "depuis_erreur([\"OK\", \"OK\"])",
+     "expected": "[-1, -1]"
+    },
+    {
+     "call": "depuis_erreur([\"ERREUR\", \"ERREUR\", \"OK\", \"ERREUR\", \"OK\"])",
+     "expected": "[0, 0, 1, 0, 1]"
+    },
+    {
+     "call": "depuis_erreur([\"ERREUR\"])",
+     "expected": "[0]"
+    },
+    {
+     "call": "sum(depuis_erreur([\"ERREUR\"] + [\"OK\"] * 19999))",
+     "expected": "199990000"
+    }
+   ],
+   "explain": "Retenir la position de la dernière erreur suffit : un seul passage, O(n) en temps. Repartir en arrière à chaque ligne peut coûter O(n²) si les erreurs sont rares.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalProgram.html"
+  },
+  {
+   "id": "algo-complexite-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Remets les lignes dans l'ordre. Plusieurs équipes se rencontrent. Chaque personne serre une fois la main de chaque personne des **autres** équipes. La fonction reçoit la taille des équipes et renvoie le nombre total de poignées de main, en un seul passage.",
+   "lang": "python",
+   "lines": [
+    "def poignees(equipes):",
+    "    avant, total = 0, 0",
+    "    for taille in equipes:",
+    "        total += taille * avant",
+    "        avant += taille",
+    "    return total"
+   ],
+   "distractors": [
+    "        avant = taille",
+    "        total += taille * taille"
+   ],
+   "check": [
+    {
+     "call": "poignees([2, 3, 4])",
+     "expected": "26"
+    },
+    {
+     "call": "poignees([5])",
+     "expected": "0"
+    },
+    {
+     "call": "poignees([])",
+     "expected": "0"
+    },
+    {
+     "call": "poignees([1, 1, 1, 1])",
+     "expected": "6"
+    }
+   ],
+   "explain": "À son arrivée, une équipe salue toutes les personnes déjà là. Garder ce nombre dans `avant` remplace la seconde boucle : O(n) au lieu de O(n²). Il faut compter les saluts avant d'ajouter l'équipe.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
+  },
+  {
+   "id": "algo-complexite-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un capteur enregistre des heures de passage en secondes, **déjà rangées dans l'ordre croissant**. Écris `total_ecarts(heures)`, qui renvoie la somme des écarts entre les deux heures de chaque paire possible.\n\nExemple : `[1, 4, 6]` donne `10`, car 3 + 5 + 2 = 10. Des heures peuvent être égales : leur écart vaut 0. Une liste de zéro ou une heure donne `0`. La liste peut contenir 20 000 heures.",
+   "starter": "def total_ecarts(heures):\n    pass",
+   "tests": [
+    {
+     "call": "total_ecarts([1, 4, 6])",
+     "expected": "10"
+    },
+    {
+     "call": "total_ecarts([])",
+     "expected": "0"
+    },
+    {
+     "call": "total_ecarts([5, 5, 5])",
+     "expected": "0"
+    },
+    {
+     "call": "total_ecarts([42])",
+     "expected": "0"
+    },
+    {
+     "call": "total_ecarts([0, 0, 10])",
+     "expected": "20"
+    },
+    {
+     "call": "total_ecarts([2, 3, 5, 8])",
+     "expected": "20"
+    },
+    {
+     "call": "total_ecarts(list(range(20000)))",
+     "expected": "1333333330000"
+    }
+   ],
+   "explain": "Avec une somme courante, l'heure de rang `i` contribue pour `i × heure - somme des précédentes`. Un passage suffit : O(n) en temps, O(1) en mémoire. Tester toutes les paires ferait environ 200 millions de tours.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
+  }
+ ]
+}

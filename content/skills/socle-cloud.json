@@ -1,0 +1,222 @@
+{
+ "id": "socle-cloud",
+ "line": "socle",
+ "order": 5,
+ "title": "Cloud",
+ "status": "brouillon",
+ "summary": "Tu sauras choisir où faire tourner une application simple, dire qui est responsable de quoi et repérer un réglage dangereux ou coûteux.",
+ "requires": [
+  "socle-http"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Le cloud, c'est louer des ressources informatiques à la demande, par le réseau. On évite d'acheter des serveurs, mais on garde des choix à faire. En entretien junior, on ne te demande pas de réciter un catalogue : on veut voir si tu sais **justifier** un choix."
+   },
+   {
+    "kind": "text",
+    "text": "**Qui gère quoi ?** Plus le service est géré, moins tu as de maintenance, et moins tu as de contrôle."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Modèle",
+     "Tu loues",
+     "Tu gères encore"
+    ],
+    "rows": [
+     [
+      "IaaS",
+      "une machine, un réseau, un disque",
+      "système, mises à jour, application, données"
+     ],
+     [
+      "PaaS",
+      "un endroit où déployer ton code",
+      "application, réglages, données"
+     ],
+     [
+      "SaaS",
+      "un logiciel prêt à l'emploi",
+      "comptes, droits d'accès, données"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Trois briques** reviennent partout : le calcul (machines, conteneurs, fonctions), le stockage (disques, fichiers objets, bases) et le réseau (qui peut parler à qui)."
+   },
+   {
+    "kind": "code",
+    "lang": "text",
+    "code": "Besoin : des capteurs de bruit envoient une mesure par minute.\nUne page web affiche les courbes de la semaine.\n\ncalcul    -> un conteneur géré, 2 copies\nmesures   -> une base gérée, sur un réseau privé\narchives  -> stockage objet, un fichier par mois\nentrée    -> seul le port 443 est public\nsecrets   -> dans un coffre, pas dans le code",
+    "caption": "Chaque ligne répond à une question : où, qui y accède, que se passe-t-il en cas de panne ?"
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. **1.** Le trafic est régulier : un conteneur toujours actif convient. **2.** Deux copies, car une seule panne ne doit pas tout arrêter. **3.** Les mesures vont dans la base, jamais dans le conteneur : il peut être remplacé à tout moment. **4.** Les vieilles mesures sont rarement lues : le stockage objet coûte moins cher. **5.** La base n'a aucune raison d'être visible depuis Internet."
+   },
+   {
+    "kind": "text",
+    "text": "**Moindre privilège.** Chaque personne et chaque programme reçoit seulement les droits utiles. Si une clé fuit, les dégâts restent limités."
+   },
+   {
+    "kind": "text",
+    "text": "**Coût.** Tu paies ce que tu réserves ou consommes, même par oubli. Pose une alerte de budget dès le premier jour."
+   },
+   {
+    "kind": "key",
+    "text": "Pour chaque brique, sache dire : pourquoi elle, qui y accède, qui la maintient, ce qu'elle coûte."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Définition de référence du cloud (en anglais)",
+    "url": "https://csrc.nist.gov/pubs/sp/800/145/final"
+   },
+   {
+    "title": "Modèle de responsabilité partagée",
+    "url": "https://aws.amazon.com/fr/compliance/shared-responsibility-model/"
+   },
+   {
+    "title": "Application en douze facteurs",
+    "url": "https://12factor.net/fr/"
+   }
+  ]
+ },
+ "say": "Une petite équipe veut mettre en ligne une application web avec une base de données. Explique en une minute où tu la fais tourner, et pourquoi.",
+ "sayPoints": [
+  "Un service géré si personne ne veut administrer de serveur, avec sa limite : moins de contrôle",
+  "Les données hors de l'instance, dans une base gérée et sauvegardée",
+  "Seule l'entrée web est publique ; droits minimaux et secrets hors du code",
+  "Un ordre de coût, avec une alerte de budget"
+ ],
+ "exercises": [
+  {
+   "id": "socle-cloud-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Explique la différence entre IaaS, PaaS et SaaS, avec un exemple générique pour chacun.",
+   "explain": "Le bon repère n'est pas le nom, mais la limite entre ce que tu gères et ce que le fournisseur gère.",
+   "source": "https://csrc.nist.gov/pubs/sp/800/145/final",
+   "answer": "En IaaS, je loue une machine virtuelle : je gère le système et tout ce qui tourne dessus. En PaaS, je dépose mon code sur une plateforme qui gère le système et le déploiement. En SaaS, j'utilise un logiciel fini, comme une messagerie en ligne. Plus on monte, moins j'ai de maintenance, mais moins j'ai de contrôle."
+  },
+  {
+   "id": "socle-cloud-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Deux développeurs lancent une API web classique. Personne ne sait administrer un serveur et ils n'ont aucun besoin système particulier. Quel point de départ conseilles-tu ?",
+   "explain": "La plateforme gérée enlève les mises à jour système et une partie du déploiement. Une machine virtuelle donne un contrôle dont ils n'ont pas besoin, et un travail qu'ils ne savent pas faire.",
+   "source": "https://csrc.nist.gov/pubs/sp/800/145/final",
+   "choices": [
+    "Une machine virtuelle, car le fournisseur y installe lui-même les mises à jour du système.",
+    "Un logiciel SaaS, car c'est le modèle prévu pour héberger le code de son choix.",
+    "Une plateforme gérée où l'on déploie son code, quitte à perdre un peu de contrôle.",
+    "Un groupe de conteneurs à administrer soi-même, pour être prêt à une forte croissance."
+   ],
+   "answer": 2
+  },
+  {
+   "id": "socle-cloud-03",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Une base de données gérée par le fournisseur a fuité. Ton équipe l'avait réglée pour accepter les connexions de tout Internet, avec un mot de passe faible. Qui est responsable, et pourquoi ?",
+   "explain": "« Géré » ne veut pas dire « sécurisé à ta place ». Le fournisseur protège l'infrastructure ; tes réglages et tes données restent à toi.",
+   "source": "https://aws.amazon.com/fr/compliance/shared-responsibility-model/",
+   "answer": "C'est l'équipe cliente. Le fournisseur s'occupe des bâtiments, du matériel et, pour une base gérée, du système et des correctifs du moteur. Mais l'ouverture au réseau, les comptes, les mots de passe et les données restent sous la responsabilité du client. Je fermerais l'accès public, je changerais les identifiants et je vérifierais les journaux."
+  },
+  {
+   "id": "socle-cloud-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Une application tourne sur trois instances, régulièrement remplacées. Les utilisateurs y déposent des photos, 200 Go au total. Où les ranges-tu ?",
+   "explain": "Le stockage objet est durable, partagé par toutes les instances et adapté aux gros fichiers. Le disque local disparaît avec l'instance, et les deux autres instances ne le voient pas.",
+   "source": "https://docs.aws.amazon.com/fr_fr/AmazonS3/latest/userguide/Welcome.html",
+   "choices": [
+    "Dans un stockage objet partagé, en gardant seulement leur référence dans la base.",
+    "Sur le disque de l'instance qui a reçu le fichier, car la lecture y est plus rapide.",
+    "Dans la mémoire de chaque instance, avec une copie envoyée aux deux autres.",
+    "Dans l'image du conteneur, reconstruite chaque nuit avec les nouvelles photos."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "socle-cloud-05",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Un programme affiche les rapports PDF du dossier `rapports`. Il ne les modifie jamais et ne lit rien d'autre. Complète sa règle d'accès, écrite ici dans un format simplifié où `*` veut dire « tout ».",
+   "explain": "Lire un seul dossier suffit au besoin. Avec `*`, une clé volée donnerait accès à tout. C'est le moindre privilège.",
+   "source": "https://docs.aws.amazon.com/fr_fr/IAM/latest/UserGuide/best-practices.html",
+   "lang": "text",
+   "code": "role: afficheur-de-rapports\nautoriser:\n  action: ___\n  ressource: ___",
+   "blanks": [
+    [
+     "lire"
+    ],
+    [
+     "stockage/rapports/*"
+    ]
+   ],
+   "options": [
+    "*",
+    "stockage/*",
+    "lire",
+    "ecrire",
+    "stockage/rapports/*",
+    "lire, supprimer"
+   ]
+  },
+  {
+   "id": "socle-cloud-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Une machine de test coûte 0,20 € par heure allumée. Elle reste allumée tout le mois (730 h), mais sert 8 h par jour, 22 jours par mois. Que gagnes-tu à l'éteindre le reste du temps ?",
+   "explain": "730 × 0,20 = 146 €. Avec 8 × 22 = 176 h, on descend à 35,20 €. En général, le disque reste réservé, donc facturé, même quand la machine est arrêtée.",
+   "source": "https://docs.aws.amazon.com/fr_fr/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html",
+   "choices": [
+    "Rien : une machine qui ne reçoit pas de requête n'est de toute façon pas facturée.",
+    "Le calcul et le disque passent de 146 € à environ 35 €, car tout s'arrête ensemble.",
+    "Environ la moitié : le calcul passe de 146 € à 73 €, car on ne paie plus les nuits.",
+    "Le calcul passe de 146 € à environ 35 €, mais le disque reste en général facturé."
+   ],
+   "answer": 3
+  },
+  {
+   "id": "socle-cloud-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Ces règles filtrent les connexions entrantes. Le site est public et vit dans le réseau `10.0.0.0/24`. Lui seul appelle l'API, qui vit dans `10.0.1.0/24`. La base ne doit être jointe que par l'API. Trouve la ligne dangereuse et corrige-la.",
+   "explain": "`0.0.0.0/0` signifie « n'importe quelle adresse ». C'est normal pour le port 443 d'un site public, mais pas pour une base. On autorise donc seulement le réseau de l'API, pas celui du site.",
+   "source": "https://docs.aws.amazon.com/fr_fr/vpc/latest/userguide/vpc-security-groups.html",
+   "lang": "text",
+   "code": "site:\n  port: 443\n  source: 0.0.0.0/0\napi:\n  port: 8000\n  source: 10.0.0.0/24\nbase:\n  port: 5432\n  source: 0.0.0.0/0",
+   "answer": 9,
+   "fix": "  source: 10.0.1.0/24"
+  },
+  {
+   "id": "socle-cloud-08",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Tu passes ton application d'une à trois instances derrière un répartiteur de charge. Depuis, des utilisateurs sont déconnectés au hasard. Les sessions sont gardées en mémoire. Quelle correction règle la cause ?",
+   "explain": "Chaque requête peut arriver sur une autre instance, qui ne connaît pas la session. Un stockage commun rend les instances interchangeables. Attacher un utilisateur à une instance masque le problème : la session meurt avec elle.",
+   "source": "https://12factor.net/fr/processes",
+   "choices": [
+    "Doubler la mémoire de chaque instance, pour que les sessions ne soient plus effacées.",
+    "Garder les sessions dans un stockage partagé, que toutes les instances consultent.",
+    "Attacher chaque utilisateur à une instance, ce qui protège sa session d'un redémarrage.",
+    "Allonger la durée de vie des sessions, pour qu'elles survivent au changement d'instance."
+   ],
+   "answer": 1
+  },
+  {
+   "id": "socle-cloud-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Un traitement dure 2 secondes et se déclenche environ 50 fois par jour, à des heures imprévisibles. Choisis-tu une fonction à la demande ou une machine toujours allumée ? Donne un avantage, un piège et un cas où tu changerais d'avis.",
+   "explain": "Le bon choix dépend de la charge. Un usage rare favorise le paiement à l'exécution ; une charge constante favorise une capacité réservée.",
+   "source": "https://docs.aws.amazon.com/fr_fr/lambda/latest/dg/lambda-runtime-environment.html",
+   "answer": "Une fonction à la demande : elle travaille moins de deux minutes par jour, donc une machine allumée en permanence serait presque toujours inutile. Le piège est le démarrage à froid, qui ralentit le premier appel, plus une durée d'exécution limitée. Je changerais d'avis si la charge devenait forte et continue, si les traitements duraient longtemps ou si la latence devait rester très basse."
+  }
+ ]
+}

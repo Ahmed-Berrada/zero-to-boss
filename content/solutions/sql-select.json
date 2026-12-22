@@ -1,0 +1,5 @@
+{
+ "sql-select-04": "SELECT id, duree_ms\nFROM requetes\nWHERE service = 'paiement'\n  AND statut >= 500\nORDER BY duree_ms DESC, id",
+ "sql-select-09": "SELECT DISTINCT gare, motif\nFROM incidents\nWHERE minutes > 5\nORDER BY gare, motif",
+ "sql-select-10": "SELECT id, poids_kg * quantite AS poids_total\nFROM lots\nWHERE (depart = 'Dorval' OR arrivee = 'Dorval')\n  AND poids_kg * quantite >= 20\nORDER BY poids_total DESC, id\nLIMIT 3"
+}

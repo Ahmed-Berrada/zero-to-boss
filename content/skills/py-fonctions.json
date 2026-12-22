@@ -1,0 +1,358 @@
+{
+ "id": "py-fonctions",
+ "line": "python",
+ "order": 5,
+ "title": "Fonctions et portée",
+ "status": "brouillon",
+ "summary": "Tu sauras dire où vit une variable, passer une fonction comme une valeur et lire un décorateur.",
+ "requires": [
+  "py-mutabilite"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une fonction isole une idée : elle reçoit des entrées, elle renvoie une sortie. En entretien, on vérifie surtout que tu sais **où vit chaque variable** et ce que la fonction renvoie."
+   },
+   {
+    "kind": "text",
+    "text": "**La portée.** Quand Python lit un nom, il le cherche dans la fonction en cours, puis dans les fonctions qui l'entourent, puis dans le module, puis dans les noms intégrés comme `len`. Mais affecter un nom dans une fonction le rend local à toute cette fonction, sauf avec `nonlocal` ou `global`."
+   },
+   {
+    "kind": "text",
+    "text": "**Une fonction est une valeur.** Tu peux la ranger dans une liste, la passer en argument ou la renvoyer. `f` désigne la fonction, `f()` l'exécute. Une fonction interne garde l'accès aux variables qui l'entourent, même après la fin de la fonction externe : c'est une **fermeture**."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "from functools import wraps\n\ndef annoncer(message):\n    def decorateur(fonction):\n        @wraps(fonction)\n        def enveloppe(*args, **kwargs):\n            print(message)\n            return fonction(*args, **kwargs)\n        return enveloppe\n    return decorateur\n\n@annoncer(\"calcul du prix\")\ndef prix(km, tarif=2):\n    return km * tarif\n\nprint(prix(10, tarif=3))",
+    "caption": "Affiche « calcul du prix », puis 30."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. **1.** `annoncer(\"calcul du prix\")` s'exécute et renvoie `decorateur`. **2.** Python appelle `decorateur(prix)`, qui renvoie `enveloppe`. **3.** Le nom `prix` désigne maintenant `enveloppe`. **4.** L'appel `prix(10, tarif=3)` lance donc `enveloppe` : `args` vaut `(10,)` et `kwargs` vaut `{'tarif': 3}`. **5.** Elle affiche le message, puis transmet tout à la vraie fonction et renvoie son résultat. `@wraps` recopie sur `enveloppe` le nom et la documentation de `prix`."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Écriture",
+     "Dans une définition",
+     "Dans un appel"
+    ],
+    "rows": [
+     [
+      "`*args`",
+      "Regroupe les arguments positionnels en tuple",
+      "Étale un itérable (liste, tuple…)"
+     ],
+     [
+      "`**kwargs`",
+      "Regroupe les arguments nommés en dictionnaire",
+      "Étale un dictionnaire"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Pourquoi un décorateur ? Pour ajouter un comportement commun (trace, cache, contrôle d'accès) sans le recopier dans chaque fonction. Le prix à payer : le code exécuté n'est plus tout à fait celui que tu lis."
+   },
+   {
+    "kind": "key",
+    "text": "Affecter un nom le rend local. Une fermeture garde la variable elle-même, pas une copie de sa valeur."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Tutoriel Python : définir des fonctions",
+    "url": "https://docs.python.org/fr/3/tutorial/controlflow.html#more-on-defining-functions"
+   },
+   {
+    "title": "FAQ Python : variables locales et globales",
+    "url": "https://docs.python.org/fr/3/faq/programming.html#what-are-the-rules-for-local-and-global-variables-in-python"
+   },
+   {
+    "title": "Bibliothèque standard : functools.wraps",
+    "url": "https://docs.python.org/fr/3/library/functools.html#functools.wraps"
+   }
+  ]
+ },
+ "say": "Explique en une minute ce qu'est un décorateur, à quelqu'un qui connaît seulement les fonctions simples. Donne un usage réel.",
+ "sayPoints": [
+  "Une fonction est une valeur : on peut la passer en argument et la renvoyer",
+  "Le décorateur reçoit une fonction et renvoie une fonction qui la remplace",
+  "L'enveloppe transmet les arguments et renvoie le résultat d'origine",
+  "Un usage concret : trace, cache, droits d'accès ou nouvelle tentative"
+ ],
+ "exercises": [
+  {
+   "id": "py-fonctions-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Une fonction affiche son résultat avec `print`, mais n'a pas de `return`. Que reçoit le code qui l'appelle ? Pourquoi est-ce gênant ?",
+   "explain": "`print` écrit à l'écran pour un humain. `return` donne une valeur au programme.",
+   "source": "https://docs.python.org/fr/3/tutorial/controlflow.html#defining-functions",
+   "answer": "Il reçoit `None`. Le résultat est visible à l'écran, mais le programme ne peut ni le stocker, ni le réutiliser dans un calcul, ni le tester simplement."
+  },
+  {
+   "id": "py-fonctions-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "explain": "L'affectation dans `regler` crée une variable locale. La variable `seuil` du module n'est jamais touchée.",
+   "source": "https://docs.python.org/fr/3/faq/programming.html#what-are-the-rules-for-local-and-global-variables-in-python",
+   "lang": "python",
+   "code": "seuil = 10\n\ndef regler(valeur):\n    seuil = valeur\n    return seuil\n\nprint(regler(25), seuil)",
+   "answer": "25 10"
+  },
+  {
+   "id": "py-fonctions-03",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Que se passe-t-il à l'exécution de la dernière ligne ?",
+   "explain": "`total += n` est une affectation, donc `total` est local à toute la fonction. Python doit le lire avant qu'il ait reçu une valeur. Le plus propre est souvent de recevoir le total en argument et de renvoyer le nouveau.",
+   "source": "https://docs.python.org/fr/3/faq/programming.html#why-am-i-getting-an-unboundlocalerror-when-the-variable-has-a-value",
+   "lang": "python",
+   "code": "total = 0\n\ndef ajouter(n):\n    total += n\n\najouter(5)",
+   "choices": [
+    "`total` vaut 5 dans le module, car la fonction lit et modifie la variable du module.",
+    "Une `UnboundLocalError` : `total` est local à la fonction et n'a pas encore de valeur.",
+    "Rien de visible : la fonction crée un `total` local qui vaut 5, puis l'oublie.",
+    "Une `TypeError` : un entier est immuable, donc `+=` est interdit sur lui."
+   ],
+   "answer": 1
+  },
+  {
+   "id": "py-fonctions-04",
+   "type": "fill",
+   "level": 1,
+   "prompt": "`relayer` note le nom de l'action, puis l'appelle avec tous les arguments reçus, positionnels et nommés. Complète-la.",
+   "explain": "Dans la définition, `*` et `**` regroupent les arguments. Dans l'appel, ils les étalent à nouveau. Sans eux, l'action recevrait un tuple ou un dictionnaire entier.",
+   "source": "https://docs.python.org/fr/3/tutorial/controlflow.html#arbitrary-argument-lists",
+   "lang": "python",
+   "code": "appels = []\n\ndef relayer(action, ___, **options):\n    appels.append(action.__name__)\n    return action(*valeurs, ___)\n\ndef trajet(depart, arrivee, vitesse=50):\n    return f\"{depart}-{arrivee} à {vitesse}\"",
+   "blanks": [
+    [
+     "*valeurs"
+    ],
+    [
+     "**options"
+    ]
+   ],
+   "options": [
+    "options",
+    "*valeurs",
+    "valeurs",
+    "**options"
+   ],
+   "check": [
+    {
+     "call": "relayer(trajet, \"A\", \"B\", vitesse=80)",
+     "expected": "\"A-B à 80\""
+    },
+    {
+     "call": "relayer(trajet, \"A\", \"B\")",
+     "expected": "\"A-B à 50\""
+    },
+    {
+     "call": "appels",
+     "expected": "[\"trajet\", \"trajet\"]"
+    }
+   ]
+  },
+  {
+   "id": "py-fonctions-05",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "`creer_compteur(valeur)` renvoie une fonction. Chaque appel de cette fonction ajoute `pas` à la valeur mémorisée et renvoie la nouvelle valeur. Deux compteurs restent indépendants. Remets les lignes en ordre.",
+   "explain": "`nonlocal` dit que `valeur` est la variable de la fonction externe. On renvoie `suivant` sans parenthèses : on donne la fonction, on ne l'exécute pas.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#python-scopes-and-namespaces",
+   "lang": "python",
+   "lines": [
+    "def creer_compteur(valeur):",
+    "    def suivant(pas):",
+    "        nonlocal valeur",
+    "        valeur += pas",
+    "        return valeur",
+    "    return suivant"
+   ],
+   "distractors": [
+    "        global valeur",
+    "    return suivant()"
+   ],
+   "check": [
+    {
+     "call": "(lambda c: [c(1), c(1), c(5)])(creer_compteur(10))",
+     "expected": "[11, 12, 17]"
+    },
+    {
+     "call": "(lambda a, b: [a(1), b(1), a(1)])(creer_compteur(0), creer_compteur(100))",
+     "expected": "[1, 101, 2]"
+    }
+   ]
+  },
+  {
+   "id": "py-fonctions-06",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "explain": "Les deux fonctions partagent la même variable `taux` et la lisent au moment de l'appel. La boucle est alors finie : `taux` vaut 5. Pour figer la valeur, on peut écrire `lambda km, taux=taux: km * taux`.",
+   "source": "https://docs.python.org/fr/3/faq/programming.html#why-do-lambdas-defined-in-a-loop-with-different-values-all-return-the-same-result",
+   "lang": "python",
+   "code": "tarifs = {}\nfor nom, taux in [(\"bus\", 2), (\"train\", 5)]:\n    tarifs[nom] = lambda km: km * taux\n\nprint(tarifs[\"bus\"](10), tarifs[\"train\"](10))",
+   "answer": "50 50"
+  },
+  {
+   "id": "py-fonctions-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Depuis que `cumul` est décorée par `tracer`, elle renvoie toujours `None`. Trouve la ligne fautive et corrige-la.",
+   "explain": "L'enveloppe remplace la fonction d'origine. Si elle ne renvoie pas le résultat, il est perdu, même si le calcul a bien eu lieu.",
+   "source": "https://docs.python.org/fr/3/glossary.html#term-decorator",
+   "lang": "python",
+   "code": "journal = []\n\ndef tracer(fonction):\n    def enveloppe(*args, **kwargs):\n        journal.append(fonction.__name__)\n        fonction(*args, **kwargs)\n    return enveloppe\n\n@tracer\ndef cumul(mesures, depart=0):\n    return sum(mesures, depart)",
+   "answer": 6,
+   "fix": "        return fonction(*args, **kwargs)",
+   "check": [
+    {
+     "call": "cumul([1, 2, 3])",
+     "expected": "6"
+    },
+    {
+     "call": "cumul([1], depart=4)",
+     "expected": "5"
+    },
+    {
+     "call": "journal",
+     "expected": "[\"cumul\", \"cumul\"]"
+    }
+   ]
+  },
+  {
+   "id": "py-fonctions-08",
+   "type": "code",
+   "level": 1,
+   "prompt": "Une réponse de formulaire passe par une suite de traitements. Écris `nettoyer(reponse, etapes)` : `etapes` est une liste de fonctions à un argument. Applique-les dans l'ordre de la liste, chacune sur le résultat de la précédente, et renvoie le résultat final.\n\nSi une étape renvoie `None`, la réponse est rejetée : renvoie `None` sans exécuter la suite. Les autres résultats, y compris `0` et `\"\"`, sont valides. Si `etapes` est vide, renvoie `reponse` telle quelle. `reponse` n'est jamais `None`.",
+   "explain": "Les fonctions sont des valeurs : la boucle les appelle sans connaître leur nom. Le test `is None` évite de confondre un rejet avec `0` ou une chaîne vide.",
+   "source": "https://docs.python.org/fr/3/faq/programming.html#how-do-you-make-a-higher-order-function-in-python",
+   "starter": "def nettoyer(reponse, etapes):\n    ...",
+   "tests": [
+    {
+     "call": "nettoyer(\" 12 \", [str.strip, int])",
+     "expected": "12"
+    },
+    {
+     "call": "nettoyer(7, [])",
+     "expected": "7"
+    },
+    {
+     "call": "nettoyer(5, [lambda x: x - 5, lambda x: x + 1])",
+     "expected": "1"
+    },
+    {
+     "call": "nettoyer(-3, [lambda x: x if x >= 0 else None, lambda x: x * 2])",
+     "expected": "None"
+    },
+    {
+     "call": "nettoyer(\"  \", [str.strip, len])",
+     "expected": "0"
+    },
+    {
+     "call": "nettoyer(3, [lambda x: x + 1, lambda x: x * 10])",
+     "expected": "40"
+    },
+    {
+     "call": "nettoyer(3, [lambda x: x * 10, lambda x: x + 1])",
+     "expected": "31"
+    },
+    {
+     "call": "nettoyer(1, [lambda x: None])",
+     "expected": "None"
+    }
+   ]
+  },
+  {
+   "id": "py-fonctions-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Dans un décorateur, à quoi sert `functools.wraps` ? Que perd-on sans lui ?",
+   "explain": "Le décorateur remplace la fonction par son enveloppe. Sans `wraps`, l'enveloppe se présente sous son propre nom, ce qui brouille les traces et la documentation.",
+   "source": "https://docs.python.org/fr/3/library/functools.html#functools.wraps",
+   "answer": "Il recopie sur l'enveloppe le nom, la docstring et d'autres métadonnées de la fonction d'origine. Sans lui, `f.__name__` donne le nom de l'enveloppe et `help(f)` perd la documentation. Le calcul, lui, reste le même."
+  },
+  {
+   "id": "py-fonctions-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "`plafonner(maximum)` s'utilise avec `@plafonner(100)`. La fonction décorée renvoie son résultat habituel, sans jamais dépasser `maximum`. Remets les lignes en ordre.",
+   "explain": "Il y a trois niveaux. Le premier reçoit le réglage, le deuxième la fonction, le troisième les arguments de l'appel. Chaque niveau renvoie le suivant sans l'exécuter.",
+   "source": "https://docs.python.org/fr/3/glossary.html#term-decorator",
+   "lang": "python",
+   "lines": [
+    "def plafonner(maximum):",
+    "    def decorateur(fonction):",
+    "        def enveloppe(*args):",
+    "            resultat = fonction(*args)",
+    "            return min(resultat, maximum)",
+    "        return enveloppe",
+    "    return decorateur"
+   ],
+   "distractors": [
+    "            resultat = fonction(args)",
+    "        return enveloppe()"
+   ],
+   "check": [
+    {
+     "call": "plafonner(100)(lambda a, b: a * b)(20, 30)",
+     "expected": "100"
+    },
+    {
+     "call": "plafonner(100)(lambda a, b: a * b)(2, 3)",
+     "expected": "6"
+    },
+    {
+     "call": "plafonner(5)(max)(4, 9, 1)",
+     "expected": "5"
+    }
+   ]
+  },
+  {
+   "id": "py-fonctions-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un service distant facture chaque appel. Écris `economiser(fonction, maximum)`, qui renvoie une nouvelle fonction.\n\nLes `maximum` premiers appels de la nouvelle fonction appellent `fonction` avec les mêmes arguments, positionnels ou nommés, et renvoient son résultat. Les appels suivants n'appellent plus `fonction` : ils renvoient le dernier résultat obtenu, quels que soient les arguments. Deux fonctions créées par `economiser` ne partagent rien. `maximum` vaut au moins 1. Un résultat `None` compte comme un résultat normal. `fonction` ne lève jamais d'erreur.",
+   "explain": "L'état (nombre d'appels et dernier résultat) vit dans la fonction externe, donc chaque appel à `economiser` a le sien. `nonlocal` permet de le modifier depuis l'enveloppe.",
+   "source": "https://docs.python.org/fr/3/faq/programming.html#what-are-the-rules-for-local-and-global-variables-in-python",
+   "starter": "def economiser(fonction, maximum):\n    ...",
+   "tests": [
+    {
+     "call": "(lambda f: [f(1), f(2), f(3), f(4)])(economiser(lambda x: x * 10, 2))",
+     "expected": "[10, 20, 20, 20]"
+    },
+    {
+     "call": "(lambda f: [f(\"a\"), f(\"b\")])(economiser(str.upper, 1))",
+     "expected": "['A', 'A']"
+    },
+    {
+     "call": "(lambda f: [f(3, b=4), f(1, b=1), f(9, b=9)])(economiser(lambda a, b=0: a + b, 2))",
+     "expected": "[7, 2, 2]"
+    },
+    {
+     "call": "(lambda f, g: [f(1), g(5), f(2), g(6)])(economiser(abs, 1), economiser(abs, 1))",
+     "expected": "[1, 5, 1, 5]"
+    },
+    {
+     "call": "(lambda vus: (economiser(vus.append, 5)(1), vus))([])",
+     "expected": "(None, [1])"
+    },
+    {
+     "call": "(lambda vus: ([f(i) for f in [economiser(vus.append, 2)] for i in range(4)], vus))([])",
+     "expected": "([None, None, None, None], [0, 1])"
+    },
+    {
+     "call": "(lambda f: [f(), f()])(economiser(lambda: 0, 3))",
+     "expected": "[0, 0]"
+    }
+   ]
+  }
+ ]
+}

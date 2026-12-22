@@ -1,0 +1,230 @@
+{
+ "id": "socle-tests",
+ "line": "socle",
+ "order": 7,
+ "title": "Tests et débogage",
+ "status": "brouillon",
+ "summary": "Tu sauras choisir des cas utiles, écrire un test qui peut échouer et chercher un bug avec méthode.",
+ "requires": [
+  "py-fonctions",
+  "py-exceptions"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Un test automatique exécute ton code et compare le résultat à une attente. Il sert surtout **demain** : quand quelqu'un modifiera le code, il dira ce qui a cassé. En entretien, propose deux cas limites sans attendre qu'on te le demande."
+   },
+   {
+    "kind": "text",
+    "text": "**Structure.** Un test tient en trois temps : préparer les données, agir une fois, vérifier. Avec pytest, il suffit d'une fonction dont le nom commence par `test_`, avec un `assert`, dans un fichier `test_*.py`. Un test doit rendre le même verdict à chaque fois, seul ou avec les autres."
+   },
+   {
+    "kind": "text",
+    "text": "**Choisir les cas.** Tester dix valeurs ordinaires apprend peu. Cherche plutôt où le comportement change : vide, un seul élément, juste avant et juste après une limite, doublons, entrée interdite."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def decouper(texte, taille):\n    return [texte[i:i + taille] for i in range(0, len(texte), taille)]\n\ndef test_reste_a_la_fin():\n    texte = \"abcde\"                      # préparer\n    morceaux = decouper(texte, 2)        # agir\n    assert morceaux == [\"ab\", \"cd\", \"e\"] # vérifier\n\ntest_reste_a_la_fin()\nassert decouper(\"\", 2) == []             # vide\nassert decouper(\"abcd\", 2) == [\"ab\", \"cd\"]  # compte rond\nassert decouper(\"a\", 2) == [\"a\"]         # plus court que la taille\nprint(\"ok\")",
+    "caption": "Quatre cas, quatre raisons différentes d'échouer."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. **1.** La fonction avance par pas de `taille`. **2.** Le risque est donc à la fin : que devient le reste ? D'où `\"abcde\"`. **3.** Le compte rond vérifie qu'on n'ajoute pas un morceau vide. **4.** Il reste une question à poser : que faire si `taille` vaut 0 ? Ici, `range` lève une `ValueError`. On décide si cela convient, puis on l'écrit dans un test."
+   },
+   {
+    "kind": "text",
+    "text": "**Déboguer** suit une méthode : reproduire l'erreur, réduire l'entrée au minimum, formuler une hypothèse, la vérifier avec un affichage ou `breakpoint()`, corriger la cause. Garde ensuite le cas réduit comme test."
+   },
+   {
+    "kind": "text",
+    "text": "**Doublures.** Un test unitaire remplace ce qui est lent ou imprévisible (réseau, horloge, paiement) par un faux objet. La logique que tu veux vérifier, elle, reste réelle. Un test d'intégration vérifie ensuite que les vraies pièces marchent ensemble."
+   },
+   {
+    "kind": "key",
+    "text": "Un bon test échoue quand le code est faux. Demande-toi toujours : quelle erreur ce test peut-il attraper ?"
+   }
+  ],
+  "sources": [
+   {
+    "title": "pytest : premiers pas (en anglais)",
+    "url": "https://docs.pytest.org/en/stable/getting-started.html"
+   },
+   {
+    "title": "Bibliothèque standard : unittest",
+    "url": "https://docs.python.org/fr/3/library/unittest.html"
+   },
+   {
+    "title": "Bibliothèque standard : unittest.mock",
+    "url": "https://docs.python.org/fr/3/library/unittest.mock.html"
+   }
+  ]
+ },
+ "say": "On te donne une fonction qui calcule des frais de livraison selon le montant du panier. Explique en une minute quels tests tu écris, et pourquoi ceux-là.",
+ "sayPoints": [
+  "Un cas ordinaire, puis les valeurs juste avant, sur et juste après chaque seuil",
+  "Les cas vides ou interdits : panier à zéro, montant négatif",
+  "Une seule raison d'échouer par test, avec un nom clair",
+  "Aucune dépendance au réseau, à l'heure ou à l'ordre des tests"
+ ],
+ "exercises": [
+  {
+   "id": "socle-tests-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle différence fais-tu entre un test unitaire et un test d'intégration ? Pourquoi garder les deux ?",
+   "explain": "Les deux répondent à des questions différentes : « cette pièce marche-t-elle ? » et « les pièces marchent-elles ensemble ? ».",
+   "source": "https://martinfowler.com/bliki/IntegrationTest.html",
+   "answer": "Un test unitaire vérifie une petite partie isolée, comme une fonction. Il est rapide et montre vite où est l'erreur. Un test d'intégration vérifie que plusieurs parties fonctionnent ensemble, par exemple le code et la base. Il est plus lent, mais attrape les erreurs de branchement. On écrit en général beaucoup des premiers et moins des seconds."
+  },
+  {
+   "id": "socle-tests-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Tu reçois cette trace d'erreur, un peu simplifiée. Quelle lecture est juste ?",
+   "explain": "On lit une trace Python en partant du bas : le type et le message, puis l'appel le plus récent. Les lignes au-dessus montrent le chemin suivi. Ici, `int` a reçu une chaîne vide.",
+   "source": "https://docs.python.org/fr/3/tutorial/errors.html#exceptions",
+   "lang": "text",
+   "code": "Traceback (most recent call last):\n  File \"trajets.py\", line 8, in <module>\n    charger([\"nord;12\", \"sud;\"])\n  File \"trajets.py\", line 2, in charger\n    return [convertir(l) for l in lignes]\n  File \"trajets.py\", line 6, in convertir\n    return nom, int(duree)\nValueError: invalid literal for int() with base 10: ''",
+   "choices": [
+    "L'erreur vient de la ligne 8, la première citée : l'appel à `charger` est mal écrit.",
+    "Le découpage par `;` a échoué, car la ligne lue ne contient pas de séparateur.",
+    "La conversion a échoué ligne 6, car la durée reçue était une chaîne vide.",
+    "Python a échoué ligne 2, car on ne peut pas appeler une fonction définie plus bas."
+   ],
+   "answer": 2
+  },
+  {
+   "id": "socle-tests-03",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Le tarif est réduit **avant** 18 ans, plein à partir de 18 ans. Choisis les deux âges qui permettent à `tester` d'accepter la bonne version et de repérer une erreur d'un an, dans un sens ou dans l'autre.",
+   "explain": "Les erreurs de seuil se cachent juste à la frontière. Avec 10 et 40, une version qui écrit `<= 18` ou `< 17` passerait sans être vue.",
+   "source": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+   "lang": "python",
+   "code": "def tester(tarif):\n    assert tarif(___) == \"réduit\"\n    assert tarif(___) == \"plein\"\n\ndef detecte(version):\n    try:\n        tester(version)\n    except AssertionError:\n        return True\n    return False",
+   "blanks": [
+    [
+     "17"
+    ],
+    [
+     "18"
+    ]
+   ],
+   "options": [
+    "40",
+    "18",
+    "10",
+    "17"
+   ],
+   "check": [
+    {
+     "call": "detecte(lambda age: \"réduit\" if age < 18 else \"plein\")",
+     "expected": "False"
+    },
+    {
+     "call": "detecte(lambda age: \"réduit\" if age <= 18 else \"plein\")",
+     "expected": "True"
+    },
+    {
+     "call": "detecte(lambda age: \"réduit\" if age < 17 else \"plein\")",
+     "expected": "True"
+    }
+   ]
+  },
+  {
+   "id": "socle-tests-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Un utilisateur signale un total faux sur une commande précise. Tu as accès au code et à ses tests. Que fais-tu en premier ?",
+   "explain": "Tant que l'erreur n'est pas reproduite, tu ne peux pas savoir si ta correction marche. Le test qui échoue prouve le problème, puis il empêche son retour.",
+   "source": "https://docs.pytest.org/en/stable/getting-started.html",
+   "choices": [
+    "Écrire un test qui reproduit ce total faux, et vérifier qu'il échoue.",
+    "Corriger la ligne la plus suspecte, puis demander à l'utilisateur de réessayer.",
+    "Relancer toute la suite : si elle passe, le problème vient des données.",
+    "Entourer le calcul d'un `try/except` pour journaliser les prochaines erreurs."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "socle-tests-05",
+   "type": "bug",
+   "level": 1,
+   "prompt": "`verifier_total` devrait repérer un calcul faux, mais elle renvoie `\"ok\"` pour n'importe quel calcul. Trouve la ligne fautive et corrige-la.",
+   "explain": "Avec les parenthèses, `assert` reçoit un tuple de deux éléments. Un tuple non vide est toujours vrai, donc le test ne peut jamais échouer. Python le signale par un `SyntaxWarning`, facile à manquer. Voir un test échouer au moins une fois évite ce piège.",
+   "source": "https://docs.python.org/fr/3/reference/simple_stmts.html#the-assert-statement",
+   "lang": "python",
+   "code": "def verifier_total(calcul):\n    resultat = calcul([2, 3, 5])\n    assert (resultat == 10, \"total incorrect\")\n    return \"ok\"\n\ndef detecte(version):\n    try:\n        verifier_total(version)\n    except AssertionError:\n        return True\n    return False",
+   "answer": 3,
+   "fix": "    assert resultat == 10, \"total incorrect\"",
+   "check": [
+    {
+     "call": "verifier_total(sum)",
+     "expected": "\"ok\""
+    },
+    {
+     "call": "detecte(max)",
+     "expected": "True"
+    },
+    {
+     "call": "detecte(len)",
+     "expected": "True"
+    },
+    {
+     "call": "detecte(sum)",
+     "expected": "False"
+    }
+   ]
+  },
+  {
+   "id": "socle-tests-06",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Un test réussit quand tu le lances seul, mais échoue parfois avec toute la suite. Cite deux causes probables et une façon de corriger.",
+   "explain": "Un test instable finit par être ignoré, même quand il signale un vrai bug. L'isolation rend le verdict fiable.",
+   "source": "https://docs.pytest.org/en/stable/explanation/flaky.html",
+   "answer": "Cause fréquente : un état partagé, par exemple une variable globale, un fichier ou une base modifiés par un autre test. Autres causes : l'heure, le hasard, le réseau ou une attente trop courte. On corrige en recréant les données pour chaque test, en nettoyant après, et en fixant l'horloge ou la graine aléatoire."
+  },
+  {
+   "id": "socle-tests-07",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "`facturer(commande, client_paiement)` calcule une remise, puis demande le paiement à un service distant. Que remplaces-tu par un faux objet dans son test unitaire ?",
+   "explain": "On remplace la frontière avec l'extérieur, lente et payante. Remplacer la remise reviendrait à ne plus tester la logique. Un test d'intégration séparé vérifie le vrai service en mode essai.",
+   "source": "https://docs.python.org/fr/3/library/unittest.mock.html#quick-guide",
+   "choices": [
+    "Le calcul de la remise, pour que le test ne dépende pas des règles de prix.",
+    "La fonction `facturer`, pour contrôler exactement la valeur qu'elle renvoie.",
+    "Rien : un test qui n'appelle pas le vrai service de paiement ne prouve rien.",
+    "Le client de paiement, pour vérifier le montant demandé sans appel réseau."
+   ],
+   "answer": 3
+  },
+  {
+   "id": "socle-tests-08",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Ton projet affiche 100 % de couverture de tests. Peut-on en conclure qu'il n'a pas de bug ? Explique.",
+   "explain": "La couverture mesure le code exécuté, pas les vérifications faites. Elle est utile pour trouver ce qui n'est pas testé du tout.",
+   "source": "https://coverage.readthedocs.io/en/latest/branch.html",
+   "answer": "Non. La couverture dit seulement que chaque ligne a été exécutée pendant les tests. Un test sans vérification utile compte quand même. Des cas limites, des combinaisons ou une règle oubliée peuvent manquer. Je m'en sers pour repérer les zones jamais testées, pas comme preuve de qualité."
+  },
+  {
+   "id": "socle-tests-09",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Un calcul était juste il y a 200 commits. Il est faux aujourd'hui, à cause d'un seul commit. Un test automatique donne le verdict en une minute. Quelle démarche trouve ce commit à coup sûr, avec le moins d'essais au pire ?",
+   "explain": "Chaque essai au milieu élimine la moitié des commits restants : 200, 100, 50, et ainsi de suite, soit environ 8 essais. Un commit sur dix, puis la zone : jusqu'à 30 environ. Un par un : jusqu'à 200. `git bisect` fait ce travail et peut lancer ton test tout seul.",
+   "source": "https://git-scm.com/docs/git-bisect",
+   "choices": [
+    "Remonter les commits un par un depuis le dernier, jusqu'au premier qui est juste.",
+    "Tester le commit du milieu, garder la moitié qui contient la panne, recommencer.",
+    "Relire le contenu des 200 commits et tester seulement ceux qui semblent suspects.",
+    "Tester un commit sur dix pour trouver la zone, puis chaque commit de cette zone."
+   ],
+   "answer": 1
+  }
+ ]
+}

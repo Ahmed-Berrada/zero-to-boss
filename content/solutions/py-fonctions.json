@@ -1,0 +1,4 @@
+{
+ "py-fonctions-08": "def nettoyer(reponse, etapes):\n    for etape in etapes:\n        reponse = etape(reponse)\n        if reponse is None:\n            return None\n    return reponse\n",
+ "py-fonctions-11": "def economiser(fonction, maximum):\n    appels = 0\n    dernier = None\n\n    def enveloppe(*args, **kwargs):\n        nonlocal appels, dernier\n        if appels < maximum:\n            appels += 1\n            dernier = fonction(*args, **kwargs)\n        return dernier\n\n    return enveloppe\n"
+}

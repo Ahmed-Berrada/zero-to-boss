@@ -1,0 +1,5 @@
+{
+ "sql-cte-07": "WITH par_jour AS (\n  SELECT camion, jour, SUM(colis) AS total\n  FROM livraison\n  GROUP BY camion, jour\n)\nSELECT camion,\n       ROUND(AVG(total), 1) AS moyenne,\n       MAX(total) AS record\nFROM par_jour\nGROUP BY camion;",
+ "sql-cte-08": "SELECT c.nom\nFROM club AS c\nWHERE EXISTS (\n  SELECT 1 FROM emprunt AS e\n  WHERE e.club_id = c.id AND e.article = 'tente'\n)\nAND NOT EXISTS (\n  SELECT 1 FROM emprunt AS e\n  WHERE e.club_id = c.id AND e.article = 'rechaud'\n);",
+ "sql-cte-10": "WITH d AS (\n  SELECT projet_id, SUM(montant) AS total\n  FROM depense\n  GROUP BY projet_id\n), h AS (\n  SELECT projet_id, SUM(heures) AS total\n  FROM temps\n  GROUP BY projet_id\n)\nSELECT p.nom,\n       COALESCE(d.total, 0) AS total_depenses,\n       COALESCE(h.total, 0) AS total_heures\nFROM projet AS p\nLEFT JOIN d ON d.projet_id = p.id\nLEFT JOIN h ON h.projet_id = p.id;"
+}

@@ -1,0 +1,340 @@
+{
+ "id": "algo-recursion",
+ "line": "algo",
+ "order": 9,
+ "title": "Récursion",
+ "status": "brouillon",
+ "summary": "Tu sauras écrire une fonction qui s'appelle elle-même, prévoir son coût et la remplacer par une boucle.",
+ "requires": [
+  "py-fonctions"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Certaines données contiennent des données de la même forme : un dossier contient des dossiers. Quelques boucles imbriquées ne suffisent pas, car tu ne connais pas le nombre de niveaux. La récursion règle ça : la fonction traite un niveau et **se rappelle** sur chaque partie plus petite."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def taille(element):\n    if isinstance(element, int):\n        return element\n    total = 0\n    for contenu in element.values():\n        total += taille(contenu)\n    return total\n\ndisque = {\"photo\": 4, \"docs\": {\"cv\": 1, \"notes\": 2}}\nprint(taille(disque))  # 7",
+    "caption": "Un fichier est un entier (sa taille). Un dossier est un dictionnaire."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas : `taille(disque)` lit `photo` et obtient 4. Elle se met en pause et appelle `taille` sur `docs`. Cet appel additionne 1 et 2, puis renvoie 3. Le premier appel reprend là où il s'était arrêté : 4 + 3 = 7."
+   },
+   {
+    "kind": "key",
+    "text": "Un **cas de base** qui répond sans appel, et un appel sur un problème **strictement plus petit**. Si l'un des deux manque, rien ne garantit que la fonction s'arrête."
+   },
+   {
+    "kind": "text",
+    "text": "Chaque appel en pause garde ses variables sur la **pile d'appels**. La mémoire dépend donc de la profondeur. Python bloque par défaut vers 1000 appels imbriqués et lève `RecursionError`. Si la profondeur peut être grande, gère toi-même une liste qui sert de pile, avec une boucle."
+   },
+   {
+    "kind": "text",
+    "text": "Pour énumérer des possibilités, on utilise le **retour sur trace** : faire un choix, explorer la suite, puis annuler le choix avant d'essayer le suivant. Exemple : ajouter `son` à un sac, explorer toutes les sélections avec `son`, retirer `son`, puis explorer celles sans. Oublier l'annulation est l'erreur classique : le choix précédent pollue tous les suivants."
+   }
+  ],
+  "sources": [
+   {
+    "title": "OpenDSA - Implémentation de la récursion",
+    "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/StackRecur.html"
+   },
+   {
+    "title": "Python - limite de récursion",
+    "url": "https://docs.python.org/fr/3/library/sys.html#sys.getrecursionlimit"
+   },
+   {
+    "title": "Wikipédia - Retour sur trace",
+    "url": "https://fr.wikipedia.org/wiki/Retour_sur_trace"
+   }
+  ]
+ },
+ "say": "Explique en une minute ce qui se passe en mémoire quand une fonction s'appelle elle-même, et quand tu préfères une boucle.",
+ "sayPoints": [
+  "Cas de base et appel sur un problème plus petit",
+  "Les appels en pause s'empilent avec leurs variables",
+  "La profondeur fixe la mémoire ; Python limite cette profondeur",
+  "Boucle avec une pile explicite si la profondeur peut être grande"
+ ],
+ "exercises": [
+  {
+   "id": "algo-recursion-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelles sont les deux conditions pour qu'une fonction récursive se termine ?",
+   "answer": "Un cas de base qui répond sans nouvel appel, et des appels qui se rapprochent toujours de ce cas de base (problème strictement plus petit).",
+   "explain": "Le cas de base arrête la descente, la réduction garantit qu'on y arrive. L'un sans l'autre ne suffit pas.",
+   "source": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/"
+  },
+  {
+   "id": "algo-recursion-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ? Attention à l'ordre.",
+   "lang": "python",
+   "code": "def descendre(n):\n    if n == 0:\n        print(\"fond\")\n        return\n    descendre(n - 1)\n    print(n)\n\ndescendre(2)",
+   "answer": "fond\n1\n2",
+   "explain": "Le `print(n)` est placé après l'appel : il attend que l'appel interne soit fini. Les affichages sortent donc au retour, du plus profond au premier appel.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/StackRecur.html"
+  },
+  {
+   "id": "algo-recursion-03",
+   "type": "bug",
+   "level": 0,
+   "prompt": "On remplit des caisses de `lot` pièces. La fonction doit renvoyer le nombre de pièces qui restent à la fin. Quelle ligne est fautive ?",
+   "lang": "python",
+   "code": "def pieces_restantes(stock, lot):\n    if stock < lot:\n        return stock\n    pieces_restantes(stock - lot, lot)",
+   "answer": 4,
+   "fix": "    return pieces_restantes(stock - lot, lot)",
+   "check": [
+    {
+     "call": "pieces_restantes(3, 5)",
+     "expected": "3"
+    },
+    {
+     "call": "pieces_restantes(17, 5)",
+     "expected": "2"
+    },
+    {
+     "call": "pieces_restantes(10, 5)",
+     "expected": "0"
+    }
+   ],
+   "explain": "L'appel interne calcule la bonne valeur, mais personne ne la transmet. Sans `return`, une fonction Python renvoie `None`.",
+   "source": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/"
+  },
+  {
+   "id": "algo-recursion-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Une fonction récursive traite un journal ligne par ligne : un appel par ligne, imbriqué dans le précédent. Elle marche sur 200 lignes et lève `RecursionError` sur 50 000. Les journaux vont encore grossir. Quelle est la meilleure correction ?",
+   "choices": [
+    "Ajouter un cas de base pour les journaux vides",
+    "Mettre les résultats en cache pour réduire la profondeur",
+    "Réécrire le traitement avec une boucle",
+    "Relever la limite de récursion à 60 000 appels"
+   ],
+   "answer": 2,
+   "explain": "Le cas de base marche, puisque 200 lignes passent : c'est la profondeur qui dépasse la limite. Un cache évite de refaire un calcul, il ne supprime pas l'imbrication. Relever la limite repousse le problème et peut faire planter l'interpréteur ; une boucle garde une profondeur constante.",
+   "source": "https://docs.python.org/fr/3/library/sys.html#sys.setrecursionlimit"
+  },
+  {
+   "id": "algo-recursion-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ? La seconde ligne compte les appels.",
+   "lang": "python",
+   "code": "appels = []\n\ndef f(n):\n    appels.append(n)\n    if n <= 1:\n        return 1\n    return f(n - 1) + f(n - 2)\n\nprint(f(4))\nprint(len(appels))",
+   "answer": "5\n9",
+   "explain": "`f(4)` appelle `f(3)` et `f(2)`, et `f(3)` recalcule `f(2)` de son côté. Neuf appels pour une si petite entrée : quand chaque appel en lance deux, le coût explose.",
+   "source": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/"
+  },
+  {
+   "id": "algo-recursion-06",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Une boîte est une liste qui contient des objets (nombres) ou d'autres boîtes. Reconstitue la fonction qui renvoie le nombre maximal de boîtes imbriquées. Un objet seul vaut 0, une boîte vide vaut 1.",
+   "lang": "python",
+   "lines": [
+    "def profondeur(x):",
+    "    if not isinstance(x, list):",
+    "        return 0",
+    "    niveaux = [profondeur(contenu) for contenu in x]",
+    "    return 1 + max(niveaux, default=0)"
+   ],
+   "distractors": [
+    "    return 1 + sum(niveaux)",
+    "        return 1"
+   ],
+   "check": [
+    {
+     "call": "profondeur(7)",
+     "expected": "0"
+    },
+    {
+     "call": "profondeur([])",
+     "expected": "1"
+    },
+    {
+     "call": "profondeur([1, [2, [3]], [4]])",
+     "expected": "3"
+    },
+    {
+     "call": "profondeur([[], [[]]])",
+     "expected": "3"
+    }
+   ],
+   "explain": "On interroge d'abord chaque contenu, puis on ajoute 1 pour la boîte courante. `default=0` gère la boîte vide.",
+   "source": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/"
+  },
+  {
+   "id": "algo-recursion-07",
+   "type": "fill",
+   "level": 1,
+   "prompt": "`somme` additionne tous les nombres d'une liste imbriquée, sans récursion : elle gère sa propre pile. Complète.",
+   "lang": "python",
+   "code": "def somme(liste):\n    a_voir = [liste]\n    total = 0\n    while a_voir:\n        x = a_voir.___\n        if isinstance(x, list):\n            a_voir.___(x)\n        else:\n            total += ___\n    return total",
+   "blanks": [
+    [
+     "pop()"
+    ],
+    [
+     "extend"
+    ],
+    [
+     "x"
+    ]
+   ],
+   "options": [
+    "append",
+    "x",
+    "pop()",
+    "1",
+    "extend",
+    "copy()"
+   ],
+   "check": [
+    {
+     "call": "[somme([]), somme([5, [2, [3]], []]), somme([[[-4]], 6])]",
+     "expected": "[0, 10, 2]"
+    }
+   ],
+   "explain": "La liste `a_voir` remplace la pile d'appels. `extend` ajoute les éléments un par un ; `append` remettrait la même liste entière, sans fin.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/StackRecur.html"
+  },
+  {
+   "id": "algo-recursion-08",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Un abonnement propose des options. Reconstitue la fonction qui énumère toutes les sélections possibles : d'abord celles **avec** l'option `i`, puis celles **sans**. Premier appel : `choisir(options, 0, [], [])`.",
+   "lang": "python",
+   "lines": [
+    "def choisir(options, i, sac, trouves):",
+    "    if i == len(options):",
+    "        return trouves + [sac[:]]",
+    "    sac.append(options[i])",
+    "    trouves = choisir(options, i + 1, sac, trouves)",
+    "    sac.pop()",
+    "    return choisir(options, i + 1, sac, trouves)"
+   ],
+   "distractors": [
+    "        return trouves + [sac]",
+    "    sac.clear()"
+   ],
+   "check": [
+    {
+     "call": "choisir([], 0, [], [])",
+     "expected": "[[]]"
+    },
+    {
+     "call": "choisir(['son', '4K'], 0, [], [])",
+     "expected": "[['son', '4K'], ['son'], ['4K'], []]"
+    },
+    {
+     "call": "choisir([1, 2, 3], 0, [], [])",
+     "expected": "[[1, 2, 3], [1, 2], [1, 3], [1], [2, 3], [2], [3], []]"
+    }
+   ],
+   "explain": "On ajoute l'option, on explore, on la retire, puis on explore sans elle. `sac[:]` copie la sélection : sinon toutes les réponses pointeraient vers la même liste, vidée à la fin.",
+   "source": "https://fr.wikipedia.org/wiki/Retour_sur_trace"
+  },
+  {
+   "id": "algo-recursion-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Comment estimes-tu le temps et la mémoire d'une fonction récursive ?",
+   "answer": "Temps : nombre total d'appels multiplié par le travail de chaque appel. Mémoire : profondeur maximale de la pile multipliée par la place prise par un appel, plus les résultats stockés.",
+   "explain": "Les deux se séparent : une fonction à deux appels par niveau peut faire un nombre exponentiel d'appels, mais n'en garder que `n` en pause à la fois.",
+   "source": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/"
+  },
+  {
+   "id": "algo-recursion-10",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un forum stocke chaque message ainsi : `{\"masque\": bool, \"reponses\": [messages]}`. Un message masqué disparaît avec toutes ses réponses, même si elles ne sont pas masquées.\n\nÉcris `nb_visibles(messages)`, qui reçoit une liste de messages et renvoie le nombre total de messages visibles, réponses comprises. Une liste vide donne 0. Ne modifie pas les données.",
+   "starter": "def nb_visibles(messages):\n    pass",
+   "tests": [
+    {
+     "call": "nb_visibles([])",
+     "expected": "0"
+    },
+    {
+     "call": "nb_visibles([{'masque': False, 'reponses': [{'masque': False, 'reponses': []}]}])",
+     "expected": "2"
+    },
+    {
+     "call": "nb_visibles([{'masque': True, 'reponses': [{'masque': False, 'reponses': []}]}])",
+     "expected": "0"
+    },
+    {
+     "call": "nb_visibles([{'masque': False, 'reponses': []}, {'masque': False, 'reponses': []}, {'masque': True, 'reponses': []}])",
+     "expected": "2"
+    },
+    {
+     "call": "nb_visibles([{'masque': False, 'reponses': [{'masque': True, 'reponses': [{'masque': False, 'reponses': []}]}, {'masque': False, 'reponses': [{'masque': False, 'reponses': []}]}]}])",
+     "expected": "3"
+    },
+    {
+     "call": "nb_visibles([{'masque': False, 'reponses': [{'masque': False, 'reponses': [{'masque': False, 'reponses': [{'masque': False, 'reponses': []}]}]}]}])",
+     "expected": "4"
+    },
+    {
+     "call": "(lambda m: [nb_visibles(m), nb_visibles(m)])([{'masque': False, 'reponses': [{'masque': True, 'reponses': []}, {'masque': False, 'reponses': []}]}])",
+     "expected": "[2, 2]"
+    }
+   ],
+   "explain": "Le même traitement s'applique à la liste reçue et à chaque liste de réponses. La liste vide sert de cas de base : la boucle ne tourne pas.",
+   "source": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/"
+  },
+  {
+   "id": "algo-recursion-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un train compte `n` wagons. Chaque wagon est voyageur (`\"V\"`) ou frigorifique (`\"F\"`). Deux wagons `F` ne peuvent pas se toucher, et le train contient au plus `max_f` wagons `F`.\n\nÉcris `convois(n, max_f)`, qui renvoie la liste de tous les trains possibles, chacun sous forme de chaîne de `n` lettres. Pas de doublon ; l'ordre de la liste est libre. Pour `n = 0`, il existe un seul train : `\"\"`. `n` et `max_f` sont des entiers positifs ou nuls, et `max_f` peut dépasser `n`. `n` peut atteindre 40 quand `max_f` vaut 0 ou 1.",
+   "starter": "def convois(n, max_f):\n    pass",
+   "tests": [
+    {
+     "call": "sorted(convois(2, 2))",
+     "expected": "['FV', 'VF', 'VV']"
+    },
+    {
+     "call": "sorted(convois(3, 1))",
+     "expected": "['FVV', 'VFV', 'VVF', 'VVV']"
+    },
+    {
+     "call": "sorted(convois(3, 2))",
+     "expected": "['FVF', 'FVV', 'VFV', 'VVF', 'VVV']"
+    },
+    {
+     "call": "convois(0, 3)",
+     "expected": "['']"
+    },
+    {
+     "call": "convois(4, 0)",
+     "expected": "['VVVV']"
+    },
+    {
+     "call": "sorted(convois(1, 1))",
+     "expected": "['F', 'V']"
+    },
+    {
+     "call": "len(convois(10, 10))",
+     "expected": "144"
+    },
+    {
+     "call": "len(convois(6, 2))",
+     "expected": "17"
+    },
+    {
+     "call": "len(convois(40, 1))",
+     "expected": "41"
+    }
+   ],
+   "explain": "À chaque position, on n'explore que les choix encore permis au lieu de tout générer puis filtrer. Un choix interdit coupe toute la branche.",
+   "source": "https://fr.wikipedia.org/wiki/Retour_sur_trace"
+  }
+ ]
+}

@@ -1,0 +1,382 @@
+{
+ "id": "algo-tri",
+ "line": "algo",
+ "order": 2,
+ "title": "Tri",
+ "status": "brouillon",
+ "summary": "Tu sauras choisir une clé de tri, justifier son coût et exploiter des données rangées.",
+ "requires": [
+  "algo-complexite"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Trier avec `sorted` coûte O(n log n) au pire. C'est souvent un bon investissement : une fois les données rangées, les valeurs égales ou proches sont **voisines**, et une seule lecture suffit pour les comparer."
+   },
+   {
+    "kind": "text",
+    "text": "Pourquoi `n log n` ? Un tri par fusion coupe la liste en deux jusqu'à des morceaux d'un élément : environ `log n` niveaux. À chaque niveau, fusionner les morceaux relit les `n` éléments."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Écriture",
+     "Effet"
+    ],
+    "rows": [
+     [
+      "`sorted(xs)`",
+      "Renvoie une nouvelle liste, accepte tout itérable"
+     ],
+     [
+      "`xs.sort()`",
+      "Modifie la liste sur place, renvoie `None`"
+     ],
+     [
+      "`key=f`",
+      "Compare `f(x)` au lieu de `x`"
+     ],
+     [
+      "`reverse=True`",
+      "Ordre décroissant"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** On range des colis `(code, priorite, minute)` : priorité la plus haute d'abord, puis arrivée la plus ancienne."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "colis = [(\"A\", 1, 5), (\"B\", 3, 9), (\"C\", 3, 2)]\nordre = sorted(colis, key=lambda c: (-c[1], c[2]))\nprint([c[0] for c in ordre])  # ['C', 'B', 'A']",
+    "caption": "La clé est un tuple : le deuxième critère ne sert qu'en cas d'égalité sur le premier."
+   },
+   {
+    "kind": "text",
+    "text": "Étape 1 : les clés sont `(-1, 5)`, `(-3, 9)` et `(-3, 2)`. Étape 2 : -3 passe avant -1, donc B et C sont devant A. Étape 3 : B et C sont à égalité, on compare 2 et 9 : C passe devant."
+   },
+   {
+    "kind": "text",
+    "text": "Le tri de Python est **stable** : deux éléments de même clé gardent leur ordre de départ. Pour des critères de sens différents sur du texte, trie donc d'abord par le critère secondaire, puis par le principal."
+   },
+   {
+    "kind": "text",
+    "text": "Ne trie pas par réflexe. Pour un minimum ou un maximum, `min` et `max` suffisent en O(n). Et trier perd l'ordre d'origine : garde les indices si tu en as besoin."
+   },
+   {
+    "kind": "key",
+    "text": "Demande-toi ce que le tri rend voisin. Si la réponse est « rien d'utile », ne trie pas."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Python - Guide pour le tri",
+    "url": "https://docs.python.org/fr/3/howto/sorting.html"
+   },
+   {
+    "title": "Python - `list.sort`",
+    "url": "https://docs.python.org/fr/3/library/stdtypes.html#list.sort"
+   }
+  ]
+ },
+ "say": "En une minute, explique quand trier aide à résoudre un problème, ce que cela coûte, et ce qu'est un tri stable.",
+ "sayPoints": [
+  "Coût O(n log n), à comparer à un simple passage O(n)",
+  "Après le tri, les valeurs égales ou proches sont voisines",
+  "La clé définit l'ordre, un tuple gère les égalités",
+  "Stable : à clé égale, l'ordre de départ est conservé"
+ ],
+ "exercises": [
+  {
+   "id": "algo-tri-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle est la différence entre `sorted(xs)` et `xs.sort()` ? Quand préfères-tu chacun ?",
+   "answer": "`sorted(xs)` renvoie une nouvelle liste et laisse `xs` intact. `xs.sort()` range la liste sur place et renvoie `None`. Je prends `sorted` si l'ordre d'origine sert encore, `sort` si je peux modifier la liste et éviter une copie.",
+   "explain": "Le `None` renvoyé par `sort` rappelle que la liste d'origine a changé. C'est un piège classique quand on écrit `xs = xs.sort()`.",
+   "source": "https://docs.python.org/fr/3/faq/design.html#why-doesn-t-list-sort-return-the-sorted-list"
+  },
+  {
+   "id": "algo-tri-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "notes = [3, 1, 2]\ncopie = sorted(notes)\nretour = notes.sort(reverse=True)\nprint(copie)\nprint(notes)\nprint(retour)",
+   "answer": "[1, 2, 3]\n[3, 2, 1]\nNone",
+   "explain": "`copie` est une autre liste, créée avant le tri décroissant. `sort` modifie `notes` et renvoie `None`.",
+   "source": "https://docs.python.org/fr/3/library/stdtypes.html#list.sort"
+  },
+  {
+   "id": "algo-tri-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Tu as un million de mesures en désordre et tu veux seulement la plus grande. Que proposes-tu ?",
+   "choices": [
+    "`sorted(xs)[-1]` en O(n log n), car il faut ranger avant de chercher",
+    "`max(xs)` en O(n), car un seul passage suffit pour comparer",
+    "Une dichotomie en O(log n), car on élimine la moitié à chaque fois",
+    "`sorted(xs)[-1]` en O(1), car lire le dernier indice est immédiat"
+   ],
+   "answer": 1,
+   "explain": "Un seul passage suffit en retenant le plus grand vu. Le tri fait plus de travail que nécessaire, et une dichotomie n'a pas de sens sur des données en désordre.",
+   "source": "https://docs.python.org/fr/3/library/functions.html#max"
+  },
+  {
+   "id": "algo-tri-04",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "villes = [(\"Lyon\", 3), (\"Nice\", 1), (\"Brest\", 3), (\"Metz\", 1)]\npar_nombre = lambda v: v[1]\nprint([nom for nom, _ in sorted(villes, key=par_nombre)])\nprint([nom for nom, _ in sorted(villes, key=par_nombre, reverse=True)])",
+   "answer": "['Nice', 'Metz', 'Lyon', 'Brest']\n['Lyon', 'Brest', 'Nice', 'Metz']",
+   "explain": "À nombre égal, l'ordre de départ est conservé : Nice avant Metz, Lyon avant Brest. `reverse=True` garde aussi cette stabilité, il ne retourne donc pas simplement la première liste.",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html#sort-stability-and-complex-sorts"
+  },
+  {
+   "id": "algo-tri-05",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Range des numéros de version comme `\"1.10\"` ou `\"1.9\"` dans l'ordre logique : `\"1.9\"` vient avant `\"1.10\"`. Complète la clé.",
+   "lang": "python",
+   "code": "def ranger_versions(versions):\n    return sorted(versions, key=lambda v: [___(p) for p in v.___(\".\")])",
+   "blanks": [
+    [
+     "int"
+    ],
+    [
+     "split"
+    ]
+   ],
+   "options": [
+    "str",
+    "split",
+    "len",
+    "int",
+    "join"
+   ],
+   "check": [
+    {
+     "call": "ranger_versions([\"1.10\", \"1.9\", \"1.2\"])",
+     "expected": "[\"1.2\", \"1.9\", \"1.10\"]"
+    },
+    {
+     "call": "ranger_versions([\"2.0.1\", \"2.0\", \"10.0\", \"9.5\"])",
+     "expected": "[\"2.0\", \"2.0.1\", \"9.5\", \"10.0\"]"
+    },
+    {
+     "call": "ranger_versions([])",
+     "expected": "[]"
+    }
+   ],
+   "explain": "En texte, `\"10\"` est avant `\"9\"` car on compare caractère par caractère. Avec des listes d'entiers, Python compare la première partie, puis la suivante.",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html#key-functions"
+  },
+  {
+   "id": "algo-tri-06",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Qu'est-ce qu'un tri stable ? Donne un cas où cela te sert.",
+   "answer": "Deux éléments de même clé gardent leur ordre relatif de départ. Exemple : des commandes déjà rangées par heure, que je trie par client. Pour chaque client, elles restent rangées par heure.",
+   "explain": "La stabilité est garantie en Python, pas dans tous les langages ni dans toutes les bibliothèques. Vérifie-la avant de t'en servir.",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html#sort-stability-and-complex-sorts"
+  },
+  {
+   "id": "algo-tri-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette fonction doit renvoyer au plus 3 étiquettes distinctes : les plus longues d'abord et, à longueur égale, dans l'ordre alphabétique. Quelle ligne est fautive ?",
+   "lang": "python",
+   "code": "def etiquettes(mots):\n    uniques = set(mots)\n    triees = sorted(uniques, key=lambda m: (len(m), m), reverse=True)\n    return triees[:3]",
+   "answer": 3,
+   "fix": "    triees = sorted(uniques, key=lambda m: (-len(m), m))",
+   "check": [
+    {
+     "call": "etiquettes([\"bleu\", \"vert\", \"or\", \"jaune\"])",
+     "expected": "[\"jaune\", \"bleu\", \"vert\"]"
+    },
+    {
+     "call": "etiquettes([\"b\", \"a\", \"b\"])",
+     "expected": "[\"a\", \"b\"]"
+    },
+    {
+     "call": "etiquettes([])",
+     "expected": "[]"
+    },
+    {
+     "call": "etiquettes([\"cd\", \"ab\", \"ef\", \"gh\"])",
+     "expected": "[\"ab\", \"cd\", \"ef\"]"
+    }
+   ],
+   "explain": "`reverse=True` inverse toute la clé, donc aussi l'ordre alphabétique. Pour n'inverser qu'un critère numérique, on change son signe dans le tuple.",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html#ascending-and-descending"
+  },
+  {
+   "id": "algo-tri-08",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Remets les lignes dans l'ordre. La fonction reçoit au moins deux heures en désordre et renvoie le plus petit écart entre deux d'entre elles.",
+   "lang": "python",
+   "lines": [
+    "def plus_petit_ecart(heures):",
+    "    triees = sorted(heures)",
+    "    ecart = triees[1] - triees[0]",
+    "    for i in range(1, len(triees)):",
+    "        ecart = min(ecart, triees[i] - triees[i - 1])",
+    "    return ecart"
+   ],
+   "distractors": [
+    "    triees = heures.sort()",
+    "    for i in range(len(triees)):"
+   ],
+   "check": [
+    {
+     "call": "plus_petit_ecart([30, 5, 12, 27])",
+     "expected": "3"
+    },
+    {
+     "call": "plus_petit_ecart([8, 1])",
+     "expected": "7"
+    },
+    {
+     "call": "plus_petit_ecart([4, 9, 4])",
+     "expected": "0"
+    },
+    {
+     "call": "plus_petit_ecart([1, 10, 20, 22])",
+     "expected": "2"
+    }
+   ],
+   "explain": "Une fois les heures rangées, le plus petit écart est forcément entre deux voisines. On passe de toutes les paires, O(n²), à un tri puis une lecture, O(n log n).",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html"
+  },
+  {
+   "id": "algo-tri-09",
+   "type": "code",
+   "level": 1,
+   "prompt": "Une machine traite des tâches `(nom, duree, urgente)`, où `urgente` est un booléen. Écris `ordre_taches(taches)`, qui renvoie la liste des noms dans l'ordre de passage.\n\nLes tâches urgentes passent d'abord. Dans chaque groupe, la plus courte passe avant. À durée égale, on garde l'ordre de la liste reçue, sans regarder les noms. Une liste vide donne `[]`.",
+   "starter": "def ordre_taches(taches):\n    pass",
+   "tests": [
+    {
+     "call": "ordre_taches([(\"a\", 5, False), (\"b\", 9, True), (\"c\", 2, True)])",
+     "expected": "[\"c\", \"b\", \"a\"]"
+    },
+    {
+     "call": "ordre_taches([(\"z\", 3, False), (\"m\", 3, False), (\"a\", 3, False)])",
+     "expected": "[\"z\", \"m\", \"a\"]"
+    },
+    {
+     "call": "ordre_taches([])",
+     "expected": "[]"
+    },
+    {
+     "call": "ordre_taches([(\"x\", 1, False), (\"y\", 100, True)])",
+     "expected": "[\"y\", \"x\"]"
+    },
+    {
+     "call": "ordre_taches([(\"k\", 4, True), (\"b\", 4, True), (\"a\", 1, False), (\"c\", 0, False)])",
+     "expected": "[\"k\", \"b\", \"c\", \"a\"]"
+    },
+    {
+     "call": "ordre_taches([(\"seule\", 7, False)])",
+     "expected": "[\"seule\"]"
+    }
+   ],
+   "explain": "Une clé tuple `(pas urgente, durée)` suffit : `False` vaut 0 et passe avant `True`. La stabilité règle seule le dernier critère. Coût : O(n log n).",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html#key-functions"
+  },
+  {
+   "id": "algo-tri-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Remets les lignes dans l'ordre. La fonction reçoit une liste **déjà triée**, y ajoute `x` à sa place sans créer d'autre liste, puis renvoie cette liste.",
+   "lang": "python",
+   "lines": [
+    "def inserer(triee, x):",
+    "    triee.append(x)",
+    "    i = len(triee) - 1",
+    "    while i > 0 and triee[i - 1] > triee[i]:",
+    "        triee[i - 1], triee[i] = triee[i], triee[i - 1]",
+    "        i -= 1",
+    "    return triee"
+   ],
+   "distractors": [
+    "    while i > 0 and triee[i - 1] < triee[i]:",
+    "    i = len(triee)"
+   ],
+   "check": [
+    {
+     "call": "inserer([1, 4, 8], 3)",
+     "expected": "[1, 3, 4, 8]"
+    },
+    {
+     "call": "inserer([2, 5], 0)",
+     "expected": "[0, 2, 5]"
+    },
+    {
+     "call": "inserer([], 6)",
+     "expected": "[6]"
+    },
+    {
+     "call": "inserer([1, 2], 9)",
+     "expected": "[1, 2, 9]"
+    },
+    {
+     "call": "inserer([3, 3], 3)",
+     "expected": "[3, 3, 3]"
+    }
+   ],
+   "explain": "C'est l'étape de base du tri par insertion. Elle coûte O(n) au pire, et O(1) si `x` est le plus grand. Répétée sur toute une liste, elle donne O(n²) au pire, mais O(n) si les données sont déjà rangées.",
+   "source": "https://fr.wikipedia.org/wiki/Tri_par_insertion"
+  },
+  {
+   "id": "algo-tri-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Une salle est réservée sur des créneaux `(debut, fin)`, en heures entières, avec `debut < fin`. Les créneaux arrivent en désordre, peuvent se chevaucher, se contenir ou être en double.\n\nÉcris `plus_long_creux(creneaux)`, qui renvoie la durée de la plus longue période sans réservation entre le premier début et la dernière fin.\n\nExemple : `[(10, 12), (0, 3), (2, 5)]` donne `5`, car la salle est libre de 5 à 10. S'il n'y a aucun creux, ou si la liste est vide, renvoie `0`. Deux créneaux qui se touchent ne laissent pas de creux. La liste peut contenir 20 000 créneaux.",
+   "starter": "def plus_long_creux(creneaux):\n    pass",
+   "tests": [
+    {
+     "call": "plus_long_creux([(10, 12), (0, 3), (2, 5)])",
+     "expected": "5"
+    },
+    {
+     "call": "plus_long_creux([])",
+     "expected": "0"
+    },
+    {
+     "call": "plus_long_creux([(0, 10), (1, 2), (11, 12)])",
+     "expected": "1"
+    },
+    {
+     "call": "plus_long_creux([(4, 6), (2, 4)])",
+     "expected": "0"
+    },
+    {
+     "call": "plus_long_creux([(3, 8)])",
+     "expected": "0"
+    },
+    {
+     "call": "plus_long_creux([(1, 2), (1, 2), (5, 6), (9, 20)])",
+     "expected": "3"
+    },
+    {
+     "call": "plus_long_creux([(20, 25), (0, 2), (10, 18)])",
+     "expected": "8"
+    },
+    {
+     "call": "plus_long_creux([(0, 100), (20, 30), (50, 60)])",
+     "expected": "0"
+    },
+    {
+     "call": "plus_long_creux([(i * 10, i * 10 + 4) for i in range(20000)][::-1])",
+     "expected": "6"
+    }
+   ],
+   "explain": "On range par début, puis on retient la fin la plus tardive déjà vue. Comparer seulement au créneau précédent est faux quand un long créneau en contient un court. Coût : O(n log n) pour le tri, puis O(n).",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html"
+  }
+ ]
+}

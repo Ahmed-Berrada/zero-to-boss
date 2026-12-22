@@ -1,0 +1,4 @@
+{
+ "algo-tri-09": "def ordre_taches(taches):\n    triees = sorted(taches, key=lambda t: (not t[2], t[1]))\n    return [nom for nom, _, _ in triees]",
+ "algo-tri-11": "def plus_long_creux(creneaux):\n    creux = 0\n    fin_max = None\n    for debut, fin in sorted(creneaux):\n        if fin_max is None:\n            fin_max = fin\n            continue\n        creux = max(creux, debut - fin_max)\n        fin_max = max(fin_max, fin)\n    return creux"
+}

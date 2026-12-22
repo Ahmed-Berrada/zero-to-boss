@@ -1,0 +1,364 @@
+{
+ "id": "algo-listes-chainees",
+ "line": "algo",
+ "order": 8,
+ "title": "Listes chaînées",
+ "status": "brouillon",
+ "summary": "Tu sauras parcourir et modifier une liste chaînée sans perdre un maillon.",
+ "requires": [
+  "algo-deux-pointeurs",
+  "py-classes"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une liste Python range côte à côte les références vers ses éléments. Une **liste chaînée** les disperse : chaque **nœud** contient une valeur et une référence vers le suivant. On ne possède que la **tête**. Le dernier nœud pointe vers `None`."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Opération",
+     "Liste Python",
+     "Liste chaînée"
+    ],
+    "rows": [
+     [
+      "Lire l'élément i",
+      "O(1)",
+      "O(n)"
+     ],
+     [
+      "Insérer au début",
+      "O(n)",
+      "O(1)"
+     ],
+     [
+      "Insérer après un nœud connu",
+      "O(n)",
+      "O(1)"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "En pratique, tu utiliseras presque toujours `list` ou `deque`. En entretien, ce sujet sert à vérifier que tu raisonnes sur des **références** : `a = b` ne copie pas un nœud, il donne un second nom au même nœud."
+   },
+   {
+    "kind": "text",
+    "text": "Exemple résolu : supprimer tous les nœuds d'une valeur donnée. Supprimer, c'est faire pointer le nœud **précédent** vers le suivant. Mais la tête n'a pas de précédent. On ajoute donc une **sentinelle**, un faux nœud placé devant."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "class Noeud:\n    def __init__(self, valeur, suivant=None):\n        self.valeur = valeur\n        self.suivant = suivant\n\ndef supprimer(tete, valeur):\n    sentinelle = Noeud(None, tete)\n    courant = sentinelle\n    while courant.suivant:\n        if courant.suivant.valeur == valeur:\n            courant.suivant = courant.suivant.suivant  # on saute le nœud\n        else:\n            courant = courant.suivant\n    return sentinelle.suivant",
+    "caption": "On avance seulement quand on n'a rien supprimé : le nouveau suivant doit être examiné à son tour."
+   },
+   {
+    "kind": "text",
+    "text": "Avec `7 → 7 → 2` et la valeur `7` : la sentinelle saute le premier `7`, puis le second, puis avance sur `2`. On renvoie `sentinelle.suivant`, donc `2`. Renvoyer l'ancienne `tete` aurait redonné un nœud supprimé."
+   },
+   {
+    "kind": "text",
+    "text": "Autre outil : deux pointeurs. L'un avance d'un nœud, l'autre de deux. Quand le rapide arrive au bout, le lent est au milieu. S'il existe une boucle, le rapide finit par rattraper le lent."
+   },
+   {
+    "kind": "key",
+    "text": "Avant d'écraser un lien, demande-toi qui garde encore la suite. Sinon, elle est perdue. Dessine toujours trois nœuds avant de coder."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Listes chaînées, OpenDSA (en anglais)",
+    "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/ListLinked.html"
+   },
+   {
+    "title": "Liste chaînée, Wikipédia",
+    "url": "https://fr.wikipedia.org/wiki/Liste_cha%C3%AEn%C3%A9e"
+   },
+   {
+    "title": "Détection de cycle, cp-algorithms (en anglais)",
+    "url": "https://cp-algorithms.com/others/tortoise_and_hare.html"
+   }
+  ]
+ },
+ "say": "Explique en une minute ce qu'est une liste chaînée, et quand elle serait préférable à un tableau.",
+ "sayPoints": [
+  "Un nœud contient une valeur et une référence vers le suivant",
+  "Accès au i-ème élément en O(n), insertion après un nœud connu en O(1)",
+  "Un avantage réel : insérer ou retirer sans décaler les autres",
+  "Une limite : pas d'accès direct et une mémoire en plus par nœud",
+  "En Python, on choisit presque toujours list ou deque"
+ ],
+ "exercises": [
+  {
+   "id": "algo-listes-chainees-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Compare une liste Python et une liste chaînée pour deux opérations : lire le i-ème élément et insérer au début. Pourquoi cette différence ?",
+   "explain": "Le tableau est contigu, donc une position se calcule. La chaîne est dispersée, donc seuls les liens sont à changer.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/ListLinked.html",
+   "answer": "Lire le i-ème : O(1) dans une liste Python, O(n) dans une chaîne, car il faut suivre les liens depuis la tête. Insérer au début : O(n) dans une liste Python, car tout est décalé, et O(1) dans une chaîne, car il suffit de créer un nœud qui pointe vers l'ancienne tête."
+  },
+  {
+   "id": "algo-listes-chainees-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce code ?",
+   "explain": "`autre` et `milieu` sont deux noms du même nœud : changer sa valeur se voit des deux côtés. Le nouveau nœud `n` s'est glissé entre `a` et ce nœud.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/ListLinked.html",
+   "lang": "python",
+   "code": "class Noeud:\n    def __init__(self, valeur, suivant=None):\n        self.valeur = valeur\n        self.suivant = suivant\n\nfin = Noeud(\"c\")\nmilieu = Noeud(\"b\", fin)\ntete = Noeud(\"a\", milieu)\nautre = tete.suivant\nautre.valeur = \"z\"\ntete.suivant = Noeud(\"n\", autre)\nprint(tete.valeur, tete.suivant.valeur)\nprint(milieu.valeur, tete.suivant.suivant is milieu)",
+   "answer": "a n\nz True"
+  },
+  {
+   "id": "algo-listes-chainees-03",
+   "type": "parsons",
+   "level": 0,
+   "prompt": "Ici, chaque nœud est un simple dictionnaire avec les clés `valeur` et `suivant`. Remets les lignes dans l'ordre : `construire(valeurs)` renvoie la tête d'une chaîne qui respecte l'ordre de la liste, ou `None` si elle est vide.",
+   "explain": "On part de la fin : chaque nouveau nœud devient la tête et pointe vers l'ancienne. Sans `reversed`, la chaîne serait à l'envers.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/ListLinked.html",
+   "lang": "python",
+   "lines": [
+    "def construire(valeurs):",
+    "    tete = None",
+    "    for v in reversed(valeurs):",
+    "        tete = {\"valeur\": v, \"suivant\": tete}",
+    "    return tete"
+   ],
+   "distractors": [
+    "    for v in valeurs:",
+    "        tete = {\"valeur\": v, \"suivant\": None}"
+   ],
+   "check": [
+    {
+     "call": "[construire([1, 2]), construire([]), construire([5]), construire([3, 1, 2])]",
+     "expected": "[{'valeur': 1, 'suivant': {'valeur': 2, 'suivant': None}}, None, {'valeur': 5, 'suivant': None}, {'valeur': 3, 'suivant': {'valeur': 1, 'suivant': {'valeur': 2, 'suivant': None}}}]"
+    }
+   ]
+  },
+  {
+   "id": "algo-listes-chainees-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "On veut insérer le nœud `n` juste après le nœud `p`, qui a déjà un suivant. Que produit ce code ?",
+   "explain": "Après la première ligne, `p.suivant` est déjà `n`. La seconde fait donc pointer `n` vers `n`. Il faut d'abord brancher `n` vers la suite, puis `p` vers `n`.",
+   "source": "https://fr.wikipedia.org/wiki/Liste_cha%C3%AEn%C3%A9e",
+   "choices": [
+    "`n` est bien inséré : les deux affectations peuvent se faire dans n'importe quel ordre.",
+    "`n` pointe vers lui-même, et la suite n'est plus atteignable depuis `p`.",
+    "`n` est bien inséré, mais il faut ensuite remettre à jour la tête de la chaîne.",
+    "`n` devient le dernier nœud : son suivant vaut `None` et la suite est coupée."
+   ],
+   "answer": 1,
+   "code": "p.suivant = n\nn.suivant = p.suivant",
+   "lang": "python"
+  },
+  {
+   "id": "algo-listes-chainees-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce code ?",
+   "explain": "La chaîne est `1 → 2 → 3 → 4 → 5 → 6`. Le rapide sort après trois tours, et le lent a avancé de trois nœuds. Avec un nombre pair de nœuds, ce code s'arrête sur le second des deux du milieu.",
+   "source": "https://cp-algorithms.com/others/tortoise_and_hare.html",
+   "lang": "python",
+   "code": "class Noeud:\n    def __init__(self, valeur, suivant=None):\n        self.valeur = valeur\n        self.suivant = suivant\n\ntete = None\nfor v in [6, 5, 4, 3, 2, 1]:\n    tete = Noeud(v, tete)\n\nlent = rapide = tete\nwhile rapide and rapide.suivant:\n    lent = lent.suivant\n    rapide = rapide.suivant.suivant\nprint(lent.valeur)\nprint(rapide is None)",
+   "answer": "4\nTrue"
+  },
+  {
+   "id": "algo-listes-chainees-06",
+   "type": "bug",
+   "level": 1,
+   "prompt": "`a_une_boucle(tete)` dit si une chaîne tourne en rond. `fabriquer(n, retour)` sert aux tests : elle crée `n` nœuds et relie le dernier au nœud d'indice `retour`, sauf si `retour` vaut `None`. Une ligne de `a_une_boucle` est fausse. Ce n'est pas forcément celle où Python s'arrête. Trouve-la et corrige-la.",
+   "explain": "Le rapide saute deux nœuds : il faut vérifier que les deux existent. Avec un nombre impair de nœuds sans boucle, `rapide.suivant` vaut `None` et le second saut échoue.",
+   "source": "https://cp-algorithms.com/others/tortoise_and_hare.html",
+   "lang": "python",
+   "code": "def a_une_boucle(tete):\n    lent = rapide = tete\n    while rapide:\n        lent = lent.suivant\n        rapide = rapide.suivant.suivant\n        if lent is rapide:\n            return True\n    return False\n\nclass Noeud:\n    def __init__(self):\n        self.suivant = None\n\ndef fabriquer(n, retour=None):\n    noeuds = [Noeud() for _ in range(n)]\n    for a, b in zip(noeuds, noeuds[1:]):\n        a.suivant = b\n    if retour is not None:\n        noeuds[-1].suivant = noeuds[retour]\n    return noeuds[0] if noeuds else None",
+   "answer": 3,
+   "fix": "    while rapide and rapide.suivant:",
+   "check": [
+    {
+     "call": "a_une_boucle(fabriquer(3))",
+     "expected": "False"
+    },
+    {
+     "call": "a_une_boucle(fabriquer(1))",
+     "expected": "False"
+    },
+    {
+     "call": "a_une_boucle(fabriquer(4))",
+     "expected": "False"
+    },
+    {
+     "call": "a_une_boucle(fabriquer(0))",
+     "expected": "False"
+    },
+    {
+     "call": "a_une_boucle(fabriquer(5, 2))",
+     "expected": "True"
+    },
+    {
+     "call": "a_une_boucle(fabriquer(1, 0))",
+     "expected": "True"
+    }
+   ]
+  },
+  {
+   "id": "algo-listes-chainees-07",
+   "type": "recall",
+   "level": 1,
+   "prompt": "À quoi sert un nœud sentinelle placé devant la tête ? Cite une opération où il simplifie le code.",
+   "explain": "Les erreurs se concentrent sur la chaîne vide et la modification de la tête. La sentinelle supprime ces cas particuliers pour le prix d'un seul nœud en plus.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/ListLinked.html",
+   "answer": "Il garantit que chaque vrai nœud a un précédent. La tête se traite alors comme les autres, sans `if` particulier, même si la chaîne est vide. Exemple : supprimer ou insérer au début. À la fin, on renvoie `sentinelle.suivant`, pas la sentinelle."
+  },
+  {
+   "id": "algo-listes-chainees-08",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Complète `inserer(tete, v)`. La chaîne est triée par ordre croissant. La fonction y insère `v` en gardant l'ordre et renvoie la tête. `chaine` et `valeurs` servent aux tests.",
+   "explain": "On s'arrête sur le nœud qui précède la place cherchée. Le nouveau nœud reçoit la suite avant que `courant` ne pointe vers lui. Renvoyer `tete` serait faux quand `v` s'insère en premier.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/ListLinked.html",
+   "lang": "python",
+   "code": "class Noeud:\n    def __init__(self, valeur, suivant=None):\n        self.valeur = valeur\n        self.suivant = suivant\n\ndef chaine(valeurs):\n    tete = None\n    for v in reversed(valeurs):\n        tete = Noeud(v, tete)\n    return tete\n\ndef valeurs(tete):\n    sortie = []\n    while tete and len(sortie) < 100:  # garde-fou si les liens tournent en rond\n        sortie.append(tete.valeur)\n        tete = tete.suivant\n    return sortie\n\ndef inserer(tete, v):\n    sentinelle = Noeud(None, tete)\n    courant = ___\n    while courant.suivant and courant.suivant.valeur < v:\n        courant = courant.suivant\n    courant.suivant = Noeud(v, ___)\n    return ___",
+   "blanks": [
+    [
+     "sentinelle"
+    ],
+    [
+     "courant.suivant"
+    ],
+    [
+     "sentinelle.suivant"
+    ]
+   ],
+   "options": [
+    "sentinelle",
+    "sentinelle.suivant",
+    "courant",
+    "courant.suivant",
+    "tete"
+   ],
+   "check": [
+    {
+     "call": "[valeurs(inserer(chaine([2, 5, 9]), 6)), valeurs(inserer(chaine([2, 5, 9]), 1)), valeurs(inserer(chaine([]), 4)), valeurs(inserer(chaine([2, 5]), 8)), valeurs(inserer(chaine([2, 5]), 5))]",
+     "expected": "[[2, 5, 6, 9], [1, 2, 5, 9], [4], [2, 5, 8], [2, 5, 5]]"
+    }
+   ]
+  },
+  {
+   "id": "algo-listes-chainees-09",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Chaque nœud est un dictionnaire avec les clés `valeur` et `suivant`. Remets les lignes dans l'ordre : `inverser(tete)` retourne le sens des liens, sans créer de nœud, et renvoie la nouvelle tête.",
+   "explain": "On garde la suite avant d'écraser le lien, sinon elle est perdue. À la sortie, `tete` vaut `None` : la nouvelle tête est le dernier nœud traité, donc `precedent`. Temps O(n), mémoire O(1).",
+   "source": "https://github.com/TheAlgorithms/Python/blob/master/data_structures/linked_list/singly_linked_list.py",
+   "lang": "python",
+   "lines": [
+    "def inverser(tete):",
+    "    precedent = None",
+    "    while tete:",
+    "        suite = tete[\"suivant\"]",
+    "        tete[\"suivant\"] = precedent",
+    "        precedent, tete = tete, suite",
+    "    return precedent"
+   ],
+   "distractors": [
+    "    return tete",
+    "        precedent, tete = tete, tete[\"suivant\"]"
+   ],
+   "check": [
+    {
+     "call": "[inverser({'valeur': 1, 'suivant': {'valeur': 2, 'suivant': {'valeur': 3, 'suivant': None}}}), inverser({'valeur': 7, 'suivant': None}), inverser(None)]",
+     "expected": "[{'valeur': 3, 'suivant': {'valeur': 2, 'suivant': {'valeur': 1, 'suivant': None}}}, {'valeur': 7, 'suivant': None}, None]"
+    }
+   ]
+  },
+  {
+   "id": "algo-listes-chainees-10",
+   "type": "code",
+   "level": 1,
+   "prompt": "Deux files de voitures, représentées par des chaînes, fusionnent sur une seule voie. Les voitures passent à tour de rôle : une de `a`, une de `b`, une de `a`, etc. Quand une file est épuisée, le reste de l'autre suit dans son ordre.\n\nÉcris `intercaler(a, b)` qui renvoie la tête de la chaîne obtenue. `a` ou `b` peut valoir `None` (file vide). Si les deux sont vides, renvoie `None`. Les valeurs peuvent se répéter. Tu peux modifier les liens des nœuds reçus. `chaine` et `valeurs` sont fournies pour les tests.",
+   "explain": "On mémorise les deux suites avant de modifier les liens. Un faux nœud de départ évite de traiter à part le premier maillon. Le reste se rattache en une seule affectation, car il est déjà chaîné.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/ListLinked.html",
+   "starter": "class Noeud:\n    def __init__(self, valeur, suivant=None):\n        self.valeur = valeur\n        self.suivant = suivant\n\ndef chaine(valeurs):\n    tete = None\n    for v in reversed(valeurs):\n        tete = Noeud(v, tete)\n    return tete\n\ndef valeurs(tete):\n    sortie = []\n    while tete and len(sortie) < 100:  # garde-fou si les liens tournent en rond\n        sortie.append(tete.valeur)\n        tete = tete.suivant\n    return sortie\n\ndef intercaler(a, b):\n    pass\n",
+   "tests": [
+    {
+     "call": "valeurs(intercaler(chaine([1, 3]), chaine([2, 4])))",
+     "expected": "[1, 2, 3, 4]"
+    },
+    {
+     "call": "valeurs(intercaler(chaine([1]), chaine([2, 4, 6])))",
+     "expected": "[1, 2, 4, 6]"
+    },
+    {
+     "call": "intercaler(None, None)",
+     "expected": "None"
+    },
+    {
+     "call": "valeurs(intercaler(None, chaine([5, 6])))",
+     "expected": "[5, 6]"
+    },
+    {
+     "call": "valeurs(intercaler(chaine([5, 6]), None))",
+     "expected": "[5, 6]"
+    },
+    {
+     "call": "valeurs(intercaler(chaine([1, 2, 3, 4]), chaine([9])))",
+     "expected": "[1, 9, 2, 3, 4]"
+    },
+    {
+     "call": "valeurs(intercaler(chaine([7, 7]), chaine([7])))",
+     "expected": "[7, 7, 7]"
+    },
+    {
+     "call": "valeurs(intercaler(chaine(['x']), chaine(['y'])))",
+     "expected": "['x', 'y']"
+    }
+   ]
+  },
+  {
+   "id": "algo-listes-chainees-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un train est une chaîne de wagons, chacun avec un numéro. Certains numéros sont à décharger et doivent passer en queue de train.\n\nÉcris `reorganiser(tete, a_decharger)` qui place les wagons dont le numéro est dans l'ensemble `a_decharger` après tous les autres. Dans chaque groupe, l'ordre de départ est conservé. Renvoie la nouvelle tête. Tu dois déplacer les wagons existants, sans créer de copie des wagons. Une chaîne vide donne `None`. Des numéros peuvent se répéter, et `a_decharger` peut être vide ou contenir des numéros absents. `chaine` et `valeurs` sont fournies pour les tests.",
+   "explain": "On construit deux chaînes au fil du parcours, puis on les raccorde. Il faut couper le dernier lien du second groupe : il peut encore pointer vers un wagon du premier, ce qui créerait une boucle. Temps O(n), mémoire O(1).",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/ListLinked.html",
+   "starter": "class Noeud:\n    def __init__(self, valeur, suivant=None):\n        self.valeur = valeur\n        self.suivant = suivant\n\ndef chaine(valeurs):\n    tete = None\n    for v in reversed(valeurs):\n        tete = Noeud(v, tete)\n    return tete\n\ndef valeurs(tete):\n    sortie = []\n    while tete and len(sortie) < 100:  # garde-fou si les liens tournent en rond\n        sortie.append(tete.valeur)\n        tete = tete.suivant\n    return sortie\n\ndef reorganiser(tete, a_decharger):\n    pass\n",
+   "tests": [
+    {
+     "call": "valeurs(reorganiser(chaine([1, 2, 3, 4]), {2, 3}))",
+     "expected": "[1, 4, 2, 3]"
+    },
+    {
+     "call": "valeurs(reorganiser(chaine([5, 1, 5, 2]), {5}))",
+     "expected": "[1, 2, 5, 5]"
+    },
+    {
+     "call": "reorganiser(None, {1})",
+     "expected": "None"
+    },
+    {
+     "call": "valeurs(reorganiser(chaine([1, 2]), set()))",
+     "expected": "[1, 2]"
+    },
+    {
+     "call": "valeurs(reorganiser(chaine([1, 2]), {1, 2}))",
+     "expected": "[1, 2]"
+    },
+    {
+     "call": "valeurs(reorganiser(chaine([3]), {8}))",
+     "expected": "[3]"
+    },
+    {
+     "call": "valeurs(reorganiser(chaine([4, 6, 4, 7, 6]), {4, 6}))",
+     "expected": "[7, 4, 6, 4, 6]"
+    },
+    {
+     "call": "(lambda t, s: reorganiser(t, {1}) is s)(*(lambda t: (t, t.suivant))(chaine([1, 2])))",
+     "expected": "True"
+    }
+   ]
+  }
+ ]
+}

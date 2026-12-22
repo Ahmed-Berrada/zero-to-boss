@@ -1,0 +1,435 @@
+{
+ "id": "sql-index-transactions",
+ "line": "sql",
+ "order": 8,
+ "title": "Index et transactions",
+ "status": "brouillon",
+ "summary": "Tu sauras expliquer ce que coûte un index, lire un plan simple et protéger plusieurs écritures liées.",
+ "requires": [
+  "sql-jointures"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "**Index.** Sans index, la base lit toute la table pour trouver une ligne. Un index est une copie triée de certaines colonnes, avec un lien vers chaque ligne. La recherche descend dans un arbre : le coût passe de O(n) à environ O(log n)."
+   },
+   {
+    "kind": "text",
+    "text": "Le prix : de la place, et du travail en plus à chaque `INSERT`, `DELETE` ou modification d'une colonne indexée. On indexe donc les colonnes souvent filtrées ou jointes, pas toutes."
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** La table `piece` a un index sur `(rayon, modele)`. On demande le plan de deux requêtes."
+   },
+   {
+    "kind": "code",
+    "lang": "sql",
+    "code": "EXPLAIN QUERY PLAN\nSELECT poids FROM piece\nWHERE rayon = 'R3';\n-- SEARCH piece USING INDEX idx_piece (rayon=?)\n\nEXPLAIN QUERY PLAN\nSELECT poids FROM piece\nWHERE modele = 'X12';\n-- SCAN piece",
+    "caption": "`SEARCH` va droit aux lignes utiles. `SCAN` parcourt tout."
+   },
+   {
+    "kind": "text",
+    "text": "L'index est trié par rayon, **puis** par modèle, comme un annuaire trié par nom puis prénom. La première requête donne le rayon : ses lignes se suivent. La seconde ne le donne pas : les `X12` sont éparpillés dans tous les rayons. L'ordre des colonnes compte. Certains moteurs savent parfois sauter d'un rayon à l'autre, mais n'y compte pas. PostgreSQL utilise `EXPLAIN`, avec un autre affichage."
+   },
+   {
+    "kind": "text",
+    "text": "**Transaction.** Elle regroupe des écritures entre `BEGIN` et `COMMIT` : tout est gardé, ou rien. `ROLLBACK` annule."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "ACID",
+     "Promesse"
+    ],
+    "rows": [
+     [
+      "Atomicité",
+      "Tout ou rien"
+     ],
+     [
+      "Cohérence",
+      "Les règles déclarées restent vraies"
+     ],
+     [
+      "Isolation",
+      "Les transactions simultanées ne se gênent pas, selon le niveau choisi"
+     ],
+     [
+      "Durabilité",
+      "Après `COMMIT`, une panne n'efface rien"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Clés.** Une clé primaire identifie une ligne. Une clé étrangère interdit de citer une ligne absente. Normaliser, c'est ranger chaque fait à un seul endroit, pour ne pas avoir deux versions contradictoires. Exemple : l'adresse d'un client va dans `client`, pas dans chaque commande."
+   },
+   {
+    "kind": "key",
+    "text": "Un index accélère certaines lectures et ralentit les écritures. Regarde le plan avant et après."
+   }
+  ],
+  "sources": [
+   {
+    "title": "SQLite - Planification des requêtes",
+    "url": "https://www.sqlite.org/queryplanner.html"
+   },
+   {
+    "title": "SQLite - EXPLAIN QUERY PLAN",
+    "url": "https://www.sqlite.org/eqp.html"
+   },
+   {
+    "title": "SQLite - Transactions",
+    "url": "https://www.sqlite.org/lang_transaction.html"
+   },
+   {
+    "title": "Wikipédia - Propriétés ACID",
+    "url": "https://fr.wikipedia.org/wiki/Propri%C3%A9t%C3%A9s_ACID"
+   }
+  ]
+ },
+ "say": "En une minute, explique à quoi sert un index, ce qu'il coûte, et pourquoi un virement a besoin d'une transaction.",
+ "sayPoints": [
+  "L'index évite de lire toute la table",
+  "Il prend de la place et ralentit les écritures",
+  "L'ordre des colonnes d'un index composé compte",
+  "Une transaction garde tout ou rien"
+ ],
+ "exercises": [
+  {
+   "id": "sql-index-transactions-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Pourquoi ne met-on pas un index sur chaque colonne d'une table ?",
+   "answer": "Chaque index prend de la place et doit être mis à jour à chaque écriture. On garde ceux qui servent à des filtres, jointures ou tris fréquents.",
+   "explain": "Un index inutilisé coûte sans rien rapporter. Sur une petite table ou un filtre qui garde presque tout, lire la table entière est souvent aussi rapide.",
+   "source": "https://www.sqlite.org/queryplanner.html"
+  },
+  {
+   "id": "sql-index-transactions-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Une transaction fait deux `UPDATE`. Le courant coupe après le premier, avant `COMMIT`. Que contient la base au redémarrage ?",
+   "choices": [
+    "Le premier `UPDATE` seulement, car il était fini",
+    "Les deux `UPDATE`, car le second est rejoué",
+    "Aucun des deux `UPDATE`, car rien n'a été validé",
+    "Une table verrouillée, en attente d'un `ROLLBACK`"
+   ],
+   "answer": 2,
+   "explain": "C'est l'atomicité : sans `COMMIT`, la base revient à l'état d'avant la transaction. La durabilité ne protège que ce qui a été validé.",
+   "source": "https://www.sqlite.org/lang_transaction.html"
+  },
+  {
+   "id": "sql-index-transactions-03",
+   "type": "fill",
+   "level": 0,
+   "prompt": "La première modification est un essai à annuler. La seconde doit être gardée. Complète.",
+   "lang": "sql",
+   "code": "BEGIN;\nUPDATE cadre_velo SET prix = 0;\n___;\n\nBEGIN;\nUPDATE cadre_velo SET prix = prix + 10 WHERE id = 1;\n___;\n\nSELECT id, prix FROM cadre_velo;",
+   "blanks": [
+    [
+     "ROLLBACK"
+    ],
+    [
+     "COMMIT"
+    ]
+   ],
+   "options": [
+    "COMMIT",
+    "BEGIN",
+    "ROLLBACK",
+    "SAVEPOINT"
+   ],
+   "setup": "CREATE TABLE cadre_velo (id INTEGER PRIMARY KEY, prix INTEGER);\nINSERT INTO cadre_velo VALUES (1, 200), (2, 350);",
+   "expected": [
+    [
+     1,
+     210
+    ],
+    [
+     2,
+     350
+    ]
+   ],
+   "explain": "`ROLLBACK` remet les prix d'origine sur toutes les lignes touchées. `COMMIT` rend la seconde modification définitive.",
+   "source": "https://www.sqlite.org/lang_transaction.html"
+  },
+  {
+   "id": "sql-index-transactions-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Un index existe sur la colonne `jour`, un texte `AAAA-MM-JJ`. Quel filtre sur l'année 2026 permet de chercher dans cet index ?",
+   "choices": [
+    "`jour >= '2026-01-01' AND jour < '2027-01-01'`",
+    "`substr(jour, 1, 4) = '2026'`",
+    "`CAST(strftime('%Y', jour) AS INTEGER) = 2026`",
+    "`date(jour, 'start of year') = '2026-01-01'`"
+   ],
+   "answer": 0,
+   "explain": "L'index est trié selon `jour`, pas selon le résultat d'une fonction appliquée à `jour`. Laisser la colonne seule d'un côté permet de viser un intervalle. Sinon, il faut un index sur l'expression.",
+   "source": "https://www.sqlite.org/queryplanner.html"
+  },
+  {
+   "id": "sql-index-transactions-05",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Un badge doit pouvoir passer une fois par jour, sur plusieurs jours. Le script s'arrête sur une erreur de contrainte. Quelle ligne est fautive ?",
+   "lang": "sql",
+   "code": "CREATE TABLE presence (\n  code TEXT NOT NULL REFERENCES badge(code),\n  jour TEXT NOT NULL,\n  PRIMARY KEY (code)\n);\nINSERT INTO presence VALUES\n  ('K1', '2026-09-01'),\n  ('K1', '2026-09-02'),\n  ('K2', '2026-09-01');\nSELECT code, jour FROM presence;",
+   "answer": 4,
+   "fix": "  PRIMARY KEY (code, jour)",
+   "setup": "CREATE TABLE badge (code TEXT PRIMARY KEY);\nINSERT INTO badge VALUES ('K1'), ('K2');",
+   "expected": [
+    [
+     "K1",
+     "2026-09-01"
+    ],
+    [
+     "K1",
+     "2026-09-02"
+    ],
+    [
+     "K2",
+     "2026-09-01"
+    ]
+   ],
+   "explain": "La clé primaire dit ce qui rend une ligne unique. Ici, c'est le couple badge et jour, pas le badge seul.",
+   "source": "https://www.sqlite.org/lang_createtable.html"
+  },
+  {
+   "id": "sql-index-transactions-06",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Deux caisses lisent en même temps « il reste 1 place » et vendent chacune cette place. Quel est le problème, et comment l'éviter ?",
+   "answer": "C'est une course entre deux transactions : chacune décide sur une valeur déjà périmée. On fait le test et l'écriture ensemble, par exemple `UPDATE ... SET places = places - 1 WHERE id = 7 AND places > 0`, puis on vérifie qu'une ligne a changé. On peut aussi verrouiller la ligne ou monter le niveau d'isolation.",
+   "explain": "Ouvrir une transaction ne suffit pas toujours : avec le niveau par défaut de PostgreSQL, deux lectures simultanées peuvent voir la même valeur. Une contrainte `CHECK (places >= 0)` ajoute un filet de sécurité.",
+   "source": "https://docs.postgresql.fr/current/transaction-iso.html"
+  },
+  {
+   "id": "sql-index-transactions-07",
+   "type": "sql",
+   "level": 1,
+   "prompt": "On veut ajouter une règle d'unicité : un badge passe au plus une fois par jour. Des lignes en trop la bloquent. Supprime-les : pour chaque badge et chaque jour, garde seulement la ligne au plus petit `id`. `badge` est NULL pour un visiteur : plusieurs visiteurs le même jour sont permis, donc garde toutes leurs lignes. Garde la dernière ligne du départ pour afficher le résultat.",
+   "setup": "CREATE TABLE passage (id INTEGER PRIMARY KEY, badge TEXT, jour TEXT NOT NULL);\nINSERT INTO passage VALUES (1, 'K1', '2026-09-01'), (2, 'K1', '2026-09-01'), (3, 'K1', '2026-09-02'), (4, 'K2', '2026-09-01'), (5, NULL, '2026-09-01'), (6, NULL, '2026-09-01'), (7, 'K3', '2026-09-03'), (8, 'K3', '2026-09-03'), (9, 'K3', '2026-09-03');",
+   "starter": "-- écris ton instruction ici\n\nSELECT id, badge, jour FROM passage ORDER BY id;",
+   "expected": [
+    [
+     1,
+     "K1",
+     "2026-09-01"
+    ],
+    [
+     3,
+     "K1",
+     "2026-09-02"
+    ],
+    [
+     4,
+     "K2",
+     "2026-09-01"
+    ],
+    [
+     5,
+     null,
+     "2026-09-01"
+    ],
+    [
+     6,
+     null,
+     "2026-09-01"
+    ],
+    [
+     7,
+     "K3",
+     "2026-09-03"
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE passage (id INTEGER PRIMARY KEY, badge TEXT, jour TEXT NOT NULL);\nINSERT INTO passage VALUES (1, NULL, '2026-01-05'), (2, 'B', '2026-01-02'), (3, 'A', '2026-01-02'), (4, NULL, '2026-01-05'), (5, 'B', '2026-01-02'), (6, 'B', '2026-01-01');",
+     "expected": [
+      [
+       1,
+       null,
+       "2026-01-05"
+      ],
+      [
+       2,
+       "B",
+       "2026-01-02"
+      ],
+      [
+       3,
+       "A",
+       "2026-01-02"
+      ],
+      [
+       4,
+       null,
+       "2026-01-05"
+      ],
+      [
+       6,
+       "B",
+       "2026-01-01"
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE passage (id INTEGER PRIMARY KEY, badge TEXT, jour TEXT NOT NULL);\nINSERT INTO passage VALUES (1, 'A', '2026-01-01'), (2, 'A', '2026-01-02');",
+     "expected": [
+      [
+       1,
+       "A",
+       "2026-01-01"
+      ],
+      [
+       2,
+       "A",
+       "2026-01-02"
+      ]
+     ]
+    }
+   ],
+   "explain": "Un index unique ne peut pas être créé tant qu'il reste des doublons. SQLite et PostgreSQL acceptent par défaut plusieurs NULL dans une colonne unique, mais `GROUP BY` les met dans un même groupe : il faut donc écarter les visiteurs de la suppression.",
+   "source": "https://www.sqlite.org/lang_createindex.html#unique_indexes"
+  },
+  {
+   "id": "sql-index-transactions-08",
+   "type": "fill",
+   "level": 2,
+   "prompt": "Une étape appartient à une expédition existante. Supprimer une expédition doit supprimer ses étapes. Complète.",
+   "lang": "sql",
+   "code": "PRAGMA foreign_keys = ON;\nCREATE TABLE etape (\n  lieu TEXT,\n  expedition_id INTEGER ___ expedition(id) ON DELETE ___\n);\nINSERT INTO etape VALUES ('Refuge', 1), ('Col', 1), ('Cratère', 2);\nDELETE FROM expedition WHERE id = 1;\nSELECT lieu, expedition_id FROM etape;",
+   "blanks": [
+    [
+     "REFERENCES"
+    ],
+    [
+     "CASCADE"
+    ]
+   ],
+   "options": [
+    "SET NULL",
+    "REFERENCES",
+    "RESTRICT",
+    "FOREIGN KEY",
+    "CASCADE"
+   ],
+   "setup": "CREATE TABLE expedition (id INTEGER PRIMARY KEY, nom TEXT);\nINSERT INTO expedition VALUES (1, 'Glacier'), (2, 'Volcan');",
+   "expected": [
+    [
+     "Cratère",
+     2
+    ]
+   ],
+   "explain": "`CASCADE` propage la suppression, `RESTRICT` la refuse et `SET NULL` laisse des étapes sans expédition. SQLite ne vérifie les clés étrangères que si le `PRAGMA` est actif ; PostgreSQL le fait toujours.",
+   "source": "https://www.sqlite.org/foreignkeys.html"
+  },
+  {
+   "id": "sql-index-transactions-09",
+   "type": "sql",
+   "level": 2,
+   "prompt": "Cette requête tourne sans arrêt et lit toute la table `releve` : `SELECT valeur FROM releve WHERE jour >= '2026-03-01' AND capteur = 'C7'`. Ajoute à la base un objet nommé `acces_releve`, sur exactement deux colonnes, pour qu'elle aille droit aux lignes utiles, et à elles seules. Un capteur peut avoir plusieurs relevés le même jour. Garde les dernières lignes du départ : elles affichent la méthode choisie par SQLite.",
+   "setup": "CREATE TABLE releve (id INTEGER PRIMARY KEY, jour TEXT, capteur TEXT, valeur INTEGER);\nINSERT INTO releve VALUES (1, '2026-02-27', 'C7', 12), (2, '2026-03-01', 'C7', 15), (3, '2026-03-02', 'C2', 9), (4, '2026-03-01', 'C7', 18);",
+   "starter": "-- écris ton instruction ici\n\nEXPLAIN QUERY PLAN\nSELECT valeur FROM releve\nWHERE jour >= '2026-03-01' AND capteur = 'C7';",
+   "expected": [
+    [
+     3,
+     0,
+     51,
+     "SEARCH releve USING INDEX acces_releve (capteur=? AND jour>?)"
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE releve (valeur INTEGER, capteur TEXT, jour TEXT);\nINSERT INTO releve VALUES (4, 'C7', '2026-03-09'), (6, 'C7', '2026-03-09');",
+     "expected": [
+      [
+       3,
+       0,
+       51,
+       "SEARCH releve USING INDEX acces_releve (capteur=? AND jour>?)"
+      ]
+     ]
+    }
+   ],
+   "explain": "On place d'abord la colonne testée par égalité, puis celle testée par intervalle : les jours voulus se suivent alors dans l'index. Le plan doit citer les deux conditions entre parenthèses. S'il n'en cite qu'une, SQLite lit des lignes en trop. L'ordre des conditions dans le `WHERE` ne change rien.",
+   "source": "https://www.sqlite.org/eqp.html"
+  },
+  {
+   "id": "sql-index-transactions-10",
+   "type": "sql",
+   "level": 2,
+   "prompt": "Transfère 30 litres de la cuve `A` vers la cuve `B`, seulement si `A` contient au moins 30 litres. Sinon, aucune cuve ne change. Aucun état à moitié fait ne doit rester en cas de panne. Les deux cuves existent toujours, et les autres ne bougent pas. Garde la dernière ligne du départ pour afficher le résultat.",
+   "setup": "CREATE TABLE cuve (nom TEXT PRIMARY KEY, litres INTEGER NOT NULL CHECK (litres >= 0));\nINSERT INTO cuve VALUES ('A', 50), ('B', 10), ('C', 5);",
+   "starter": "-- écris tes instructions ici\n\nSELECT nom, litres FROM cuve ORDER BY nom;",
+   "expected": [
+    [
+     "A",
+     20
+    ],
+    [
+     "B",
+     40
+    ],
+    [
+     "C",
+     5
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE cuve (nom TEXT PRIMARY KEY, litres INTEGER NOT NULL CHECK (litres >= 0));\nINSERT INTO cuve VALUES ('A', 20), ('B', 10);",
+     "expected": [
+      [
+       "A",
+       20
+      ],
+      [
+       "B",
+       10
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE cuve (nom TEXT PRIMARY KEY, litres INTEGER NOT NULL CHECK (litres >= 0));\nINSERT INTO cuve VALUES ('A', 30), ('B', 0), ('C', 80);",
+     "expected": [
+      [
+       "A",
+       0
+      ],
+      [
+       "B",
+       30
+      ],
+      [
+       "C",
+       80
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE cuve (nom TEXT PRIMARY KEY, litres INTEGER NOT NULL CHECK (litres >= 0));\nINSERT INTO cuve VALUES ('A', 95), ('B', 7);",
+     "expected": [
+      [
+       "A",
+       65
+      ],
+      [
+       "B",
+       37
+      ]
+     ]
+    }
+   ],
+   "explain": "La condition doit décider des deux écritures à la fois. Un seul `UPDATE` est déjà atomique ; avec deux, il faut `BEGIN` et `COMMIT`, et le test ne doit pas lire la valeur déjà diminuée. Les tests vérifient l'état final, pas la présence de la transaction : contrôle ce point toi-même.",
+   "source": "https://www.sqlite.org/lang_transaction.html"
+  }
+ ]
+}

@@ -1,0 +1,388 @@
+{
+ "id": "algo-hachage",
+ "line": "algo",
+ "order": 3,
+ "title": "Tables de hachage",
+ "status": "brouillon",
+ "summary": "Tu sauras compter, regrouper et retrouver des éléments en un passage, et en expliquer le coût.",
+ "requires": [
+  "algo-complexite",
+  "py-listes-dicts"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Chercher une valeur dans une liste oblige à la parcourir. Un `dict` ou un `set` fait autrement : une **fonction de hachage** transforme la clé en nombre, et ce nombre indique où regarder. On va presque directement à la bonne case : O(1) en moyenne."
+   },
+   {
+    "kind": "text",
+    "text": "Deux clés différentes peuvent viser la même case. C'est une **collision**. Python compare alors les hachages, puis les clés avec `==`, et essaie d'autres cases. Dans le pire cas, tout se percute et une recherche coûte O(n)."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Besoin",
+     "Structure",
+     "Ce qu'on range"
+    ],
+    "rows": [
+     [
+      "« Déjà vu ? »",
+      "`set`",
+      "les valeurs"
+     ],
+     [
+      "« Combien ? »",
+      "`dict` ou `Counter`",
+      "valeur → nombre"
+     ],
+     [
+      "« Lesquels vont ensemble ? »",
+      "`dict` de listes",
+      "critère → éléments"
+     ],
+     [
+      "« Où ? »",
+      "`dict`",
+      "valeur → indice"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** On compare des pièces attendues et des pièces reçues, doublons compris, et on veut celles qui manquent."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def manquants(attendus, recus):\n    stock = {}\n    for piece in recus:\n        stock[piece] = stock.get(piece, 0) + 1\n    absents = []\n    for piece in attendus:\n        if stock.get(piece, 0) > 0:\n            stock[piece] -= 1\n        else:\n            absents.append(piece)\n    return absents",
+    "caption": "`get(piece, 0)` évite une `KeyError` pour une pièce jamais reçue."
+   },
+   {
+    "kind": "text",
+    "text": "Avec `attendus = [\"vis\", \"vis\", \"clou\"]` et `recus = [\"clou\", \"vis\"]` : le stock vaut `{\"clou\": 1, \"vis\": 1}`. La première vis est servie, il en reste 0. La deuxième vis manque. Le clou est servi. Résultat : `[\"vis\"]`. Un `set` aurait échoué, car il oublie les quantités."
+   },
+   {
+    "kind": "text",
+    "text": "Coût pour `n` pièces attendues et `m` reçues : O(n + m) en temps moyen, contre O(n × m) en cherchant dans une liste. En échange, on garde les pièces reçues en mémoire. Une clé doit être **hachable** : un texte, un nombre ou un tuple de valeurs hachables, mais pas une liste."
+   },
+   {
+    "kind": "key",
+    "text": "Avant de coder, dis à voix haute ce qu'est la clé et ce qu'est la valeur. Si tu cherches dans une liste à l'intérieur d'une boucle, pense au dictionnaire."
+   }
+  ],
+  "sources": [
+   {
+    "title": "OpenDSA - Introduction au hachage (en anglais)",
+    "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/HashIntro.html"
+   },
+   {
+    "title": "Python - Comment sont implémentés les dictionnaires",
+    "url": "https://docs.python.org/fr/3/faq/design.html#how-are-dictionaries-implemented-in-cpython"
+   }
+  ]
+ },
+ "say": "En une minute, explique pourquoi une recherche dans un dictionnaire est rapide, ce qu'est une collision et ce que tu paies en échange.",
+ "sayPoints": [
+  "La fonction de hachage transforme la clé en position",
+  "O(1) en moyenne, O(n) dans le pire cas",
+  "Une collision se règle en comparant les clés",
+  "Le gain de temps coûte de la mémoire"
+ ],
+ "exercises": [
+  {
+   "id": "algo-hachage-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Pourquoi `x in ensemble` est-il en général plus rapide que `x in liste` ?",
+   "answer": "La liste compare les éléments un par un : O(n). L'ensemble calcule le hachage de `x`, qui indique où regarder : O(1) en moyenne, quelle que soit la taille.",
+   "explain": "Le « en moyenne » compte : si trop de clés tombent au même endroit, la recherche peut redevenir linéaire.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/HashIntro.html"
+  },
+  {
+   "id": "algo-hachage-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "compte = {}\nfor couleur in \"RVRBR\":\n    compte[couleur] = compte.get(couleur, 0) + 1\nprint(compte)\nprint(compte[\"R\"] + compte.get(\"J\", 0))\nprint(len(compte))",
+   "answer": "{'R': 3, 'V': 1, 'B': 1}\n3\n3",
+   "explain": "Un `dict` garde l'ordre de première insertion des clés. `get` renvoie 0 pour une clé absente, sans l'ajouter.",
+   "source": "https://docs.python.org/fr/3/library/stdtypes.html#dict.get"
+  },
+  {
+   "id": "algo-hachage-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Deux clés **différentes** d'un `dict` visent la même case interne. Que se passe-t-il ?",
+   "choices": [
+    "La deuxième remplace la première, comme une réaffectation",
+    "Python lève une `KeyError`, car la case est déjà occupée",
+    "La table trie les deux clés pour les chercher par dichotomie",
+    "Les deux restent, et Python compare les clés pour les distinguer"
+   ],
+   "answer": 3,
+   "explain": "Une collision est normale et gérée par la table. Seule une clé égale, au sens de `==` et avec le même hachage, remplace une valeur existante.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/HashIntro.html"
+  },
+  {
+   "id": "algo-hachage-04",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Pourquoi un tuple `(2, 5)` peut-il servir de clé de dictionnaire, mais pas la liste `[2, 5]` ?",
+   "answer": "Une clé doit garder le même hachage toute sa vie. Le contenu d'une liste peut changer : son hachage changerait et on ne la retrouverait plus. Elle n'est donc pas hachable. Un tuple est immuable, et hachable si tous ses éléments le sont.",
+   "explain": "En pratique, pour utiliser une liste comme clé, on la convertit en tuple. Un tuple qui contient une liste n'est pas hachable non plus.",
+   "source": "https://docs.python.org/fr/3/faq/design.html#why-must-dictionary-keys-be-immutable"
+  },
+  {
+   "id": "algo-hachage-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "stock = {}\nstock[1] = \"a\"\nstock[1.0] = \"b\"\nstock[\"1\"] = \"c\"\nprint(len(stock))\nprint(stock)",
+   "answer": "2\n{1: 'b', '1': 'c'}",
+   "explain": "`1 == 1.0` et leurs hachages sont égaux : c'est la même clé. La valeur est remplacée, mais la clé d'origine `1` reste. Le texte `\"1\"` est une autre clé : attention aux identifiants venus de sources différentes.",
+   "source": "https://docs.python.org/fr/3/library/stdtypes.html#typesmapping"
+  },
+  {
+   "id": "algo-hachage-06",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Regroupe les arrêts par ligne de bus à partir de couples `(ligne, arret)`. Garde l'ordre d'arrivée et les doublons. Complète.",
+   "lang": "python",
+   "code": "def arrets_par_ligne(couples):\n    groupes = {}\n    for ligne, arret in couples:\n        groupes.___(ligne, []).___(arret)\n    return groupes",
+   "blanks": [
+    [
+     "setdefault"
+    ],
+    [
+     "append"
+    ]
+   ],
+   "options": [
+    "get",
+    "append",
+    "add",
+    "setdefault",
+    "extend"
+   ],
+   "check": [
+    {
+     "call": "arrets_par_ligne([(\"B\", \"Gare\"), (\"A\", \"Port\"), (\"B\", \"Parc\")])",
+     "expected": "{\"B\": [\"Gare\", \"Parc\"], \"A\": [\"Port\"]}"
+    },
+    {
+     "call": "arrets_par_ligne([])",
+     "expected": "{}"
+    },
+    {
+     "call": "arrets_par_ligne([(\"C\", \"Lac\"), (\"C\", \"Lac\")])",
+     "expected": "{\"C\": [\"Lac\", \"Lac\"]}"
+    }
+   ],
+   "explain": "`setdefault` renvoie la liste de la ligne et la crée dans le dictionnaire si elle manque. `get` renverrait une liste vide, mais sans la ranger : les ajouts seraient perdus.",
+   "source": "https://docs.python.org/fr/3/library/stdtypes.html#dict.setdefault"
+  },
+  {
+   "id": "algo-hachage-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette fonction range des copies `(correcteur, note)` par correcteur. Un correcteur sans copie doit garder une liste vide. Or tous les correcteurs affichent les mêmes notes. Quelle ligne est fautive ?",
+   "lang": "python",
+   "code": "def par_correcteur(correcteurs, copies):\n    groupes = dict.fromkeys(correcteurs, [])\n    for correcteur, note in copies:\n        groupes[correcteur].append(note)\n    return groupes",
+   "answer": 2,
+   "fix": "    groupes = {correcteur: [] for correcteur in correcteurs}",
+   "check": [
+    {
+     "call": "par_correcteur([\"Lina\", \"Omar\"], [(\"Lina\", 14), (\"Omar\", 7), (\"Lina\", 11)])",
+     "expected": "{\"Lina\": [14, 11], \"Omar\": [7]}"
+    },
+    {
+     "call": "par_correcteur([\"Zoé\"], [])",
+     "expected": "{\"Zoé\": []}"
+    },
+    {
+     "call": "par_correcteur([\"Zoé\", \"Marc\"], [(\"Zoé\", 12)])",
+     "expected": "{\"Zoé\": [12], \"Marc\": []}"
+    }
+   ],
+   "explain": "`fromkeys` place la **même** liste sous chaque clé : un ajout se voit partout. La compréhension crée une liste neuve par correcteur.",
+   "source": "https://docs.python.org/fr/3/library/stdtypes.html#dict.fromkeys"
+  },
+  {
+   "id": "algo-hachage-08",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Remets les lignes dans l'ordre. La fonction lit les titres diffusés par une radio et renvoie la plus petite distance entre deux diffusions du même titre. `[\"x\", \"y\", \"x\"]` donne 2. Si aucun titre ne revient, elle renvoie la longueur de la liste.",
+   "lang": "python",
+   "lines": [
+    "def ecart_min(titres):",
+    "    dernier, meilleur = {}, len(titres)",
+    "    for i, titre in enumerate(titres):",
+    "        if titre in dernier:",
+    "            meilleur = min(meilleur, i - dernier[titre])",
+    "        dernier[titre] = i",
+    "    return meilleur"
+   ],
+   "distractors": [
+    "        if titre in titres:",
+    "            meilleur = i - dernier[titre]"
+   ],
+   "check": [
+    {
+     "call": "ecart_min([\"x\", \"y\", \"x\"])",
+     "expected": "2"
+    },
+    {
+     "call": "ecart_min([\"a\", \"a\", \"b\", \"c\", \"b\", \"a\"])",
+     "expected": "1"
+    },
+    {
+     "call": "ecart_min([\"a\", \"b\", \"c\"])",
+     "expected": "3"
+    },
+    {
+     "call": "ecart_min([])",
+     "expected": "0"
+    },
+    {
+     "call": "ecart_min([\"p\", \"q\", \"p\", \"r\", \"s\", \"q\"])",
+     "expected": "2"
+    }
+   ],
+   "explain": "Seule la dernière diffusion compte, car une diffusion plus ancienne est plus loin. Il faut comparer avant de mettre l'indice à jour, sinon la distance vaut toujours 0.",
+   "source": "https://docs.python.org/fr/3/library/functions.html#enumerate"
+  },
+  {
+   "id": "algo-hachage-09",
+   "type": "code",
+   "level": 1,
+   "prompt": "Des vélos sont rendus dans des stations. Tu reçois la liste des noms de stations, une entrée par vélo rendu. Écris `station_top(retours)`, qui renvoie la station la plus utilisée.\n\nEn cas d'égalité, renvoie celle dont le **premier** retour est le plus ancien, c'est-à-dire la première dans la liste. Si la liste est vide, renvoie `None`. Les noms sont comparés tels quels, majuscules comprises. La liste peut contenir 20 000 retours, avec presque autant de stations.",
+   "starter": "def station_top(retours):\n    pass",
+   "tests": [
+    {
+     "call": "station_top([\"Port\", \"Gare\", \"Gare\"])",
+     "expected": "\"Gare\""
+    },
+    {
+     "call": "station_top([])",
+     "expected": "None"
+    },
+    {
+     "call": "station_top([\"Parc\", \"Lac\", \"Lac\", \"Parc\"])",
+     "expected": "\"Parc\""
+    },
+    {
+     "call": "station_top([\"Zoo\"])",
+     "expected": "\"Zoo\""
+    },
+    {
+     "call": "station_top([\"lac\", \"Lac\", \"Lac\", \"lac\", \"LAC\"])",
+     "expected": "\"lac\""
+    },
+    {
+     "call": "station_top([\"b\", \"a\", \"c\"])",
+     "expected": "\"b\""
+    },
+    {
+     "call": "station_top([str(i) for i in range(19999)] + [\"19998\"])",
+     "expected": "\"19998\""
+    }
+   ],
+   "explain": "On compte en un passage, puis on prend le premier maximum : un `dict` garde l'ordre d'insertion et `max` renvoie le premier élément maximal. Appeler `count` pour chaque retour coûterait O(n²).",
+   "source": "https://docs.python.org/fr/3/library/collections.html#collections.Counter"
+  },
+  {
+   "id": "algo-hachage-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Remets les lignes dans l'ordre. La fonction compte les paires de planches dont les longueurs totalisent exactement `cible`. Deux planches de même longueur sont distinctes : `[4, 4, 4]` avec une cible de 8 donne 3 paires.",
+   "lang": "python",
+   "lines": [
+    "def nb_paires(longueurs, cible):",
+    "    vus, total = {}, 0",
+    "    for p in longueurs:",
+    "        total += vus.get(cible - p, 0)",
+    "        vus[p] = vus.get(p, 0) + 1",
+    "    return total"
+   ],
+   "distractors": [
+    "        vus[p] = 1",
+    "        total += vus.get(p, 0)"
+   ],
+   "check": [
+    {
+     "call": "nb_paires([4, 4, 4], 8)",
+     "expected": "3"
+    },
+    {
+     "call": "nb_paires([1, 7, 3, 5], 8)",
+     "expected": "2"
+    },
+    {
+     "call": "nb_paires([4], 8)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_paires([], 5)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_paires([2, 6, 2, 9], 8)",
+     "expected": "2"
+    }
+   ],
+   "explain": "Pour chaque planche, on demande combien de planches déjà vues complètent la cible. Compter avant d'enregistrer évite d'associer une planche à elle-même. Coût : O(n) en moyenne, avec O(n) de mémoire.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/HashIntro.html"
+  },
+  {
+   "id": "algo-hachage-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "On cherche des boutiques fréquentées par beaucoup de cartes différentes. Tu reçois des transactions `(carte, boutique)` et un entier `k` au moins égal à 1.\n\nÉcris `boutiques_partagees(transactions, k)`, qui renvoie les boutiques où au moins `k` cartes **différentes** ont payé, par ordre alphabétique. Une carte qui paie plusieurs fois au même endroit compte une fois. Sans transaction, renvoie `[]`. La liste peut contenir 20 000 transactions.",
+   "starter": "def boutiques_partagees(transactions, k):\n    pass",
+   "tests": [
+    {
+     "call": "boutiques_partagees([(\"c1\", \"Pain\"), (\"c2\", \"Pain\"), (\"c1\", \"Livre\")], 2)",
+     "expected": "[\"Pain\"]"
+    },
+    {
+     "call": "boutiques_partagees([(\"c1\", \"Pain\"), (\"c1\", \"Pain\")], 2)",
+     "expected": "[]"
+    },
+    {
+     "call": "boutiques_partagees([], 1)",
+     "expected": "[]"
+    },
+    {
+     "call": "boutiques_partagees([(\"c1\", \"Vin\"), (\"c2\", \"The\"), (\"c3\", \"Vin\"), (\"c1\", \"The\")], 2)",
+     "expected": "[\"The\", \"Vin\"]"
+    },
+    {
+     "call": "boutiques_partagees([(\"c1\", \"Cafe\"), (\"c2\", \"Cafe\"), (\"c3\", \"Cafe\"), (\"c1\", \"Bois\")], 2)",
+     "expected": "[\"Cafe\"]"
+    },
+    {
+     "call": "boutiques_partagees([(\"c9\", \"Jeu\"), (\"c9\", \"Art\")], 1)",
+     "expected": "[\"Art\", \"Jeu\"]"
+    },
+    {
+     "call": "boutiques_partagees([(\"a\", \"X\"), (\"b\", \"X\"), (\"a\", \"X\"), (\"c\", \"Y\")], 3)",
+     "expected": "[]"
+    },
+    {
+     "call": "len(boutiques_partagees([(f\"c{i % 2}\", f\"b{i // 2}\") for i in range(20000)], 2))",
+     "expected": "10000"
+    },
+    {
+     "call": "boutiques_partagees([(f\"c{i}\", \"Vin\") for i in range(20000)], 20000)",
+     "expected": "[\"Vin\"]"
+    }
+   ],
+   "explain": "Un dictionnaire boutique → ensemble de cartes élimine les doublons au fil de l'eau. Compter les transactions serait faux. Regroupement en O(n) en moyenne, puis tri des boutiques retenues.",
+   "source": "https://docs.python.org/fr/3/library/stdtypes.html#dict.setdefault"
+  }
+ ]
+}

@@ -225,7 +225,7 @@ function useRuntime(lang: 'python' | 'sql') {
     } catch (e) {
       if (job.current !== mine) return
       running.current = false
-      setMessage(e instanceof RunTimeout ? 'Arrêté après 8 secondes. Cherche une boucle ou une récursion qui ne se termine pas.'
+      setMessage(e instanceof RunTimeout ? 'Arrêté après 8 secondes. Cherche une boucle ou une récursion sans fin, ou un calcul trop lent pour de grandes données.'
         : e instanceof RunCrash ? `Ton code a fait tomber Python : ${e.message}. Il redémarre.` : 'L’exécution a échoué. Relance.')
       onResult(null); load()
     }

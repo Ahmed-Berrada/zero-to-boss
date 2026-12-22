@@ -1,0 +1,361 @@
+{
+ "id": "py-chaines",
+ "line": "python",
+ "order": 2,
+ "title": "Chaînes",
+ "status": "brouillon",
+ "summary": "Tu sauras découper, nettoyer, assembler et formater du texte sans tomber dans les pièges classiques.",
+ "requires": [
+  "py-mutabilite"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une chaîne `str` est une suite de caractères **immuable**. Aucune méthode ne la modifie : chacune **renvoie une nouvelle chaîne**. Si tu ne gardes pas le résultat, il est perdu."
+   },
+   {
+    "kind": "text",
+    "text": "Pour prendre un morceau, on découpe avec `s[debut:fin]`. Le début est inclus, la fin est exclue. Un indice négatif compte depuis la fin."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Besoin",
+     "Outil"
+    ],
+    "rows": [
+     [
+      "Enlever les blancs aux bords",
+      "`s.strip()`"
+     ],
+     [
+      "Couper en liste",
+      "`s.split(\";\")`"
+     ],
+     [
+      "Recoller une liste de chaînes",
+      "`\";\".join(liste)`"
+     ],
+     [
+      "Insérer des valeurs",
+      "`f\"{x:.2f}\"`"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Exemple résolu : lire une ligne envoyée par un capteur. On nettoie, on coupe, on convertit, puis on formate."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "ligne = \"  08:15;Nord ;21.5\\n\"\n\nmorceaux = ligne.strip().split(\";\")   # ['08:15', 'Nord ', '21.5']\nzone = morceaux[1].strip().lower()    # 'nord'\ntemp = float(morceaux[2])             # un nombre, plus du texte\n\nprint(f\"{zone} : {temp:.2f} C\")       # nord : 21.50 C\nprint(repr(ligne))                    # la ligne de départ est intacte",
+    "caption": "Le `strip` du début ne touche que les bords de la ligne. L'espace après « Nord » demande un second nettoyage."
+   },
+   {
+    "kind": "text",
+    "text": "Pour assembler beaucoup de morceaux, range-les dans une liste, puis appelle `join` une fois. Avec `texte += morceau` dans une boucle, Python peut recopier tout le texte à chaque tour, ce qui devient lent."
+   },
+   {
+    "kind": "text",
+    "text": "Enfin, un fichier ou le réseau transportent des **octets** (`bytes`), pas du texte. `encode` passe du texte aux octets, `decode` fait l'inverse. Les deux ont besoin du même encodage, en général UTF-8. Un caractère accentué y occupe plusieurs octets, donc les longueurs diffèrent."
+   },
+   {
+    "kind": "key",
+    "text": "Une méthode de chaîne ne change jamais la chaîne : récupère toujours son résultat."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Types natifs : type texte str",
+    "url": "https://docs.python.org/fr/3/builtins/stdtypes.html#text-sequence-type-str"
+   },
+   {
+    "title": "Guide Unicode",
+    "url": "https://docs.python.org/fr/3/howto/unicode.html"
+   },
+   {
+    "title": "Découpages",
+    "url": "https://docs.python.org/fr/3/reference/expressions.html#slicings"
+   }
+  ]
+ },
+ "say": "Explique en une minute ce que signifie « une chaîne est immuable » et ce que cela change quand tu nettoies ou construis du texte.",
+ "sayPoints": [
+  "Une méthode renvoie une nouvelle chaîne, il faut la récupérer",
+  "Un exemple de nettoyage : enlever les bords, couper, convertir",
+  "Pourquoi `join` plutôt que `+=` dans une longue boucle",
+  "Différence entre texte et octets"
+ ],
+ "exercises": [
+  {
+   "id": "py-chaines-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Tu écris `nom.upper()` seul sur une ligne, puis `print(nom)`. Pourquoi l'affichage n'a-t-il pas changé ? Que fallait-il écrire ?",
+   "answer": "Une chaîne est immuable : `upper` renvoie une nouvelle chaîne et laisse l'ancienne intacte. Ici, le résultat est perdu. Il faut le récupérer : `nom = nom.upper()`.",
+   "explain": "C'est l'inverse de `liste.sort()`, qui agit sur place et renvoie `None`. Le type de l'objet décide du comportement.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#str.upper"
+  },
+  {
+   "id": "py-chaines-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "ref = \"CAPT-042-N\"\nprint(ref[:4])\nprint(ref[5:8])\nprint(ref[-1], len(ref))",
+   "answer": "CAPT\n042\nN 10",
+   "explain": "La fin d'un découpage est exclue, donc `[5:8]` prend les positions 5, 6 et 7. L'indice `-1` désigne le dernier caractère.",
+   "source": "https://docs.python.org/fr/3/reference/expressions.html#slicings"
+  },
+  {
+   "id": "py-chaines-03",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Complète la fonction pour que `etiquette(\"nord\", 21.46)` renvoie `\"NORD: 21.5\"`.",
+   "code": "def etiquette(zone, valeur):\n    return f\"{zone.___()}: {valeur:___}\"",
+   "blanks": [
+    [
+     "upper"
+    ],
+    [
+     ".1f"
+    ]
+   ],
+   "options": [
+    "title",
+    ".1%",
+    "upper",
+    "1d",
+    ".1f"
+   ],
+   "lang": "python",
+   "check": [
+    {
+     "call": "etiquette(\"nord\", 21.46)",
+     "expected": "'NORD: 21.5'"
+    },
+    {
+     "call": "etiquette(\"quai sud\", 3.0)",
+     "expected": "'QUAI SUD: 3.0'"
+    }
+   ],
+   "explain": "Après les deux-points, `.1f` demande un nombre décimal avec un chiffre après la virgule, arrondi. `.1%` multiplierait la valeur par 100.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#formatted-string-literals-f-strings"
+  },
+  {
+   "id": "py-chaines-04",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette fonction doit convertir `\" 21,5 \"` en nombre `21.5`. Elle lève une erreur. Trouve la ligne fautive.",
+   "code": "def lire_nombre(texte):\n    texte = texte.strip()\n    texte.replace(\",\", \".\")\n    return float(texte)",
+   "answer": 3,
+   "fix": "    texte = texte.replace(\",\", \".\")",
+   "lang": "python",
+   "check": [
+    {
+     "call": "lire_nombre(\" 21,5 \")",
+     "expected": "21.5"
+    },
+    {
+     "call": "lire_nombre(\"7\")",
+     "expected": "7.0"
+    },
+    {
+     "call": "lire_nombre(\"-0,25\\n\")",
+     "expected": "-0.25"
+    }
+   ],
+   "explain": "`replace` renvoie une nouvelle chaîne sans modifier l'ancienne. Sans réattribution, la virgule est toujours là quand `float` lit le texte. L'erreur apparaît donc une ligne plus loin que sa cause.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#str.replace"
+  },
+  {
+   "id": "py-chaines-05",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Une ligne de log vaut `ligne = \" id  zone temp\\n\"`, avec deux espaces après `id`. Quelle expression renvoie `['id', 'zone', 'temp']` ?",
+   "choices": [
+    "`ligne.split()`",
+    "`ligne.split(\" \")`",
+    "`ligne.strip().split(\" \")`",
+    "`ligne.strip().split(\"  \")`"
+   ],
+   "answer": 0,
+   "explain": "Sans argument, `split` coupe sur toute suite de blancs et ignore les bords. Avec `\" \"`, chaque espace compte : deux espaces de suite produisent une chaîne vide.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#str.split"
+  },
+  {
+   "id": "py-chaines-06",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "fichier = \"trajet.txt\"\nprint(fichier.rstrip(\".txt\"))\nprint(fichier.removesuffix(\".txt\"))",
+   "answer": "traje\ntrajet",
+   "explain": "`rstrip` reçoit un ensemble de caractères à enlever, pas un suffixe : il retire aussi le `t` final du mot. `removesuffix` enlève exactement le texte donné, une seule fois.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#str.rstrip"
+  },
+  {
+   "id": "py-chaines-07",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Quelle est la différence entre `str` et `bytes` ? Comment passe-t-on de l'un à l'autre ?",
+   "answer": "`str` contient du texte, c'est-à-dire des caractères Unicode. `bytes` contient des octets, tels qu'ils circulent dans un fichier ou sur le réseau. `texte.encode(\"utf-8\")` donne les octets, `octets.decode(\"utf-8\")` redonne le texte.",
+   "explain": "Décoder avec le mauvais encodage donne une erreur ou des caractères abîmés. Préciser l'encodage à l'ouverture d'un fichier évite de dépendre de la machine.",
+   "source": "https://docs.python.org/fr/3/howto/unicode.html#converting-to-bytes"
+  },
+  {
+   "id": "py-chaines-08",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Remets les lignes en ordre. `initiales(\"lina  de la tour\")` renvoie `\"L.D.L.T\"`. Plusieurs espaces peuvent séparer deux mots.",
+   "lang": "python",
+   "lines": [
+    "def initiales(nom):",
+    "    lettres = []",
+    "    for mot in nom.split():",
+    "        lettres.append(mot[0].upper())",
+    "    return \".\".join(lettres)"
+   ],
+   "distractors": [
+    "    return lettres.join(\".\")",
+    "    for mot in nom.split(\" \"):",
+    "        lettres.append(mot.upper())"
+   ],
+   "check": [
+    {
+     "call": "initiales(\"lina  de la tour\")",
+     "expected": "'L.D.L.T'"
+    },
+    {
+     "call": "initiales(\"omar\")",
+     "expected": "'O'"
+    },
+    {
+     "call": "initiales(\"\")",
+     "expected": "''"
+    }
+   ],
+   "explain": "On collecte les morceaux dans une liste, puis on les assemble une fois. `join` est une méthode du séparateur, pas de la liste.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#str.join"
+  },
+  {
+   "id": "py-chaines-09",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un capteur envoie des lignes comme `\"zone=nord; temp=21.5\"`. Écris `lire_champs(ligne)`, qui renvoie un dictionnaire associant chaque nom à sa valeur, en texte.\n\nLes champs sont séparés par `;`. Le nom s'arrête au premier `=` : la valeur peut en contenir d'autres. Enlève les espaces autour du nom et de la valeur. Ignore les champs sans `=`. Si un nom revient, garde la dernière valeur. Une ligne vide donne `{}`.",
+   "starter": "def lire_champs(ligne):\n    ...",
+   "tests": [
+    {
+     "call": "lire_champs(\"zone=nord; temp=21.5\")",
+     "expected": "{'zone': 'nord', 'temp': '21.5'}"
+    },
+    {
+     "call": "lire_champs(\"\")",
+     "expected": "{}"
+    },
+    {
+     "call": "lire_champs(\"cle=a=b=c\")",
+     "expected": "{'cle': 'a=b=c'}"
+    },
+    {
+     "call": "lire_champs(\"etat=ok;;bruit;\")",
+     "expected": "{'etat': 'ok'}"
+    },
+    {
+     "call": "lire_champs(\"n=1;n=2\")",
+     "expected": "{'n': '2'}"
+    },
+    {
+     "call": "lire_champs(\"  mode = nuit douce ; niveau= \")",
+     "expected": "{'mode': 'nuit douce', 'niveau': ''}"
+    }
+   ],
+   "explain": "Le piège est la valeur qui contient elle-même un `=` : il faut limiter la coupe au premier. Les champs vides et mal formés doivent être filtrés avant la coupe.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#str.split"
+  },
+  {
+   "id": "py-chaines-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Remets les lignes en ordre. Un texte plus long que `limite` est raccourci ainsi : on garde ses `limite - 3` premiers caractères, on retire le dernier espace et tout ce qui le suit (s'il y en a un), puis on ajoute `...`. Un texte assez court est renvoyé tel quel.",
+   "lang": "python",
+   "lines": [
+    "def raccourcir(texte, limite):",
+    "    if len(texte) <= limite:",
+    "        return texte",
+    "    texte = texte[:limite - 3]",
+    "    texte = texte.rsplit(\" \", 1)[0]",
+    "    return texte + \"...\""
+   ],
+   "distractors": [
+    "    texte = texte[:limite]",
+    "    texte = texte.split(\" \", 1)[0]"
+   ],
+   "check": [
+    {
+     "call": "raccourcir(\"porte bloquée au quai nord\", 19)",
+     "expected": "'porte bloquée...'"
+    },
+    {
+     "call": "raccourcir(\"panne au portique principal\", 17)",
+     "expected": "'panne au...'"
+    },
+    {
+     "call": "raccourcir(\"quai nord\", 9)",
+     "expected": "'quai nord'"
+    },
+    {
+     "call": "raccourcir(\"signalisation\", 10)",
+     "expected": "'signali...'"
+    }
+   ],
+   "explain": "On teste la longueur avant de couper, sinon tout texte paraîtrait assez court. On réserve trois caractères pour les points afin de respecter la limite.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#str.rsplit"
+  },
+  {
+   "id": "py-chaines-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un export contient des lignes comme `'12,\"Quai nord, porte B\",ok'`. Écris `decouper(ligne)`, qui renvoie la liste des champs.\n\nLes champs sont séparés par des virgules. Une virgule placée entre deux guillemets doubles fait partie du champ. Les guillemets n'apparaissent jamais dans le résultat, même s'ils n'entourent qu'une partie du champ. Les espaces sont conservés. Un champ peut être vide, et une ligne vide donne `[\"\"]`. Les guillemets sont toujours fermés et jamais imbriqués.",
+   "starter": "def decouper(ligne):\n    ...",
+   "tests": [
+    {
+     "call": "decouper('12,\"Quai nord, porte B\",ok')",
+     "expected": "['12', 'Quai nord, porte B', 'ok']"
+    },
+    {
+     "call": "decouper('a,b,c')",
+     "expected": "['a', 'b', 'c']"
+    },
+    {
+     "call": "decouper('')",
+     "expected": "['']"
+    },
+    {
+     "call": "decouper('a,,b,')",
+     "expected": "['a', '', 'b', '']"
+    },
+    {
+     "call": "decouper('\"x,y,z\"')",
+     "expected": "['x,y,z']"
+    },
+    {
+     "call": "decouper(' a , \"\",\"b, c\"')",
+     "expected": "[' a ', ' ', 'b, c']"
+    },
+    {
+     "call": "decouper('\"a,b\",\"c,d\"')",
+     "expected": "['a,b', 'c,d']"
+    },
+    {
+     "call": "decouper('n\"1,2\"b,c')",
+     "expected": "['n1,2b', 'c']"
+    }
+   ],
+   "explain": "Un simple découpage sur la virgule ne sait pas où sont les guillemets. Il faut retenir un état pendant le parcours, et penser à ajouter le dernier champ après la boucle. Dans un vrai projet, on utiliserait le module `csv`, dont les règles diffèrent un peu : par défaut, un guillemet précédé d'une espace n'y ouvre pas un champ protégé.",
+   "source": "https://docs.python.org/fr/3/library/csv.html"
+  }
+ ]
+}

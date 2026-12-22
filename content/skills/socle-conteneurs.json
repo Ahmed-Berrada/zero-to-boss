@@ -1,0 +1,222 @@
+{
+ "id": "socle-conteneurs",
+ "line": "socle",
+ "order": 4,
+ "title": "Conteneurs",
+ "status": "brouillon",
+ "summary": "Tu sauras lire un Dockerfile, relier des conteneurs et éviter de perdre des données ou un secret.",
+ "requires": [
+  "socle-linux"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Un programme marche chez toi mais pas sur le serveur : autre version de Python, bibliothèque absente. Un **conteneur** règle ce problème en livrant le programme avec ce dont il a besoin."
+   },
+   {
+    "kind": "text",
+    "text": "Ce n'est pas une petite machine. C'est un **processus** isolé, parfois plusieurs : il voit ses propres fichiers, son propre réseau et ses propres processus. Il utilise le noyau de la machine, sans en démarrer un autre. Il part d'une **image**, un ensemble de couches en lecture seule décrit par un Dockerfile."
+   },
+   {
+    "kind": "code",
+    "lang": "text",
+    "code": "FROM python:3.14-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD [\"python\", \"releves.py\"]",
+    "caption": "Du plus stable en haut au plus changeant en bas."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. Tu modifies `releves.py`, puis tu reconstruis. **1.** `FROM` et `WORKDIR` n'ont pas changé : Docker reprend son **cache**. **2.** `requirements.txt` est identique : la copie et l'installation viennent aussi du cache. **3.** `COPY . .` voit un fichier différent : cette étape est refaite, comme toutes celles d'après. L'installation, longue, est évitée. Règle : une étape refaite invalide toutes les suivantes."
+   },
+   {
+    "kind": "text",
+    "text": "**Au lancement**, Docker ajoute une fine couche où le conteneur peut écrire. Elle appartient à ce conteneur. Les données durables vont dans un **volume**, qui vit en dehors."
+   },
+   {
+    "kind": "text",
+    "text": "**Réseau.** Par défaut, chaque conteneur a sa propre interface `localhost`. Publier un port relie un port de ta machine à un port du conteneur."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Outil",
+     "Rôle"
+    ],
+    "rows": [
+     [
+      "Docker",
+      "Construire une image, lancer un conteneur"
+     ],
+     [
+      "Compose",
+      "Décrire plusieurs conteneurs, souvent sur une machine"
+     ],
+     [
+      "Kubernetes",
+      "Gérer des conteneurs sur un groupe de machines"
+     ]
+    ]
+   },
+   {
+    "kind": "key",
+    "text": "Un conteneur doit pouvoir être jeté et recréé. Garde ailleurs les données et les secrets."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Docker : cache de construction (en anglais)",
+    "url": "https://docs.docker.com/build/cache/"
+   },
+   {
+    "title": "Docker : volumes (en anglais)",
+    "url": "https://docs.docker.com/engine/storage/volumes/"
+   },
+   {
+    "title": "Kubernetes : vue d'ensemble (fr)",
+    "url": "https://kubernetes.io/fr/docs/concepts/overview/"
+   }
+  ]
+ },
+ "say": "Explique en une minute à un développeur qui n'a jamais utilisé Docker ce qu'un conteneur lui apporte, et ce qu'il ne règle pas.",
+ "sayPoints": [
+  "Le même environnement du poste de travail jusqu'au serveur",
+  "Un processus isolé qui partage le noyau, pas une machine complète",
+  "Une image construite par couches : la même est testée, puis lancée ailleurs",
+  "Il ne règle ni les bugs, ni la sauvegarde des données, ni la sécurité du code"
+ ],
+ "exercises": [
+  {
+   "id": "socle-conteneurs-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle est la différence entre une image et un conteneur ? Que se passe-t-il si tu lances trois conteneurs depuis la même image ?",
+   "answer": "L'image est un modèle en lecture seule : les fichiers du programme et la commande à lancer. Le conteneur est une exécution de cette image, avec un processus et une couche où il peut écrire. Trois conteneurs partagent les couches de l'image, mais chacun a son processus et ses écritures. Modifier un fichier dans l'un ne change ni l'image ni les autres.",
+   "explain": "On peut comparer à une classe et ses objets : un modèle, plusieurs exemplaires indépendants.",
+   "source": "https://docs.docker.com/learn/content/what-is-a-container/#what-an-image-is"
+  },
+  {
+   "id": "socle-conteneurs-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Sur un serveur Linux, pourquoi un conteneur démarre-t-il en général plus vite qu'une machine virtuelle ?",
+   "choices": [
+    "Il garde toute sa mémoire sur le disque entre deux démarrages",
+    "Il embarque son propre noyau, mais dans une version allégée",
+    "Il s'exécute sans isolation, donc sans aucun contrôle à faire",
+    "Il utilise le noyau déjà lancé, sans démarrer un autre système"
+   ],
+   "answer": 3,
+   "explain": "Une machine virtuelle démarre un système complet avec son noyau. Un conteneur est un processus isolé qui partage celui de l'hôte. L'isolation existe donc, mais elle est en général moins forte qu'avec une machine virtuelle.",
+   "source": "https://docs.docker.com/learn/content/what-is-a-container/"
+  },
+  {
+   "id": "socle-conteneurs-03",
+   "type": "fill",
+   "level": 0,
+   "lang": "text",
+   "prompt": "Lance l'API en arrière-plan. Elle écoute sur le port 3000 du conteneur et doit être accessible sur le port 8080 de ta machine. Le volume nommé `donnees` garde ses fichiers.",
+   "code": "docker run ___ --name api ___ 8080:3000 ___ donnees:/var/lib/api mon-api",
+   "blanks": [
+    [
+     "-d",
+     "--detach"
+    ],
+    [
+     "-p",
+     "--publish"
+    ],
+    [
+     "-v",
+     "--volume"
+    ]
+   ],
+   "options": [
+    "-e",
+    "-p",
+    "-it",
+    "-d",
+    "-v",
+    "-w"
+   ],
+   "explain": "`-d` rend la main au terminal. `-p` se lit « machine:conteneur ». `-v` relie un volume à un dossier du conteneur, alors que `-e` définit une variable d'environnement.",
+   "source": "https://docs.docker.com/reference/cli/docker/container/run/"
+  },
+  {
+   "id": "socle-conteneurs-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Une base de données tourne dans un conteneur, sans aucun volume ni montage. Quelle action fait perdre l'accès aux données déjà écrites ?",
+   "choices": [
+    "`docker stop base`, puis `docker start base`",
+    "`docker pause base`, puis `docker unpause base`",
+    "`docker rm -f base`, puis un nouveau `docker run`",
+    "`docker pull` de l'image, puis `docker restart base`"
+   ],
+   "answer": 2,
+   "explain": "La couche d'écriture vit aussi longtemps que le conteneur : l'arrêter ne l'efface pas, le supprimer si. `docker pull` ne touche pas au conteneur existant : pour changer d'image, il faut le supprimer et en recréer un. D'où le volume, à compléter par de vraies sauvegardes.",
+   "source": "https://docs.docker.com/engine/storage/"
+  },
+  {
+   "id": "socle-conteneurs-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Chaque construction de ton image dure 6 minutes, même quand tu changes une seule ligne de code. Comment cherches-tu la cause, et que corriges-tu ?",
+   "answer": "Je lis la sortie du build pour voir quelle étape n'utilise plus le cache. Souvent, tout le code est copié avant l'installation des dépendances : la moindre modification relance l'installation. Je copie d'abord le fichier des dépendances, j'installe, puis je copie le code. J'ajoute aussi un `.dockerignore` pour ne pas envoyer `.git`, les journaux ou les données locales.",
+   "explain": "Le cache est perdu à partir de la première étape modifiée. On place donc tôt ce qui change rarement et tard ce qui change souvent.",
+   "source": "https://docs.docker.com/build/cache/"
+  },
+  {
+   "id": "socle-conteneurs-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Compose lance deux services sur le même réseau : `api` et `base`. La base écoute sur le port 5432. Depuis `api`, la connexion à `localhost:5432` est refusée. Que fais-tu ?",
+   "choices": [
+    "J'utilise l'adresse `base:5432` dans la configuration de l'API",
+    "Je publie le port avec `5432:5432`, et je garde `localhost`",
+    "J'ajoute `depends_on: [base]` à l'API, et je garde `localhost`",
+    "Je remplace `localhost` par `127.0.0.1` dans la configuration"
+   ],
+   "answer": 0,
+   "explain": "Dans le conteneur `api`, `localhost` désigne ce conteneur lui-même. Compose permet de joindre un service par son nom. Publier un port sert à l'accès depuis la machine, et `depends_on` ne concerne que le démarrage des services.",
+   "source": "https://docs.docker.com/compose/how-tos/networking/"
+  },
+  {
+   "id": "socle-conteneurs-07",
+   "type": "bug",
+   "level": 2,
+   "lang": "text",
+   "prompt": "Tu lances cette image avec `docker run -p 8000:8000 rapports`. Le conteneur tourne, sans erreur dans son journal, mais ton navigateur n'obtient rien sur `http://localhost:8000`. Quelle ligne corriges-tu ?",
+   "code": "FROM python:3.14-slim\nWORKDIR /rapports\nCOPY pages/ .\nEXPOSE 8000\nCMD [\"python\", \"-m\", \"http.server\", \"8000\", \"--bind\", \"127.0.0.1\"]",
+   "answer": 5,
+   "fix": "CMD [\"python\", \"-m\", \"http.server\", \"8000\", \"--bind\", \"0.0.0.0\"]",
+   "explain": "Le serveur n'écoute que l'interface locale du conteneur, alors que le trafic du port publié arrive par une autre interface. `0.0.0.0` écoute sur toutes. `EXPOSE` est correct : il documente le port, il ne le publie pas.",
+   "source": "https://docs.docker.com/engine/network/port-publishing/"
+  },
+  {
+   "id": "socle-conteneurs-08",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Voici un extrait de Dockerfile. L'image est ensuite envoyée dans un registre partagé. Le jeton est-il protégé ?",
+   "choices": [
+    "Oui : le fichier est absent de l'image finale, donc illisible",
+    "Non : le fichier reste présent dans la couche créée par `COPY`",
+    "Oui : Docker chiffre les couches avant l'envoi au registre",
+    "Non : `rm` échoue toujours sur un fichier ajouté par `COPY`"
+   ],
+   "answer": 1,
+   "explain": "Chaque instruction qui touche aux fichiers crée une couche. Le `rm` masque le fichier dans une couche suivante, mais l'ancienne reste téléchargeable. Il faut un secret de construction (`RUN --mount=type=secret`) et remplacer le jeton déjà exposé.",
+   "source": "https://docs.docker.com/build/building/secrets/",
+   "code": "COPY jeton.txt /tmp/jeton.txt\nRUN ./telecharger.sh /tmp/jeton.txt\nRUN rm /tmp/jeton.txt",
+   "lang": "text"
+  },
+  {
+   "id": "socle-conteneurs-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Ton équipe de trois personnes a une API et une base, sur un seul serveur. Un collègue propose de passer à Kubernetes. Que réponds-tu ?",
+   "answer": "Kubernetes gère des conteneurs sur plusieurs machines : il relance ceux qui tombent, en ajuste le nombre et déploie une version progressivement. En échange, il faut l'apprendre, le configurer et le surveiller. Avec un seul serveur et deux services, Compose et une politique de redémarrage suffisent sans doute. Je changerais d'avis s'il faut survivre à la perte d'une machine, absorber de fortes variations ou gérer beaucoup de services.",
+   "explain": "On attend un choix argumenté, pas une définition. Pars du besoin, donne le coût, puis dis ce qui te ferait changer d'avis.",
+   "source": "https://kubernetes.io/fr/docs/concepts/overview/"
+  }
+ ]
+}

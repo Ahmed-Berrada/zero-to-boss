@@ -1,0 +1,4 @@
+{
+ "py-listes-dicts-09": "def stock_final(mouvements):\n    totaux = {}\n    for article, quantite in mouvements:\n        totaux[article] = totaux.get(article, 0) + quantite\n    resultat = {}\n    for article, total in totaux.items():\n        if total != 0:\n            resultat[article] = total\n    return resultat\n",
+ "py-listes-dicts-11": "def habitues(journal, seuil):\n    jours = {}\n    for jour, utilisateur in journal:\n        if utilisateur not in jours:\n            jours[utilisateur] = set()\n        jours[utilisateur].add(jour)\n    retenus = []\n    for utilisateur, vus in jours.items():\n        if len(vus) >= seuil:\n            retenus.append(utilisateur)\n    return sorted(retenus, key=lambda u: (-len(jours[u]), u))\n"
+}

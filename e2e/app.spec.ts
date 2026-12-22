@@ -27,7 +27,8 @@ async function importState(page: Page, text: string) {
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(text) })
 }
 
-for (const id of ['algo-complexite', 'py-mutabilite', 'sql-select', 'socle-git', 'itw-star'])
+// ALL=1 plays every station.
+for (const id of process.env.ALL ? skills.map((s) => s.id) : ['algo-complexite', 'py-mutabilite', 'sql-select', 'socle-git', 'itw-star'])
   test(`séance complète : ${id}`, async ({ page }) => {
     test.slow()
     const seen = await playSession(page, id)

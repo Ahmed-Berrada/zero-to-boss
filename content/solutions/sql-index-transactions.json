@@ -1,0 +1,5 @@
+{
+ "sql-index-transactions-07": "DELETE FROM passage\nWHERE badge IS NOT NULL\n  AND id NOT IN (SELECT MIN(id) FROM passage GROUP BY badge, jour);\n\nSELECT id, badge, jour FROM passage ORDER BY id;",
+ "sql-index-transactions-09": "CREATE INDEX acces_releve ON releve (capteur, jour);\n\nEXPLAIN QUERY PLAN\nSELECT valeur FROM releve\nWHERE jour >= '2026-03-01' AND capteur = 'C7';",
+ "sql-index-transactions-10": "BEGIN;\nUPDATE cuve\nSET litres = litres + CASE nom WHEN 'A' THEN -30 ELSE 30 END\nWHERE nom IN ('A', 'B')\n  AND (SELECT litres FROM cuve WHERE nom = 'A') >= 30;\nCOMMIT;\n\nSELECT nom, litres FROM cuve ORDER BY nom;"
+}

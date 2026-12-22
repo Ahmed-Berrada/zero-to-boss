@@ -1,0 +1,377 @@
+{
+ "id": "py-classes",
+ "line": "python",
+ "order": 6,
+ "title": "Classes",
+ "status": "brouillon",
+ "summary": "Tu sauras écrire une petite classe cohérente et justifier ton choix entre héritage, composition et dataclass.",
+ "requires": [
+  "py-fonctions"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une classe regroupe des données et les actions qui les gardent cohérentes. Si tu n'as que des données sans règle, un dictionnaire ou une dataclass suffit. Si tu n'as qu'un calcul, une fonction suffit. Savoir dire **pourquoi** une classe est utile compte plus que la syntaxe."
+   },
+   {
+    "kind": "text",
+    "text": "**Instance ou classe.** Un attribut posé avec `self.nom = ...` appartient à un seul objet. Un attribut écrit dans le corps de la classe est partagé par tous. À la lecture d'un attribut ordinaire, Python regarde d'abord l'objet, puis sa classe, puis les classes parentes."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "class Ticket:\n    prefixe = \"T\"\n\n    def __init__(self, numero):\n        self.numero = numero\n\n    def __repr__(self):\n        return f\"{self.prefixe}{self.numero}\"\n\nclass TicketPrioritaire(Ticket):\n    prefixe = \"P\"\n\nprint([Ticket(4), TicketPrioritaire(5)])",
+    "caption": "Affiche [T4, P5]."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. **1.** `TicketPrioritaire(5)` crée un objet, puis lance `__init__`. La sous-classe n'en a pas : Python prend celui de `Ticket`. **2.** L'objet reçoit `numero = 5`. **3.** Pour afficher la liste, `print` demande le `__repr__` de chaque objet. **4.** `self.prefixe` n'est pas dans l'objet, donc Python lit celui de sa classe : `\"P\"`. Un seul `__repr__` produit deux résultats. Si la sous-classe écrit son propre `__init__`, elle appelle celui du parent avec `super().__init__(...)`."
+   },
+   {
+    "kind": "text",
+    "text": "**Méthodes spéciales.** `len(x)`, `a == b` ou `a + b` appellent `__len__`, `__eq__` et `__add__`. Tu les définis pour que ton objet s'utilise comme un type intégré."
+   },
+   {
+    "kind": "text",
+    "text": "**Dataclass.** `@dataclass` écrit pour toi `__init__`, `__repr__` et `__eq__` à partir des champs annotés. Attention : une classe qui définit `__eq__` sans `__hash__` ne peut plus entrer dans un ensemble. Avec `frozen=True`, on ne peut plus réaffecter les champs, et la dataclass reçoit aussi un `__hash__`."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Question",
+     "Choix"
+    ],
+    "rows": [
+     [
+      "B **est** un A, partout où A est attendu ?",
+      "Héritage"
+     ],
+     [
+      "B **utilise** un A ?",
+      "Composition : A est un attribut de B"
+     ],
+     [
+      "Je veux juste réutiliser trois lignes ?",
+      "Une fonction"
+     ]
+    ]
+   },
+   {
+    "kind": "key",
+    "text": "Une classe se justifie par un état à garder cohérent. Dans le doute, préfère la composition à l'héritage."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Tutoriel Python : classes",
+    "url": "https://docs.python.org/fr/3/tutorial/classes.html"
+   },
+   {
+    "title": "Modèle de données : méthodes spéciales",
+    "url": "https://docs.python.org/fr/3/reference/datamodel.html#special-method-names"
+   },
+   {
+    "title": "Bibliothèque standard : dataclasses",
+    "url": "https://docs.python.org/fr/3/library/dataclasses.html"
+   }
+  ]
+ },
+ "say": "On te demande : « Héritage ou composition ? » Réponds en une minute, avec un exemple de chaque et le risque d'un mauvais choix.",
+ "sayPoints": [
+  "L'héritage exprime « est un », la composition « a un » ou « utilise un »",
+  "L'héritage lie la sous-classe aux détails de la classe parente",
+  "La composition permet de changer ou de simuler une pièce sans toucher au reste",
+  "Un exemple concret pour chaque choix"
+ ],
+ "exercises": [
+  {
+   "id": "py-classes-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Dans une méthode, que désigne `self` ? D'où vient sa valeur quand tu écris `badge.valider()` ?",
+   "explain": "Le nom `self` est une convention, pas un mot-clé. C'est la position de premier paramètre qui compte.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#method-objects",
+   "answer": "`self` désigne l'objet sur lequel la méthode est appelée. Python le passe tout seul en premier argument : si `badge` est un objet de la classe `Badge`, `badge.valider()` revient à écrire `Badge.valider(badge)`."
+  },
+  {
+   "id": "py-classes-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "explain": "`a.unite = \"K\"` crée un attribut sur l'objet `a`, qui masque celui de la classe. La classe et l'objet `b` ne changent pas.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#class-and-instance-variables",
+   "lang": "python",
+   "code": "class Capteur:\n    unite = \"C\"\n\n    def __init__(self, nom):\n        self.nom = nom\n\na = Capteur(\"nord\")\nb = Capteur(\"sud\")\na.unite = \"K\"\nprint(a.unite, b.unite, Capteur.unite)",
+   "answer": "K C C"
+  },
+  {
+   "id": "py-classes-03",
+   "type": "parsons",
+   "level": 0,
+   "prompt": "`Serie(releves)` reçoit au moins un relevé. Elle garde les relevés triés, le plus petit relevé dans `mini`, et l'écart entre le plus grand et le plus petit dans `ecart`. Remets les lignes en ordre.",
+   "explain": "`__init__` prépare un objet cohérent dès sa création. Chaque attribut doit exister avant d'être lu, ce qui impose l'ordre.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#class-objects",
+   "lang": "python",
+   "lines": [
+    "class Serie:",
+    "    def __init__(self, releves):",
+    "        self.releves = sorted(releves)",
+    "        self.mini = self.releves[0]",
+    "        self.ecart = self.releves[-1] - self.mini"
+   ],
+   "distractors": [
+    "    def __init__(releves):",
+    "        releves = sorted(self.releves)"
+   ],
+   "check": [
+    {
+     "call": "Serie([7, 2, 9]).releves",
+     "expected": "[2, 7, 9]"
+    },
+    {
+     "call": "Serie([7, 2, 9]).mini",
+     "expected": "2"
+    },
+    {
+     "call": "Serie([7, 2, 9]).ecart",
+     "expected": "7"
+    },
+    {
+     "call": "Serie([4]).ecart",
+     "expected": "0"
+    }
+   ]
+  },
+  {
+   "id": "py-classes-04",
+   "type": "bug",
+   "level": 1,
+   "prompt": "`AlerteUrgente(\"fuite\", \"Lina\").ajouter(\"vu\")` échoue avec une `AttributeError`. Trouve la ligne fautive et corrige-la.",
+   "explain": "La sous-classe redéfinit `__init__` et recopie une partie du travail du parent : `notes` n'est jamais créé. Appeler `super().__init__` délègue tout au parent, même s'il évolue.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#inheritance",
+   "lang": "python",
+   "code": "class Alerte:\n    def __init__(self, sujet):\n        self.sujet = sujet\n        self.notes = []\n\n    def ajouter(self, note):\n        self.notes.append(note)\n        return len(self.notes)\n\nclass AlerteUrgente(Alerte):\n    def __init__(self, sujet, responsable):\n        self.sujet = sujet\n        self.responsable = responsable",
+   "answer": 12,
+   "fix": "        super().__init__(sujet)",
+   "check": [
+    {
+     "call": "AlerteUrgente(\"fuite\", \"Lina\").ajouter(\"vu\")",
+     "expected": "1"
+    },
+    {
+     "call": "AlerteUrgente(\"fuite\", \"Lina\").sujet",
+     "expected": "\"fuite\""
+    },
+    {
+     "call": "AlerteUrgente(\"fuite\", \"Lina\").responsable",
+     "expected": "\"Lina\""
+    }
+   ]
+  },
+  {
+   "id": "py-classes-05",
+   "type": "fill",
+   "level": 1,
+   "prompt": "On veut écrire `len(ligne)` pour le nombre d'arrêts et `\"Gare\" in ligne` pour savoir si un arrêt est desservi. Complète les deux noms de méthodes.",
+   "explain": "La syntaxe de Python repose sur des méthodes au nom fixé. `len(x)` cherche `__len__` et `in` cherche d'abord `__contains__`. Un nom inventé comme `__size__` n'est jamais appelé.",
+   "source": "https://docs.python.org/fr/3/reference/datamodel.html#emulating-container-types",
+   "lang": "python",
+   "code": "class Ligne:\n    def __init__(self, arrets):\n        self.arrets = list(arrets)\n\n    def ___(self):\n        return len(self.arrets)\n\n    def ___(self, arret):\n        return arret in self.arrets",
+   "blanks": [
+    [
+     "__len__"
+    ],
+    [
+     "__contains__"
+    ]
+   ],
+   "options": [
+    "__size__",
+    "__contains__",
+    "__iter__",
+    "__len__"
+   ],
+   "check": [
+    {
+     "call": "len(Ligne([\"Gare\", \"Port\"]))",
+     "expected": "2"
+    },
+    {
+     "call": "\"Gare\" in Ligne([\"Gare\", \"Port\"])",
+     "expected": "True"
+    },
+    {
+     "call": "\"Parc\" in Ligne([\"Gare\", \"Port\"])",
+     "expected": "False"
+    }
+   ]
+  },
+  {
+   "id": "py-classes-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Quelle affirmation est vraie ?",
+   "explain": "`@dataclass` écrit un `__eq__` qui compare les champs. Une classe qui définit l'égalité sans hachage devient non hachable, car deux objets égaux doivent avoir le même hachage. Ici, `@dataclass(frozen=True)` ajoute un `__hash__` calculé sur les champs.",
+   "source": "https://docs.python.org/fr/3/library/dataclasses.html#dataclasses.dataclass",
+   "lang": "python",
+   "code": "from dataclasses import dataclass\n\n@dataclass\nclass Position:\n    x: int\n    y: int\n\na = Position(1, 2)\nb = Position(1, 2)",
+   "choices": [
+    "`a == b` vaut `False`, car ce sont deux objets distincts en mémoire.",
+    "`a == b` vaut `True`, et `{a, b}` contient un seul élément.",
+    "`a == b` vaut `True`, et `{a, b}` contient deux éléments.",
+    "`a == b` vaut `True`, mais `{a, b}` lève une `TypeError`."
+   ],
+   "answer": 3
+  },
+  {
+   "id": "py-classes-07",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "explain": "`self` reste l'objet de départ. Même depuis une méthode écrite dans le parent, `self.contenu()` cherche d'abord dans la classe réelle de l'objet.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#inheritance",
+   "lang": "python",
+   "code": "class Message:\n    def rendre(self):\n        return \"<\" + self.contenu() + \">\"\n\n    def contenu(self):\n        return \"info\"\n\nclass Rappel(Message):\n    def contenu(self):\n        return \"encore \" + super().contenu()\n\nprint(Message().rendre())\nprint(Rappel().rendre())",
+   "answer": "<info>\n<encore info>"
+  },
+  {
+   "id": "py-classes-08",
+   "type": "code",
+   "level": 1,
+   "prompt": "Écris une classe `Parking`, créée avec `Parking(capacite)`.\n\n`entrer(plaque)` renvoie `True` si le véhicule entre, et `False` si le parking est plein ou si cette plaque est déjà à l'intérieur. `sortir(plaque)` renvoie `True` si le véhicule était là, sinon `False`. `libres()` renvoie le nombre de places libres. Un refus ne change rien. La capacité peut être 0. Deux parkings sont indépendants.",
+   "explain": "L'état est créé dans `__init__`, donc chaque parking a le sien. Un ensemble de plaques suffit : le nombre de places libres se calcule, ce qui évite deux informations qui se contredisent.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#class-and-instance-variables",
+   "starter": "class Parking:\n    def __init__(self, capacite):\n        ...\n\n    def entrer(self, plaque):\n        ...\n\n    def sortir(self, plaque):\n        ...\n\n    def libres(self):\n        ...",
+   "tests": [
+    {
+     "call": "(lambda p: [p.entrer(\"AA\"), p.entrer(\"BB\"), p.libres()])(Parking(3))",
+     "expected": "[True, True, 1]"
+    },
+    {
+     "call": "(lambda p: [p.entrer(\"AA\"), p.entrer(\"BB\"), p.libres()])(Parking(1))",
+     "expected": "[True, False, 0]"
+    },
+    {
+     "call": "(lambda p: [p.entrer(\"AA\"), p.entrer(\"AA\"), p.libres()])(Parking(3))",
+     "expected": "[True, False, 2]"
+    },
+    {
+     "call": "(lambda p: [p.sortir(\"AA\"), p.libres()])(Parking(2))",
+     "expected": "[False, 2]"
+    },
+    {
+     "call": "(lambda p: [p.entrer(\"AA\"), p.sortir(\"AA\"), p.sortir(\"AA\"), p.entrer(\"AA\"), p.libres()])(Parking(1))",
+     "expected": "[True, True, False, True, 0]"
+    },
+    {
+     "call": "(lambda p: [p.entrer(\"AA\"), p.entrer(\"BB\"), p.sortir(\"BB\"), p.sortir(\"AA\"), p.libres()])(Parking(1))",
+     "expected": "[True, False, False, True, 1]"
+    },
+    {
+     "call": "(lambda p: [p.entrer(\"AA\"), p.libres()])(Parking(0))",
+     "expected": "[False, 0]"
+    },
+    {
+     "call": "(lambda p, q: [p.entrer(\"AA\"), q.entrer(\"AA\"), p.libres(), q.libres()])(Parking(1), Parking(5))",
+     "expected": "[True, True, 0, 4]"
+    }
+   ]
+  },
+  {
+   "id": "py-classes-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Une classe `Rapport` doit envoyer des e-mails. Un collègue propose `class Rapport(ClientMail)`. Que réponds-tu, et que proposes-tu ?",
+   "explain": "L'héritage promet qu'un rapport peut remplacer un client mail partout, ce qui est faux ici. La composition garde les deux rôles séparés.",
+   "source": "https://docs.python.org/fr/3/tutorial/classes.html#inheritance",
+   "answer": "Un rapport n'est pas un client mail, il en utilise un. Avec l'héritage, il exposerait toutes les méthodes du client et dépendrait de ses détails. Je préfère la composition : passer le client à `__init__` et le garder dans un attribut. On peut alors changer de client ou en donner un faux dans les tests."
+  },
+  {
+   "id": "py-classes-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "`Recents` est une liste dont la méthode `append` garde au plus 3 éléments : si elle est pleine, elle retire d'abord le plus ancien. `append` renvoie ensuite la taille. Remets les lignes en ordre.",
+   "explain": "`super().append` appelle la version de `list`. Avec `self.append`, la méthode s'appellerait elle-même sans fin. En vrai projet, une classe qui contient une liste serait plus sûre : `extend` et `insert` contournent ici la limite.",
+   "source": "https://docs.python.org/fr/3/library/functions.html#super",
+   "lang": "python",
+   "lines": [
+    "class Recents(list):",
+    "    def append(self, element):",
+    "        if len(self) == 3:",
+    "            self.pop(0)",
+    "        super().append(element)",
+    "        return len(self)"
+   ],
+   "distractors": [
+    "        self.append(element)",
+    "            self.pop()"
+   ],
+   "check": [
+    {
+     "call": "(lambda r: [r.append(x) for x in 'abcde'])(Recents())",
+     "expected": "[1, 2, 3, 3, 3]"
+    },
+    {
+     "call": "(lambda r: ([r.append(x) for x in 'abcde'], list(r))[1])(Recents())",
+     "expected": "['c', 'd', 'e']"
+    },
+    {
+     "call": "(lambda r: (r.append(1), list(r)))(Recents())",
+     "expected": "(1, [1])"
+    }
+   ]
+  },
+  {
+   "id": "py-classes-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Écris une classe `Duree`, créée avec `Duree(minutes)`, où `minutes` est un entier positif ou nul. On doit pouvoir l'utiliser comme une valeur ordinaire :\n\n- `Duree(75) + Duree(50)` renvoie une nouvelle `Duree` de 125 minutes, sans modifier les deux autres ;\n- deux durées sont égales si elles ont le même nombre de minutes, et une durée n'est jamais égale à un objet d'un autre type ;\n- deux durées égales comptent pour une seule dans un ensemble ;\n- `sorted` range une liste de durées de la plus courte à la plus longue ;\n- `str(Duree(125))` renvoie `\"2h05\"` et `str(Duree(0))` renvoie `\"0h00\"`.",
+   "explain": "Chaque opération passe par une méthode spéciale. `__eq__` et `__hash__` s'appuient sur la même donnée. `__add__` crée un nouvel objet, comme pour les nombres. Une dataclass gelée et ordonnée évite d'en écrire une bonne partie.",
+   "source": "https://docs.python.org/fr/3/reference/datamodel.html#object.__hash__",
+   "starter": "class Duree:\n    def __init__(self, minutes):\n        self.minutes = minutes",
+   "tests": [
+    {
+     "call": "str(Duree(125))",
+     "expected": "'2h05'"
+    },
+    {
+     "call": "Duree(75) + Duree(50) == Duree(125)",
+     "expected": "True"
+    },
+    {
+     "call": "Duree(60) == 60",
+     "expected": "False"
+    },
+    {
+     "call": "len({Duree(30), Duree(30), Duree(45)})",
+     "expected": "2"
+    },
+    {
+     "call": "[str(d) for d in sorted([Duree(90), Duree(5), Duree(60)])]",
+     "expected": "['0h05', '1h00', '1h30']"
+    },
+    {
+     "call": "str(Duree(0))",
+     "expected": "'0h00'"
+    },
+    {
+     "call": "(lambda a, b: (str(a + b), str(a), str(b)))(Duree(59), Duree(1))",
+     "expected": "('1h00', '0h59', '0h01')"
+    },
+    {
+     "call": "Duree(10) == Duree(11)",
+     "expected": "False"
+    },
+    {
+     "call": "Duree(60) == type(\"Autre\", (), {\"minutes\": 60})()",
+     "expected": "False"
+    },
+    {
+     "call": "str(Duree(1500))",
+     "expected": "'25h00'"
+    }
+   ]
+  }
+ ]
+}

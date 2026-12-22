@@ -1,0 +1,226 @@
+{
+ "id": "socle-stats",
+ "line": "socle",
+ "order": 8,
+ "title": "Statistiques",
+ "status": "brouillon",
+ "summary": "Tu sauras résumer des données sans tromper, lire un résultat de test et repérer une conclusion trop rapide.",
+ "requires": [],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une statistique résume des données, donc elle en cache une partie. En entretien, on ne te demande pas de démontrer des formules : on vérifie que tu sais ce qu'un chiffre **permet de dire**, et ce qu'il ne permet pas."
+   },
+   {
+    "kind": "text",
+    "text": "**Centre et dispersion.** La moyenne utilise toutes les valeurs : une valeur extrême la déplace. La médiane coupe les valeurs triées en deux : elle résiste mieux. L'écart-type dit si les valeurs restent près de la moyenne ou s'en éloignent."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "from statistics import mean, median, pstdev\n\nattentes = [4, 5, 5, 6, 30]        # minutes, au guichet\nprint(mean(attentes))              # 10\nprint(median(attentes))            # 5\nprint(round(pstdev(attentes), 1))  # 10.0\n\nsans = [4, 5, 5, 6]                # sans l'incident\nprint(mean(sans), round(pstdev(sans), 1))  # 5 0.7",
+    "caption": "Une seule attente de 30 minutes double la moyenne. La médiane ne bouge pas. `pstdev` traite la liste comme complète ; pour un échantillon, prends `stdev`."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. **1.** « 10 minutes en moyenne » : personne n'a attendu 10 minutes. **2.** La médiane décrit mieux une attente habituelle : 5 minutes. **3.** L'écart-type, grand par rapport à la moyenne, signale une forte dispersion. **4.** Faut-il supprimer le 30 ? Pas d'office. Erreur de saisie : oui. Vrai incident : on le garde et on l'explique."
+   },
+   {
+    "kind": "text",
+    "text": "**De l'échantillon au public.** On observe rarement tout le monde. Un grand échantillon réduit le hasard, pas le **biais** : si on interroge les mauvaises personnes, en interroger plus ne corrige rien."
+   },
+   {
+    "kind": "text",
+    "text": "**Test statistique.** On suppose d'abord qu'il n'y a aucun effet. La valeur p dit à quel point un écart au moins aussi grand serait rare sous cette hypothèse. Petite, elle indique des données qui cadrent mal avec cette hypothèse. Elle ne dit pas si l'effet est grand ou utile."
+   },
+   {
+    "kind": "text",
+    "text": "**Corrélation.** Deux choses varient ensemble : l'une peut causer l'autre, l'inverse aussi, ou une troisième cause les deux. Un tirage au sort entre deux groupes aide à trancher."
+   },
+   {
+    "kind": "key",
+    "text": "Devant un chiffre, demande : calculé sur qui, avec quelle dispersion, et comparé à quoi ?"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Bibliothèque standard : statistics",
+    "url": "https://docs.python.org/fr/3/library/statistics.html"
+   },
+   {
+    "title": "Mesures de centre (manuel libre, en anglais)",
+    "url": "https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data"
+   },
+   {
+    "title": "Lire une valeur p (manuel libre, en anglais)",
+    "url": "https://openstax.org/books/introductory-statistics-2e/pages/9-4-rare-events-the-sample-decision-and-conclusion"
+   }
+  ]
+ },
+ "say": "Une page de paiement modifiée affiche plus d'achats que l'ancienne. Explique en une minute comment tu vérifies que le changement en est la cause.",
+ "sayPoints": [
+  "Répartir les visiteurs au hasard entre les deux pages, sur la même période",
+  "Fixer à l'avance la mesure et la taille de l'échantillon",
+  "Lire l'écart et son incertitude, pas seulement la valeur p",
+  "Distinguer un effet réel d'un effet utile"
+ ],
+ "exercises": [
+  {
+   "id": "socle-stats-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quand préfères-tu la médiane à la moyenne ? Donne un exemple et une limite de la médiane.",
+   "explain": "Le choix dépend de la question. Pour décrire un cas habituel, la médiane résiste aux extrêmes ; pour un total, il faut la moyenne.",
+   "source": "https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data",
+   "answer": "Quand quelques valeurs extrêmes tirent la moyenne, comme pour des salaires ou des temps de réponse. La médiane décrit alors mieux le cas habituel. Sa limite : elle ne montre pas ces extrêmes et ne permet pas de retrouver un total. Pour prévoir un budget, j'utilise la moyenne. Souvent, je donne les deux."
+  },
+  {
+   "id": "socle-stats-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Deux lignes de bus ont un trajet moyen de 20 minutes. L'écart-type est de 1 minute pour la ligne A, de 7 minutes pour la ligne B. Que peux-tu en conclure ?",
+   "explain": "L'écart-type mesure la dispersion autour de la moyenne. Il ne change pas la moyenne et ne dit pas, seul, d'où viennent les écarts.",
+   "source": "https://openstax.org/books/introductory-statistics-2e/pages/2-7-measures-of-the-spread-of-the-data",
+   "choices": [
+    "La ligne B est plus lente : ses trajets durent en moyenne 27 minutes.",
+    "Les trajets de B varient plus : il faut prévoir plus de marge pour arriver à l'heure.",
+    "La ligne B contient une erreur de mesure, car un écart-type doit rester proche de 1.",
+    "Aucun trajet de A ne dépasse 21 minutes, puisque l'écart-type est de 1."
+   ],
+   "answer": 1
+  },
+  {
+   "id": "socle-stats-03",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Un test donne une valeur p de 0,03. Explique ce résultat à une collègue qui ne fait pas de statistiques. Que ne dit-il pas ?",
+   "explain": "L'erreur classique est de lire 0,03 comme la probabilité que l'effet soit dû au hasard. La valeur p part justement de l'idée qu'il n'y a pas d'effet.",
+   "source": "https://openstax.org/books/introductory-statistics-2e/pages/9-4-rare-events-the-sample-decision-and-conclusion",
+   "answer": "S'il n'y avait en réalité aucun effet, on verrait un écart au moins aussi grand environ 3 fois sur 100. Nos données cadrent donc mal avec l'idée qu'il n'y a pas d'effet. Cela ne veut pas dire qu'il y a 97 % de chances que l'effet existe. Cela ne dit pas non plus que l'effet est grand ou utile : je regarde aussi l'écart mesuré et son intervalle de confiance."
+  },
+  {
+   "id": "socle-stats-04",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Complète `mediane`. La liste reçue n'est pas vide et n'est pas forcément triée. La fonction doit marcher pour un nombre pair ou impair de valeurs.",
+   "explain": "Le milieu n'a de sens que sur des valeurs triées. `valeurs.sort()` trie sur place et renvoie `None`. Un effectif impair a une valeur centrale ; un effectif pair en a deux, dont on fait la moyenne.",
+   "source": "https://docs.python.org/fr/3/library/statistics.html#statistics.median",
+   "lang": "python",
+   "code": "def mediane(valeurs):\n    ordre = ___\n    milieu = len(ordre) // 2\n    if len(ordre) % 2 == ___:\n        return ordre[milieu]\n    return (ordre[milieu - 1] + ordre[milieu]) / 2",
+   "blanks": [
+    [
+     "sorted(valeurs)"
+    ],
+    [
+     "1"
+    ]
+   ],
+   "options": [
+    "valeurs.sort()",
+    "0",
+    "sorted(valeurs)",
+    "list(valeurs)",
+    "1"
+   ],
+   "check": [
+    {
+     "call": "mediane([9, 1, 4])",
+     "expected": "4"
+    },
+    {
+     "call": "mediane([8, 1, 3, 100])",
+     "expected": "5.5"
+    },
+    {
+     "call": "mediane([7])",
+     "expected": "7"
+    },
+    {
+     "call": "mediane([2, 2, 9, 2, 1])",
+     "expected": "2"
+    }
+   ]
+  },
+  {
+   "id": "socle-stats-05",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Les personnes qui activent les rappels reviennent deux fois plus sur une application de lecture. L'équipe veut activer les rappels pour tout le monde afin de doubler les retours. Que réponds-tu ?",
+   "explain": "Celles qui activent les rappels étaient peut-être déjà plus motivées. Un tirage au sort rend les deux groupes comparables ; l'écart restant peut alors être attribué aux rappels.",
+   "source": "https://openstax.org/books/introductory-statistics-2e/pages/1-4-experimental-design-and-ethics",
+   "choices": [
+    "D'accord : un facteur deux est trop grand pour venir d'autre chose que des rappels.",
+    "D'accord, si l'on retrouve la même corrélation sur une période plus longue.",
+    "Non : une corrélation prouve que ce sont les retours qui font activer les rappels.",
+    "Pas encore : ces personnes sont peut-être plus motivées. Testons avec un tirage au sort."
+   ],
+   "answer": 3
+  },
+  {
+   "id": "socle-stats-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Une boutique envoie son enquête juste après la livraison : 94 % de satisfaits sur 50 000 réponses. Elle en conclut que 94 % de ses visiteurs sont satisfaits. Quel est le principal problème ?",
+   "explain": "Les visiteurs partis sans acheter ne sont jamais interrogés. La taille de l'échantillon réduit le hasard, mais ne répare pas une mauvaise sélection.",
+   "source": "https://openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling",
+   "choices": [
+    "L'enquête ignore ceux qui n'ont pas acheté, et plus de réponses n'y changerait rien.",
+    "L'échantillon est trop petit : il faudrait interroger au moins la moitié des visiteurs.",
+    "Un pourcentage ne se calcule pas sur des avis, qui ne sont pas des nombres.",
+    "Rien de sérieux : avec 50 000 réponses, les biais finissent par se compenser."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "socle-stats-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Chaque groupe est un couple `(moyenne, effectif)`. `moyenne_globale` doit renvoyer la moyenne de toutes les personnes réunies, mais elle renvoie un résultat bien trop grand. Trouve la ligne fautive et corrige-la.",
+   "explain": "On divise une somme par le nombre de personnes, pas par le nombre de groupes. Et faire la moyenne simple des moyennes donnerait autant de poids à un petit groupe qu'à un grand.",
+   "source": "https://docs.python.org/fr/3/library/statistics.html#statistics.fmean",
+   "lang": "python",
+   "code": "def moyenne_globale(groupes):\n    total = 0\n    for moyenne, effectif in groupes:\n        total += moyenne * effectif\n    return total / len(groupes)",
+   "answer": 5,
+   "fix": "    return total / sum(effectif for _, effectif in groupes)",
+   "check": [
+    {
+     "call": "moyenne_globale([(10, 90), (20, 10)])",
+     "expected": "11.0"
+    },
+    {
+     "call": "moyenne_globale([(12, 5)])",
+     "expected": "12.0"
+    },
+    {
+     "call": "moyenne_globale([(8, 2), (14, 2)])",
+     "expected": "11.0"
+    }
+   ]
+  },
+  {
+   "id": "socle-stats-08",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Dans une usine, 1 % des pièces ont un défaut. Une caméra signale 90 % des pièces défectueuses, mais aussi 10 % des bonnes. Une pièce est signalée. Quelle est la probabilité qu'elle ait vraiment un défaut ?",
+   "explain": "Sur 10 000 pièces : 100 ont un défaut, 90 sont signalées. Parmi les 9 900 bonnes, 990 le sont aussi. Donc 90 / 1 080, soit environ 8 %. Quand le cas est rare, les fausses alertes dominent.",
+   "source": "https://openstax.org/books/introductory-statistics-2e/pages/3-1-terminology",
+   "choices": [
+    "Environ 90 %, car la caméra repère 9 défauts sur 10.",
+    "Environ 80 %, soit 90 % moins les 10 % d'erreurs.",
+    "Environ 8 %, car les bonnes pièces sont bien plus nombreuses.",
+    "Environ 1 %, car le signal ne change pas la part de défauts."
+   ],
+   "answer": 2
+  },
+  {
+   "id": "socle-stats-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Une équipe compare deux pages. Elle regarde la valeur p chaque matin et arrête le test dès qu'elle passe sous 0,05. Quel est le problème, et que proposes-tu ?",
+   "explain": "Chaque regard donne une nouvelle chance au hasard de passer sous le seuil. Sans correction, le risque réel de fausse découverte dépasse largement 5 %.",
+   "source": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
+   "answer": "En regardant souvent et en s'arrêtant au bon moment, on augmente le risque de prendre un hasard pour un effet. Le seuil de 5 % vaut pour une seule lecture, prévue à l'avance. Je fixerais avant le test le plus petit écart utile, la taille d'échantillon et la durée, puis je conclurais à la fin. S'il faut vraiment s'arrêter plus tôt, on prend une méthode prévue pour des lectures répétées."
+  }
+ ]
+}

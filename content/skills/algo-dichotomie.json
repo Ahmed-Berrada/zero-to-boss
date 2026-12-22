@@ -1,0 +1,385 @@
+{
+ "id": "algo-dichotomie",
+ "line": "algo",
+ "order": 7,
+ "title": "Dichotomie",
+ "status": "brouillon",
+ "summary": "Tu sauras chercher en coupant l'espace en deux, sans te tromper d'une case.",
+ "requires": [
+  "algo-tri"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Pour trouver un mot dans un dictionnaire papier, tu l'ouvres au milieu et tu élimines une moitié. La **dichotomie** fait pareil : chaque question divise par deux ce qui reste. Avec un million d'éléments, une vingtaine de questions suffit, soit O(log n)."
+   },
+   {
+    "kind": "text",
+    "text": "La condition n'est pas seulement « la liste est triée ». Il faut une question dont la réponse **bascule une seule fois** : non, non, non, oui, oui. On cherche l'endroit du basculement."
+   },
+   {
+    "kind": "text",
+    "text": "Exemple résolu : trouver le premier indice dont la valeur est au moins `seuil`. On choisit l'intervalle `[debut, fin[`, où `fin` est exclu. **Invariant** : tout ce qui est avant `debut` est trop petit, tout ce qui est à partir de `fin` convient."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def premier_au_moins(valeurs, seuil):\n    debut, fin = 0, len(valeurs)\n    while debut < fin:\n        milieu = (debut + fin) // 2\n        if valeurs[milieu] >= seuil:\n            fin = milieu          # milieu convient, il reste candidat\n        else:\n            debut = milieu + 1    # milieu est exclu\n    return debut\n\nprint(premier_au_moins([2, 5, 5, 9, 12], 5))  # 1",
+    "caption": "Si aucune valeur ne convient, le résultat est len(valeurs) : c'est la position d'insertion."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "debut",
+     "fin",
+     "milieu",
+     "Valeur",
+     "Décision"
+    ],
+    "rows": [
+     [
+      "0",
+      "5",
+      "2",
+      "5",
+      "convient, fin = 2"
+     ],
+     [
+      "0",
+      "2",
+      "1",
+      "5",
+      "convient, fin = 1"
+     ],
+     [
+      "0",
+      "1",
+      "0",
+      "2",
+      "trop petit, debut = 1"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "À la fin, `debut == fin` : il ne reste aucun doute, c'est la frontière. Remarque qu'on ne s'arrête pas au premier `5` rencontré. C'est ce qui donne la première occurrence, même avec des doublons."
+   },
+   {
+    "kind": "text",
+    "text": "En Python, `bisect_left` fait ce travail et `bisect_right` donne la position après les valeurs égales. En entretien, propose le module, puis sois prêt à écrire la boucle."
+   },
+   {
+    "kind": "key",
+    "text": "Écris l'invariant avant la boucle. Il dicte la condition d'arrêt et les `+ 1`. L'intervalle doit rétrécir à chaque tour."
+   }
+  ],
+  "sources": [
+   {
+    "title": "bisect, documentation Python",
+    "url": "https://docs.python.org/fr/3/library/bisect.html"
+   },
+   {
+    "title": "Recherche dichotomique, Wikipédia",
+    "url": "https://fr.wikipedia.org/wiki/Recherche_dichotomique"
+   },
+   {
+    "title": "Binary search, cp-algorithms (en anglais)",
+    "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+   }
+  ]
+ },
+ "say": "Explique en une minute comment fonctionne une recherche dichotomique et ce qui la rend correcte.",
+ "sayPoints": [
+  "Une question qui bascule une seule fois, par exemple grâce à une liste triée",
+  "On élimine la moitié à chaque étape, d'où O(log n)",
+  "L'invariant : ce qu'on sait à gauche et à droite de l'intervalle",
+  "L'intervalle doit rétrécir à chaque tour, sinon boucle infinie",
+  "Le cas des doublons ou de la valeur absente"
+ ],
+ "exercises": [
+  {
+   "id": "algo-dichotomie-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle condition faut-il pour utiliser une recherche dichotomique dans une liste ? Combien de comparaisons environ pour un million d'éléments ?",
+   "explain": "Sans ordre, comparer au milieu n'apprend rien sur les autres éléments. Il faut aussi un accès direct au milieu, ce qu'offre une liste Python.",
+   "source": "https://fr.wikipedia.org/wiki/Recherche_dichotomique",
+   "answer": "La liste doit être triée selon le critère cherché, pour qu'une comparaison élimine une moitié. Il faut environ 20 comparaisons, car 2 puissance 20 vaut un peu plus d'un million. Le coût est O(log n)."
+  },
+  {
+   "id": "algo-dichotomie-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce code ?",
+   "explain": "Le premier milieu est l'indice 3, trop petit. On cherche alors entre les indices 4 et 6, dont le milieu est 5 : trouvé en deux essais.",
+   "source": "https://fr.wikipedia.org/wiki/Recherche_dichotomique",
+   "lang": "python",
+   "code": "capteurs = [3, 8, 12, 17, 21, 30, 42]\ngauche, droite = 0, len(capteurs) - 1\nwhile gauche <= droite:\n    milieu = (gauche + droite) // 2\n    print(capteurs[milieu])\n    if capteurs[milieu] == 30:\n        break\n    if capteurs[milieu] < 30:\n        gauche = milieu + 1\n    else:\n        droite = milieu - 1",
+   "answer": "17\n30"
+  },
+  {
+   "id": "algo-dichotomie-03",
+   "type": "parsons",
+   "level": 0,
+   "prompt": "Un journal contient des `\"ok\"`, puis uniquement des `\"ko\"` à partir d'une panne. Remets les lignes dans l'ordre : `nombre_ok(etats)` renvoie le nombre de `\"ok\"`. Ici, le `if` et le `else` tiennent chacun sur une ligne.",
+   "explain": "Un `ok` au milieu est exclu de la recherche, d'où `milieu + 1`. Un `ko` peut être le premier : il reste candidat, d'où `fin = milieu`. La frontière est aussi le nombre de `ok`.",
+   "source": "https://cp-algorithms.com/num_methods/binary_search.html",
+   "lang": "python",
+   "lines": [
+    "def nombre_ok(etats):",
+    "    debut, fin = 0, len(etats)",
+    "    while debut < fin:",
+    "        milieu = (debut + fin) // 2",
+    "        if etats[milieu] == \"ok\": debut = milieu + 1",
+    "        else: fin = milieu",
+    "    return debut"
+   ],
+   "distractors": [
+    "        if etats[milieu] == \"ok\": debut = milieu",
+    "        else: fin = milieu - 1"
+   ],
+   "check": [
+    {
+     "call": "[nombre_ok(['ok', 'ok', 'ko', 'ko', 'ko']), nombre_ok(['ko', 'ko']), nombre_ok(['ok', 'ok', 'ok']), nombre_ok([]), nombre_ok(['ok']), nombre_ok(['ok', 'ko', 'ko', 'ko', 'ko', 'ko'])]",
+     "expected": "[2, 0, 3, 0, 1, 1]"
+    }
+   ]
+  },
+  {
+   "id": "algo-dichotomie-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Tu reçois une liste non triée de 50 000 identifiants. Tu dois savoir, une seule fois, si l'un d'eux est présent. Quelle est la meilleure réponse ?",
+   "explain": "Trier coûte O(n log n), alors qu'un parcours coûte O(n). Le tri ou le `set` se rentabilisent quand on fait beaucoup de recherches. Construire un `set` coûte O(n), pas O(1).",
+   "source": "https://fr.wikipedia.org/wiki/Recherche_dichotomique",
+   "choices": [
+    "Trier puis chercher par dichotomie, car la recherche en O(log n) domine le coût total.",
+    "Chercher par dichotomie sans trier, car l'égalité se teste dans n'importe quel ordre.",
+    "Construire un `set` puis tester, car la construction se fait en temps constant.",
+    "Parcourir la liste, car trier coûterait plus cher que cette unique recherche."
+   ],
+   "answer": 3
+  },
+  {
+   "id": "algo-dichotomie-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce code ?",
+   "explain": "`bisect_left` se place avant les valeurs égales et `bisect_right` après. La différence donne le nombre d'occurrences : 3 pour 12. Pour 13, absent, les deux positions sont identiques.",
+   "source": "https://docs.python.org/fr/3/library/bisect.html",
+   "lang": "python",
+   "code": "from bisect import bisect_left, bisect_right\n\nages = [10, 12, 12, 12, 15]\nprint(bisect_left(ages, 12), bisect_right(ages, 12))\nprint(bisect_left(ages, 13), bisect_right(ages, 13))",
+   "answer": "1 4\n4 4"
+  },
+  {
+   "id": "algo-dichotomie-06",
+   "type": "bug",
+   "level": 1,
+   "prompt": "`indice_de(valeurs, cible)` cherche `cible` dans une liste triée sans doublon et renvoie son indice, ou `-1`. Une ligne est fausse. Trouve-la et corrige-la.",
+   "explain": "Ici, `droite` est inclus dans l'intervalle. Quand `gauche == droite`, il reste un élément à examiner : il faut entrer dans la boucle. Avec un intervalle à fin exclue, `<` serait juste.",
+   "source": "https://fr.wikipedia.org/wiki/Recherche_dichotomique",
+   "lang": "python",
+   "code": "def indice_de(valeurs, cible):\n    gauche = 0\n    droite = len(valeurs) - 1\n    while gauche < droite:\n        milieu = (gauche + droite) // 2\n        if valeurs[milieu] == cible:\n            return milieu\n        if valeurs[milieu] < cible:\n            gauche = milieu + 1\n        else:\n            droite = milieu - 1\n    return -1  # plus aucun candidat",
+   "answer": 4,
+   "fix": "    while gauche <= droite:",
+   "check": [
+    {
+     "call": "indice_de([4], 4)",
+     "expected": "0"
+    },
+    {
+     "call": "indice_de([1, 3, 6], 6)",
+     "expected": "2"
+    },
+    {
+     "call": "indice_de([1, 3, 6], 3)",
+     "expected": "1"
+    },
+    {
+     "call": "indice_de([], 3)",
+     "expected": "-1"
+    },
+    {
+     "call": "indice_de([1, 3, 6], 5)",
+     "expected": "-1"
+    },
+    {
+     "call": "indice_de([1, 3], 1)",
+     "expected": "0"
+    }
+   ]
+  },
+  {
+   "id": "algo-dichotomie-07",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Qu'est-ce que l'invariant d'une recherche dichotomique ? À quoi te sert-il quand tu écris le code ?",
+   "explain": "La plupart des erreurs viennent d'un mélange entre deux conventions, fin incluse et fin exclue. Choisir une phrase et s'y tenir évite de corriger au hasard.",
+   "source": "https://cp-algorithms.com/num_methods/binary_search.html",
+   "answer": "C'est une phrase vraie avant et après chaque tour. Par exemple : tout ce qui est avant `debut` est trop petit, tout ce qui est à partir de `fin` convient. Elle dit si `milieu` est exclu ou reste candidat, donc s'il faut un `+ 1`, quand s'arrêter et quoi renvoyer."
+  },
+  {
+   "id": "algo-dichotomie-08",
+   "type": "fill",
+   "level": 1,
+   "prompt": "`dates` contient, triés et sans doublon, les jours où un tarif a changé. Complète `tarif_actif(dates, jour)`, qui renvoie l'indice du dernier changement survenu au plus tard à la date `jour`, ou `-1` s'il n'y en a aucun.",
+   "explain": "La boucle trouve le premier changement situé après `jour`. Celui qui s'applique est juste avant, d'où le `- 1`. Le `<=` inclut un changement survenu le jour même.",
+   "source": "https://docs.python.org/fr/3/library/bisect.html#searching-sorted-lists",
+   "lang": "python",
+   "code": "def tarif_actif(dates, jour):\n    debut, fin = 0, len(dates)\n    while debut < fin:\n        milieu = (debut + fin) // 2\n        if dates[milieu] ___ jour:\n            debut = ___\n        else:\n            fin = milieu\n    return debut ___",
+   "blanks": [
+    [
+     "<="
+    ],
+    [
+     "milieu + 1"
+    ],
+    [
+     "- 1"
+    ]
+   ],
+   "options": [
+    "<=",
+    "<",
+    ">=",
+    "milieu + 1",
+    "milieu",
+    "- 1",
+    "+ 1"
+   ],
+   "check": [
+    {
+     "call": "[tarif_actif([5, 10, 20], 10), tarif_actif([5, 10, 20], 12), tarif_actif([5, 10, 20], 2), tarif_actif([5, 10, 20], 99), tarif_actif([], 4), tarif_actif([5], 5)]",
+     "expected": "[1, 1, -1, 2, -1, 0]"
+    }
+   ]
+  },
+  {
+   "id": "algo-dichotomie-09",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Imprimer `n` affiches coûte `n * n + 3 * n` euros. Remets les lignes dans l'ordre : `max_affiches(budget)` renvoie le plus grand `n` dont le coût ne dépasse pas `budget` (entier positif ou nul). Ici, le `if` et le `else` tiennent chacun sur une ligne.",
+   "explain": "On cherche le dernier `n` valable, donc `n` reste candidat avec `bas = n`. Il faut alors arrondir le milieu vers le haut : sinon, avec deux candidats restants, `bas` ne bougerait plus et la boucle serait infinie.",
+   "source": "https://cp-algorithms.com/num_methods/binary_search.html",
+   "lang": "python",
+   "lines": [
+    "def max_affiches(budget):",
+    "    bas, haut = 0, budget",
+    "    while bas < haut:",
+    "        n = (bas + haut + 1) // 2",
+    "        if n * n + 3 * n <= budget: bas = n",
+    "        else: haut = n - 1",
+    "    return bas"
+   ],
+   "distractors": [
+    "        n = (bas + haut) // 2",
+    "        else: haut = n"
+   ],
+   "check": [
+    {
+     "call": "[max_affiches(10), max_affiches(9), max_affiches(0), max_affiches(4), max_affiches(100), max_affiches(3), max_affiches(28)]",
+     "expected": "[2, 1, 0, 1, 8, 0, 4]"
+    }
+   ]
+  },
+  {
+   "id": "algo-dichotomie-10",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un service garde les instants de ses requêtes (entiers) dans une liste triée par ordre croissant, avec des doublons possibles. La liste compte des millions d'éléments et reste en mémoire. On l'interroge très souvent.\n\nÉcris `nb_requetes(instants, a, b)` qui renvoie le nombre de requêtes reçues entre `a` et `b`, bornes comprises. `a` et `b` peuvent être absents de la liste. Une liste vide donne `0`. Si `a > b`, renvoie `0`.",
+   "explain": "Le compte est la différence entre deux positions : la première après `b` et la première à partir de `a`. Deux recherches en O(log n) suffisent. `bisect_right` et `bisect_left` donnent le même résultat en une ligne.",
+   "source": "https://docs.python.org/fr/3/library/bisect.html#searching-sorted-lists",
+   "starter": "def nb_requetes(instants, a, b):\n    pass\n",
+   "tests": [
+    {
+     "call": "nb_requetes([1, 4, 4, 7, 9], 4, 7)",
+     "expected": "3"
+    },
+    {
+     "call": "nb_requetes([1, 4, 4, 7, 9], 2, 3)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_requetes([], 0, 10)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_requetes([5, 5, 5], 5, 5)",
+     "expected": "3"
+    },
+    {
+     "call": "nb_requetes([1, 4, 7], 7, 1)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_requetes([1, 4, 7], -5, 0)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_requetes([1, 4, 7], 8, 20)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_requetes([1, 4, 7], -5, 20)",
+     "expected": "3"
+    },
+    {
+     "call": "nb_requetes([2, 2, 3, 3, 3, 8], 3, 8)",
+     "expected": "4"
+    },
+    {
+     "call": "nb_requetes(range(10**9), 5, 10)",
+     "expected": "6"
+    }
+   ]
+  },
+  {
+   "id": "algo-dichotomie-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Des agents traitent des dossiers en parallèle, sans pause, à partir de la minute 0. `durees[i]` est le nombre de minutes (entier strictement positif) que met l'agent `i` pour un dossier. Un dossier compte seulement quand il est terminé.\n\nÉcris `minute_de_fin(durees, objectif)` qui renvoie la première minute à laquelle l'équipe a terminé au moins `objectif` dossiers au total. Si `objectif` vaut 0, renvoie `0`. S'il n'y a aucun agent et que `objectif` est positif, renvoie `-1`. Plusieurs agents peuvent avoir la même durée. `objectif` peut atteindre un milliard.",
+   "explain": "Le nombre de dossiers terminés ne baisse jamais avec le temps : la question « l'objectif est-il atteint à cette minute ? » bascule une seule fois. On cherche donc dans les réponses possibles, pas dans une liste. L'agent le plus rapide, seul, fournit une borne haute sûre.",
+   "source": "https://cp-algorithms.com/num_methods/binary_search.html",
+   "starter": "def minute_de_fin(durees, objectif):\n    pass\n",
+   "tests": [
+    {
+     "call": "minute_de_fin([2, 3], 4)",
+     "expected": "6"
+    },
+    {
+     "call": "minute_de_fin([5], 3)",
+     "expected": "15"
+    },
+    {
+     "call": "minute_de_fin([], 2)",
+     "expected": "-1"
+    },
+    {
+     "call": "minute_de_fin([4, 7], 0)",
+     "expected": "0"
+    },
+    {
+     "call": "minute_de_fin([], 0)",
+     "expected": "0"
+    },
+    {
+     "call": "minute_de_fin([4, 4, 4], 3)",
+     "expected": "4"
+    },
+    {
+     "call": "minute_de_fin([4, 4, 4], 4)",
+     "expected": "8"
+    },
+    {
+     "call": "minute_de_fin([10, 1], 5)",
+     "expected": "5"
+    },
+    {
+     "call": "minute_de_fin([3, 5, 7], 1000000000)",
+     "expected": "1478873241"
+    }
+   ]
+  }
+ ]
+}

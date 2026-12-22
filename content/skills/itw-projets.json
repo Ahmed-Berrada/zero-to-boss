@@ -1,0 +1,161 @@
+{
+ "id": "itw-projets",
+ "line": "entretien",
+ "order": 3,
+ "title": "Défendre un projet",
+ "status": "brouillon",
+ "summary": "Tu sauras expliquer un projet, justifier tes choix et dire honnêtement ta part, tes limites et l'usage de l'IA.",
+ "requires": [
+  "itw-star"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Sans longue expérience, tes projets sont ta meilleure preuve. Mais on n'évalue pas une démo : on vérifie que **tu comprends ce que tu as fait** et que tu sais raisonner. Un petit projet bien expliqué bat un gros projet flou."
+   },
+   {
+    "kind": "text",
+    "text": "**Cinq points à préparer.** Le **problème** et les personnes concernées. Un **choix** technique et son alternative. **Ta part**, et ce qu'a fait l'IA. Une **difficulté** résolue. Une **limite** connue et la suite logique."
+   },
+   {
+    "kind": "text",
+    "text": "**Justifier un choix.** « C'est populaire » n'est pas une raison. Suis quatre étapes : besoin, option écartée, raison, prix à payer."
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** Une application gère les prêts d'outils d'un atelier de quartier. Question : « Pourquoi SQLite ? »"
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Étape",
+     "Réponse"
+    ],
+    "rows": [
+     [
+      "Besoin",
+      "« Deux bénévoles, une seule machine, quelques centaines de prêts. »"
+     ],
+     [
+      "Option écartée",
+      "« J'ai envisagé PostgreSQL. »"
+     ],
+     [
+      "Raison",
+      "« PostgreSQL demande d'administrer un serveur. SQLite tient dans un fichier, facile à sauvegarder. »"
+     ],
+     [
+      "Prix à payer",
+      "« Une seule écriture à la fois. Avec beaucoup d'écritures simultanées, je changerais. »"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas : le besoin est chiffré, donc on peut juger le choix. L'alternative prouve qu'il y a eu réflexion. Le dernier point dit **quand** la réponse deviendrait fausse : c'est souvent ce qui convainc."
+   },
+   {
+    "kind": "text",
+    "text": "**L'IA.** Dis-le simplement : ce que tu lui as demandé, ce que tu as vérifié, ce que tu as décidé. Avant l'entretien, relis chaque fichier et réécris seul une fonction centrale. Si tu ne peux ni l'expliquer ni la modifier, retravaille-la ou ne la mets pas en avant."
+   },
+   {
+    "kind": "key",
+    "text": "Un choix se défend avec un besoin, une alternative et une limite."
+   }
+  ],
+  "sources": [
+   {
+    "title": "OpenClassrooms : discussions techniques",
+    "url": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6171136-preparez-vous-aux-discussions-techniques"
+   },
+   {
+    "title": "OpenClassrooms : mini-projets de développement",
+    "url": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6173226-preparez-vous-aux-mini-projets-de-developpement"
+   },
+   {
+    "title": "France Travail : attentes des recruteurs",
+    "url": "https://www.francetravail.fr/actualites/a-laffiche/2026/comprendre-attentes-recruteurs.html"
+   },
+   {
+    "title": "SQLite : quand l'utiliser (en anglais)",
+    "url": "https://sqlite.org/whentouse.html"
+   }
+  ]
+ },
+ "say": "Présente en une minute un de tes projets à une personne qui ne l'a jamais vu, puis dis ce que tu changerais si tu recommençais.",
+ "sayPoints": [
+  "Le problème et les personnes concernées, avant toute technologie",
+  "Un choix technique, avec l'alternative écartée et la raison",
+  "Ta part exacte, y compris l'usage de l'IA",
+  "Une limite réelle et ce que tu changerais"
+ ],
+ "exercises": [
+  {
+   "id": "itw-projets-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "« Présentez-moi un de vos projets. » Dans quel ordre places-tu tes informations, et pourquoi ne pas commencer par la liste des technologies ?",
+   "explain": "Un choix technique n'a de sens que par rapport à un besoin. Le problème donne donc la clé pour comprendre tout le reste.",
+   "source": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6171136-preparez-vous-aux-discussions-techniques",
+   "answer": "Je commence par le problème et les personnes concernées. Ensuite ce que fait la solution, ma part, un choix technique important, puis le résultat et une limite. Sans le problème, la liste des technologies ne dit rien : on ne peut pas juger si les choix étaient bons."
+  },
+  {
+   "id": "itw-projets-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Tu as construit un outil qui prévoit l'affluence d'une cantine. Quelle première phrase aide le plus la personne qui t'écoute ?",
+   "explain": "On comprend aussitôt le problème et l'utilité. Les outils et les modèles viennent après, comme réponses à ce besoin. « Complexe » ne donne aucune information.",
+   "source": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6173226-preparez-vous-aux-mini-projets-de-developpement",
+   "choices": [
+    "« C'est un projet Python avec pandas, une API, Docker et un tableau de bord, déployé sur un serveur. »",
+    "« C'est un projet d'IA assez complexe, sur lequel j'ai passé beaucoup de temps et énormément appris. »",
+    "« La cantine jetait des repas faute de prévoir l'affluence. Mon outil estime le nombre de plats du lendemain. »",
+    "« J'ai entraîné quatre modèles différents, puis j'ai gardé celui qui avait la plus petite erreur moyenne. »"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "itw-projets-03",
+   "type": "recall",
+   "level": 1,
+   "prompt": "« Quelle part de ce code vient d'une IA ? » Une grande partie a été générée. Comment réponds-tu sans mentir ni te dévaloriser ?",
+   "explain": "L'outil n'est pas le vrai sujet. On cherche à savoir qui a décidé, qui a vérifié et qui pourra corriger demain.",
+   "source": "https://www.francetravail.fr/actualites/a-laffiche/2026/comprendre-attentes-recruteurs.html",
+   "answer": "Je réponds directement, puis je donne des faits. « Une grande partie a été générée. J'ai fixé les règles de réservation et le schéma des données. J'ai relu ce code et rejeté une version qui acceptait deux réservations au même créneau. J'ai écrit moi-même les tests de ce cas. » Je propose ensuite d'expliquer ou de modifier une partie. Je ne cite que ce que j'ai vraiment fait."
+  },
+  {
+   "id": "itw-projets-04",
+   "type": "recall",
+   "level": 1,
+   "prompt": "« Pourquoi ce framework web ? » La vraie raison : c'était le seul que tu connaissais. Que réponds-tu ?",
+   "explain": "Inventer une comparaison après coup se repère à la relance suivante. Un critère simple et assumé, complété par une vraie réflexion, tient mieux.",
+   "source": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6171136-preparez-vous-aux-discussions-techniques",
+   "answer": "Je dis la vraie raison, car le délai et les connaissances sont des critères valables. « Je le connaissais et j'avais trois semaines. » J'ajoute ce que j'ai regardé depuis : une alternative, ce qu'elle aurait apporté et ce qu'elle aurait coûté. Je conclus : je le reprendrais dans telle condition, sinon je choisirais l'autre."
+  },
+  {
+   "id": "itw-projets-05",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Ton application de suivi de colis sert 20 personnes. On te demande : « Et avec 10 000 utilisateurs ? » Tu n'as jamais testé cette charge. Quelle réponse est la plus solide ?",
+   "explain": "La bonne réponse avoue la limite, propose une mesure et donne une hypothèse tirée du projet réel. Une architecture lourde sans mesure peut coûter cher sans toucher au vrai point lent. Citer de grandes entreprises ne prouve rien sur ton code, et « je ne sais pas » sans piste arrête la discussion.",
+   "source": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6171136-preparez-vous-aux-discussions-techniques",
+   "choices": [
+    "« Je passerais tout en microservices avec un orchestrateur, car c'est comme ça que l'on gère la charge. »",
+    "« Je ne l'ai pas testé. Je mesurerais d'abord sous charge. Je soupçonne la recherche, qui lit toute la table. »",
+    "« Ça devrait tenir sans problème : Python et la base sont utilisés par de très grandes entreprises. »",
+    "« Je ne sais pas du tout, ce n'était pas demandé, et ce projet n'a jamais été prévu pour cet usage. »"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "itw-projets-06",
+   "type": "recall",
+   "level": 2,
+   "prompt": "On ouvre ton dépôt et on montre une fonction : « Expliquez-moi ces lignes. » Tu ne les comprends plus. Que fais-tu, à voix haute, puis après l'entretien ?",
+   "explain": "Lire du code inconnu fait partie du métier : ta méthode compte même si le souvenir manque. Affirmer une explication fausse fait perdre bien plus.",
+   "source": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6173226-preparez-vous-aux-mini-projets-de-developpement",
+   "answer": "Je le dis tout de suite : « Je ne m'en souviens plus, je vais la relire. » Je pars des entrées et de la sortie, puis je suis un petit exemple ligne par ligne. Je sépare ce que je lis de ce que je suppose. Si une ligne m'échappe encore, je dis comment je vérifierais : documentation, test ou affichage. Après l'entretien, je réécris la fonction seul et j'ajoute un test."
+  }
+ ]
+}

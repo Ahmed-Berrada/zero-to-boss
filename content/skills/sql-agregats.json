@@ -1,0 +1,401 @@
+{
+ "id": "sql-agregats",
+ "line": "sql",
+ "order": 3,
+ "title": "Agrégats",
+ "status": "brouillon",
+ "summary": "Tu sauras résumer des lignes par groupe, filtrer au bon moment et compter sans te tromper.",
+ "requires": [
+  "sql-null"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Un agrégat résume plusieurs lignes en une valeur : `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`. `GROUP BY` range d'abord les lignes en paquets, puis chaque paquet donne **une seule ligne**."
+   },
+   {
+    "kind": "code",
+    "lang": "sql",
+    "code": "-- courses (velo, km, retour) :\n-- (V1, 4, ok) (V1, 6, retard) (V1, NULL, ok) (V2, 9, ok) (V2, 2, annule)\nSELECT velo,\n  COUNT(*) AS courses,\n  AVG(km) AS km_moyen,\n  SUM(CASE WHEN retour = 'retard' THEN 1 ELSE 0 END) AS retards\nFROM courses\nWHERE retour <> 'annule'  -- 1. enlève une ligne de V2\nGROUP BY velo             -- 2. V1 : 3 lignes, V2 : 1 ligne\nHAVING COUNT(*) >= 2      -- 3. enlève le groupe V2\n-- Résultat : V1, 3, 5.0, 1",
+    "caption": "La moyenne de V1 vaut (4 + 6) / 2 : le kilométrage inconnu est ignoré. `COUNT(*)`, lui, compte bien 3 courses."
+   },
+   {
+    "kind": "text",
+    "text": "`WHERE` choisit les lignes **avant** le regroupement, `HAVING` choisit les groupes **après**. Un agrégat n'a donc pas de sens dans `WHERE` : les paquets n'existent pas encore."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Écriture",
+     "Ce qui est compté"
+    ],
+    "rows": [
+     [
+      "`COUNT(*)`",
+      "Les lignes"
+     ],
+     [
+      "`COUNT(km)`",
+      "Les valeurs non `NULL`"
+     ],
+     [
+      "`COUNT(DISTINCT km)`",
+      "Les valeurs différentes, sans `NULL`"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Pour compter seulement certaines lignes sans perdre les autres, additionne des 1 et des 0 avec `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`. C'est l'**agrégat conditionnel**. Il donne un total et un sous-total dans la même requête."
+   },
+   {
+    "kind": "text",
+    "text": "Toute colonne affichée doit être regroupée ou agrégée. Sinon, le paquet contient plusieurs valeurs possibles. PostgreSQL refuse en général la requête ; SQLite prend une valeur sans prévenir, souvent dans une ligne quelconque."
+   },
+   {
+    "kind": "text",
+    "text": "Pour un taux, multiplie par `100.0`. Entre deux entiers, `1 / 2` vaut 0."
+   },
+   {
+    "kind": "key",
+    "text": "Avant d'écrire, complète la phrase : « je veux une ligne par... ». La réponse est ton `GROUP BY`."
+   }
+  ],
+  "sources": [
+   {
+    "title": "SQLite : fonctions d'agrégat",
+    "url": "https://www.sqlite.org/lang_aggfunc.html"
+   },
+   {
+    "title": "PostgreSQL : tutoriel sur les agrégats",
+    "url": "https://docs.postgresql.fr/current/tutorial-agg.html"
+   },
+   {
+    "title": "PostgreSQL : GROUP BY et HAVING",
+    "url": "https://docs.postgresql.fr/current/queries-table-expressions.html#QUERIES-GROUP"
+   }
+  ]
+ },
+ "say": "Explique en une minute comment une requête avec WHERE, GROUP BY et HAVING transforme des lignes en résumé.",
+ "sayPoints": [
+  "GROUP BY : une ligne de résultat par groupe",
+  "WHERE filtre les lignes avant, HAVING les groupes après",
+  "COUNT(*) et COUNT(colonne) diffèrent à cause de NULL",
+  "Toute colonne affichée est regroupée ou agrégée"
+ ],
+ "exercises": [
+  {
+   "id": "sql-agregats-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle différence entre `COUNT(*)`, `COUNT(email)` et `COUNT(DISTINCT email)` ?",
+   "answer": "`COUNT(*)` compte les lignes. `COUNT(email)` compte les lignes où `email` n'est pas `NULL`. `COUNT(DISTINCT email)` compte les valeurs différentes, sans `NULL`.",
+   "explain": "Avec les emails a, a, b et `NULL`, on obtient 4, 3 et 2. L'écart entre les deux premiers mesure les valeurs manquantes.",
+   "source": "https://www.sqlite.org/lang_aggfunc.html#count"
+  },
+  {
+   "id": "sql-agregats-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "La table `ventes` est vide. Que renvoie cette requête ?",
+   "choices": [
+    "Aucune ligne, car il n'y a rien à regrouper",
+    "Une ligne : 0 et `NULL`",
+    "Une ligne : 0 et 0",
+    "Une erreur, car la somme n'est pas définie"
+   ],
+   "answer": 1,
+   "code": "SELECT COUNT(*), SUM(montant)\nFROM ventes",
+   "lang": "sql",
+   "explain": "Sans `GROUP BY`, un agrégat renvoie toujours une ligne. `SUM` d'aucune valeur donne `NULL`, pas 0 : écris `COALESCE(SUM(montant), 0)` si tu veux zéro. Avec `GROUP BY`, le résultat serait vide.",
+   "source": "https://docs.postgresql.fr/current/functions-aggregate.html"
+  },
+  {
+   "id": "sql-agregats-03",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Affiche le nombre de validations de chaque ligne de bus.",
+   "lang": "sql",
+   "code": "SELECT ligne, ___(*) AS nb\nFROM validations\nGROUP BY ___",
+   "blanks": [
+    [
+     "COUNT"
+    ],
+    [
+     "ligne"
+    ]
+   ],
+   "options": [
+    "arret",
+    "SUM",
+    "ligne",
+    "COUNT"
+   ],
+   "setup": "CREATE TABLE validations(id INTEGER PRIMARY KEY, ligne TEXT NOT NULL, arret TEXT NOT NULL);\nINSERT INTO validations VALUES (1,'12','Mairie'),(2,'12','Stade'),(3,'7','Mairie'),(4,'12','Stade'),(5,'7','Lac');",
+   "expected": [
+    [
+     "12",
+     3
+    ],
+    [
+     "7",
+     2
+    ]
+   ],
+   "explain": "`GROUP BY ligne` fait un paquet par ligne, puis `COUNT(*)` compte les lignes de chaque paquet. La colonne affichée sans agrégat est celle du regroupement.",
+   "source": "https://docs.postgresql.fr/current/tutorial-agg.html"
+  },
+  {
+   "id": "sql-agregats-04",
+   "type": "sql",
+   "level": 0,
+   "prompt": "La table `attentes` contient une ligne par visiteur. `minutes` est absent si le visiteur est parti avant d'être reçu. Affiche une ligne par guichet, avec le nombre total de visiteurs et l'attente la plus longue connue.\n\nColonnes : `guichet`, `visiteurs`, `attente_max`. Ordre : `guichet` alphabétique. Si aucune attente n'est connue pour un guichet, `attente_max` reste absent.",
+   "setup": "CREATE TABLE attentes(id INTEGER PRIMARY KEY, guichet TEXT NOT NULL, minutes INTEGER);\nINSERT INTO attentes VALUES (1,'B',4),(2,'A',12),(3,'A',NULL),(4,'B',19),(5,'C',NULL),(6,'A',12);",
+   "starter": "SELECT guichet\nFROM attentes\n",
+   "expected": [
+    [
+     "A",
+     3,
+     12
+    ],
+    [
+     "B",
+     2,
+     19
+    ],
+    [
+     "C",
+     1,
+     null
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE attentes(id INTEGER PRIMARY KEY, guichet TEXT NOT NULL, minutes INTEGER);\nINSERT INTO attentes VALUES (1,'Z',0),(2,'Y',NULL),(3,'Y',NULL),(4,'Z',NULL),(5,'X',100),(6,'X',9);\nCREATE INDEX idx_attentes ON attentes(guichet DESC, minutes);",
+     "expected": [
+      [
+       "X",
+       2,
+       100
+      ],
+      [
+       "Y",
+       2,
+       null
+      ],
+      [
+       "Z",
+       2,
+       0
+      ]
+     ]
+    }
+   ],
+   "explain": "`COUNT(*)` compte aussi les visiteurs sans attente connue, alors que `MAX` ignore les `NULL`. Un groupe sans aucune valeur connue donne `NULL`.",
+   "source": "https://www.sqlite.org/lang_aggfunc.html#max_agg"
+  },
+  {
+   "id": "sql-agregats-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Quelle est la différence entre `WHERE` et `HAVING` ? Quand préférer `WHERE` ?",
+   "answer": "`WHERE` filtre les lignes avant le regroupement ; `HAVING` filtre les groupes après, et peut donc utiliser un agrégat comme `COUNT(*) > 10`. Si la condition porte sur une simple colonne, préfère `WHERE` : moins de lignes à regrouper et une intention plus claire.",
+   "explain": "Les deux ne sont pas interchangeables : filtrer des lignes avant change le contenu des groupes, donc les totaux.",
+   "source": "https://docs.postgresql.fr/current/tutorial-agg.html"
+  },
+  {
+   "id": "sql-agregats-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "`releves` a les colonnes `zone`, `capteur` et `temp`. Plusieurs capteurs partagent une zone. Que penses-tu de cette requête ?",
+   "choices": [
+    "PostgreSQL la refuse ; SQLite prend un `capteur` quelconque du groupe",
+    "Elle renvoie, partout, une ligne par couple formé de `zone` et `capteur`",
+    "Elle est refusée partout, car un regroupement interdit d'afficher `zone`",
+    "Elle affiche, partout, le capteur dont la température est proche de la moyenne"
+   ],
+   "answer": 0,
+   "code": "SELECT zone, capteur, AVG(temp)\nFROM releves\nGROUP BY zone",
+   "lang": "sql",
+   "explain": "`capteur` n'est ni regroupé ni agrégé : quelle valeur choisir parmi plusieurs ? PostgreSQL signale une erreur, SQLite se tait et son choix peut changer. Ajoute `capteur` au `GROUP BY`, ou applique-lui un agrégat.",
+   "source": "https://www.sqlite.org/lang_select.html#bareagg"
+  },
+  {
+   "id": "sql-agregats-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette requête doit donner, pour chaque robot, le nombre de missions et le nombre d'échecs. Les deux nombres sont toujours égaux. Corrige la ligne fautive.",
+   "lang": "sql",
+   "code": "SELECT robot,\n  COUNT(*) AS missions,\n  COUNT(statut = 'echec') AS echecs\nFROM missions\nGROUP BY robot",
+   "answer": 3,
+   "fix": "  SUM(CASE WHEN statut = 'echec' THEN 1 ELSE 0 END) AS echecs",
+   "setup": "CREATE TABLE missions(id INTEGER PRIMARY KEY, robot TEXT NOT NULL, statut TEXT NOT NULL);\nINSERT INTO missions VALUES (1,'R1','ok'),(2,'R1','echec'),(3,'R1','ok'),(4,'R2','ok'),(5,'R2','ok'),(6,'R3','echec');",
+   "expected": [
+    [
+     "R1",
+     3,
+     1
+    ],
+    [
+     "R2",
+     2,
+     0
+    ],
+    [
+     "R3",
+     1,
+     1
+    ]
+   ],
+   "explain": "`COUNT(expression)` compte les valeurs non `NULL`, et « faux » est une valeur connue. Il faut additionner des 1 et des 0. Autre forme, en SQLite comme en PostgreSQL : `COUNT(*) FILTER (WHERE statut = 'echec')`.",
+   "source": "https://www.sqlite.org/lang_aggfunc.html#count"
+  },
+  {
+   "id": "sql-agregats-08",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Affiche les services dont les alertes critiques viennent d'au moins deux postes différents.",
+   "lang": "sql",
+   "code": "SELECT service, COUNT(*) AS nb\nFROM alertes\n___ niveau = 'critique'\nGROUP BY service\n___ COUNT(DISTINCT ___) >= 2",
+   "blanks": [
+    [
+     "WHERE"
+    ],
+    [
+     "HAVING"
+    ],
+    [
+     "poste"
+    ]
+   ],
+   "options": [
+    "HAVING",
+    "service",
+    "AND",
+    "poste",
+    "WHERE"
+   ],
+   "setup": "CREATE TABLE alertes(id INTEGER PRIMARY KEY, service TEXT NOT NULL, poste TEXT NOT NULL, niveau TEXT NOT NULL);\nINSERT INTO alertes VALUES (1,'paie','P1','critique'),(2,'paie','P2','critique'),(3,'stock','P3','critique'),(4,'stock','P3','critique'),(5,'stock','P4','info'),(6,'web','P5','info'),(7,'web','P6','info'),(8,'paie','P1','critique');",
+   "expected": [
+    [
+     "paie",
+     3
+    ]
+   ],
+   "explain": "Le niveau est une propriété de la ligne : `WHERE`. Le nombre de postes n'existe qu'après regroupement : `HAVING`. `DISTINCT` évite de compter deux fois un poste bavard.",
+   "source": "https://docs.postgresql.fr/current/queries-table-expressions.html#QUERIES-GROUP"
+  },
+  {
+   "id": "sql-agregats-09",
+   "type": "sql",
+   "level": 1,
+   "prompt": "La table `executions` liste les lancements de tâches planifiées. `statut` vaut `ok`, `echec`, ou est absent si l'exécution est en cours. Affiche, pour chaque tâche, le nombre d'exécutions et la part d'échecs en pourcentage, arrondie à 1 décimale. Une exécution en cours compte dans le total, pas comme un échec.\n\nColonnes : `tache`, `nb`, `pct_echec`. Ordre : `tache` alphabétique. Une tâche sans échec affiche 0.",
+   "setup": "CREATE TABLE executions(id INTEGER PRIMARY KEY, tache TEXT NOT NULL, statut TEXT);\nINSERT INTO executions VALUES (1,'export','ok'),(2,'export','echec'),(3,'export','ok'),(4,'purge','ok'),(5,'purge',NULL),(6,'sauvegarde','echec'),(7,'sauvegarde','echec'),(8,'sauvegarde',NULL),(9,'sauvegarde','ok');",
+   "starter": "SELECT tache\nFROM executions\n",
+   "expected": [
+    [
+     "export",
+     3,
+     33.3
+    ],
+    [
+     "purge",
+     2,
+     0.0
+    ],
+    [
+     "sauvegarde",
+     4,
+     50.0
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE executions(id INTEGER PRIMARY KEY, tache TEXT NOT NULL, statut TEXT);\nINSERT INTO executions VALUES (1,'index',NULL),(2,'index',NULL),(3,'mail','echec'),(4,'mail','echec'),(5,'mail',NULL),(6,'rapport','echec');\nCREATE INDEX idx_executions ON executions(tache DESC, statut);",
+     "expected": [
+      [
+       "index",
+       2,
+       0.0
+      ],
+      [
+       "mail",
+       3,
+       66.7
+      ],
+      [
+       "rapport",
+       1,
+       100.0
+      ]
+     ]
+    }
+   ],
+   "explain": "On compte les échecs sans filtrer, car un `WHERE` fausserait le total. `100.0` force une division décimale : entre deux entiers, SQLite et PostgreSQL tronquent le résultat.",
+   "source": "https://www.sqlite.org/lang_expr.html#case"
+  },
+  {
+   "id": "sql-agregats-10",
+   "type": "sql",
+   "level": 2,
+   "prompt": "Un import a peut-être chargé des opérations plusieurs fois. Deux opérations sont considérées comme identiques si elles ont le même compte, le même jour et le même montant. Affiche les opérations présentes plus d'une fois, avec le nombre de lignes en trop (3 lignes identiques donnent 2 en trop). Ignore les lignes au statut `annulee` et celles sans compte. S'il n'y en a aucune, le résultat est vide.\n\nColonnes : `compte`, `jour`, `montant`, `en_trop`. Ordre : `en_trop` décroissant, puis `compte`, `jour` et `montant` croissants.",
+   "setup": "CREATE TABLE operations(id INTEGER PRIMARY KEY, compte TEXT, jour TEXT NOT NULL, montant INTEGER NOT NULL, statut TEXT NOT NULL);\nINSERT INTO operations VALUES (1,'C1','2026-01-05',40,'valide'),(2,'C1','2026-01-05',40,'valide'),(3,'C1','2026-01-06',40,'valide'),(4,'C2','2026-01-05',15,'valide'),(5,'C2','2026-01-05',15,'annulee'),(6,NULL,'2026-01-05',9,'valide'),(7,NULL,'2026-01-05',9,'valide'),(8,'C3','2026-01-07',60,'valide'),(9,'C3','2026-01-07',60,'valide'),(10,'C3','2026-01-07',60,'valide'),(11,'C3','2026-01-07',61,'valide');",
+   "starter": "SELECT compte, jour, montant\nFROM operations\n",
+   "expected": [
+    [
+     "C3",
+     "2026-01-07",
+     60,
+     2
+    ],
+    [
+     "C1",
+     "2026-01-05",
+     40,
+     1
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE operations(id INTEGER PRIMARY KEY, compte TEXT, jour TEXT NOT NULL, montant INTEGER NOT NULL, statut TEXT NOT NULL);\nINSERT INTO operations VALUES (1,'B','2026-02-01',5,'valide'),(2,'A','2026-02-02',5,'valide'),(3,'B','2026-02-01',5,'valide'),(4,'A','2026-02-02',5,'attente'),(5,'A','2026-02-01',8,'valide'),(6,'A','2026-02-01',8,'valide'),(7,'A','2026-02-01',3,'valide'),(8,'A','2026-02-01',3,'valide'),(9,'A','2026-02-01',3,'annulee');\nCREATE INDEX idx_operations ON operations(compte DESC, jour DESC, montant DESC, statut);",
+     "expected": [
+      [
+       "A",
+       "2026-02-01",
+       3,
+       1
+      ],
+      [
+       "A",
+       "2026-02-01",
+       8,
+       1
+      ],
+      [
+       "A",
+       "2026-02-02",
+       5,
+       1
+      ],
+      [
+       "B",
+       "2026-02-01",
+       5,
+       1
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE operations(id INTEGER PRIMARY KEY, compte TEXT, jour TEXT NOT NULL, montant INTEGER NOT NULL, statut TEXT NOT NULL);\nINSERT INTO operations VALUES (1,'A','2026-02-01',5,'valide'),(2,'A','2026-02-01',6,'valide');",
+     "expected": []
+    }
+   ],
+   "explain": "Regroupe sur toutes les colonnes qui définissent l'identité, puis garde les groupes de plus d'une ligne. Dans un `GROUP BY`, tous les `NULL` tombent dans le même groupe : sans filtre, ils passeraient pour des doublons.",
+   "source": "https://docs.postgresql.fr/current/sql-select.html#SQL-GROUPBY"
+  }
+ ]
+}

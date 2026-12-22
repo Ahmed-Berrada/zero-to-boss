@@ -1,0 +1,385 @@
+{
+ "id": "py-exceptions",
+ "line": "python",
+ "order": 8,
+ "title": "Exceptions et contextes",
+ "status": "brouillon",
+ "summary": "Tu sauras traiter une erreur précise, laisser remonter les autres et libérer une ressource à coup sûr.",
+ "requires": [
+  "py-fonctions"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une exception dit : « je ne peux pas faire ce que tu m'as demandé ». Elle interrompt la fonction et remonte d'appel en appel jusqu'à un `except` qui la reconnaît. Sans cela, le programme s'arrête. C'est utile : une erreur visible vaut mieux qu'un résultat faux."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Bloc",
+     "Quand il s'exécute"
+    ],
+    "rows": [
+     [
+      "`try`",
+      "Toujours, jusqu'à la première erreur"
+     ],
+     [
+      "`except X`",
+      "Si une erreur de type X, ou d'un sous-type, survient"
+     ],
+     [
+      "`else`",
+      "Si le `try` va au bout, sans erreur ni `return`"
+     ],
+     [
+      "`finally`",
+      "Dans tous les cas, même après un `return`"
+     ]
+    ]
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def charge(textes):\n    trace = []\n    try:\n        trace.append(\"lecture\")\n        total = sum(int(t) for t in textes)\n    except ValueError as erreur:\n        trace.append(f\"rejet : {erreur}\")\n        total = None\n    else:\n        trace.append(\"ok\")\n    finally:\n        trace.append(\"fin\")\n    return total, trace\n\nprint(charge([\"4\", \"6\"]))\nprint(charge([\"4\", \"?\"])[0])",
+    "caption": "Affiche (10, ['lecture', 'ok', 'fin']), puis None."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas, avec `[\"4\", \"?\"]`. **1.** `\"lecture\"` est noté. **2.** `int(\"4\")` réussit, `int(\"?\")` lève une `ValueError`. **3.** La somme est abandonnée : `total` n'est pas affecté par cette ligne. **4.** Le bloc `except` reconnaît le type, note le rejet et choisit `None`. **5.** `else` est sauté. **6.** `finally` note la fin."
+   },
+   {
+    "kind": "text",
+    "text": "**Reste précis.** Mets peu de lignes dans le `try` et nomme l'erreur attendue. Un `except Exception` trop large avale aussi tes fautes de frappe. Python teste les `except` de haut en bas : place le type le plus précis en premier."
+   },
+   {
+    "kind": "text",
+    "text": "**Gestionnaire de contexte.** `with open(chemin) as f:` garantit la fermeture du fichier, même en cas d'erreur. L'objet fournit `__enter__`, appelé à l'entrée, et `__exit__`, appelé à la sortie. Si `__exit__` renvoie `True`, l'erreur est étouffée ; sinon, elle remonte. Plus court : une fonction décorée par `@contextmanager`. Elle s'arrête à `yield` pendant le bloc `with`, puis reprend à la sortie."
+   },
+   {
+    "kind": "text",
+    "text": "**Exception personnalisée.** Une classe qui hérite de `Exception` donne un nom métier à l'erreur. L'appelant peut alors la distinguer des autres. `raise MonErreur(...) from erreur` garde l'erreur d'origine comme cause."
+   },
+   {
+    "kind": "key",
+    "text": "Attrape seulement ce que tu sais traiter, au plus près de l'endroit où tu peux agir. Laisse remonter le reste."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Tutoriel Python : erreurs et exceptions",
+    "url": "https://docs.python.org/fr/3/tutorial/errors.html"
+   },
+   {
+    "title": "Référence Python : l'instruction try",
+    "url": "https://docs.python.org/fr/3/reference/compound_stmts.html#the-try-statement"
+   },
+   {
+    "title": "Bibliothèque standard : contextlib",
+    "url": "https://docs.python.org/fr/3/library/contextlib.html"
+   }
+  ]
+ },
+ "say": "Explique en une minute pourquoi `except Exception: pass` est dangereux, et ce que tu écris à la place.",
+ "sayPoints": [
+  "L'erreur disparaît : le programme continue avec un état faux",
+  "Un filtre trop large cache aussi les vrais bugs",
+  "Attraper le type précis, avec peu de code dans le `try`",
+  "Traiter, journaliser ou relancer, mais ne pas se taire"
+ ],
+ "exercises": [
+  {
+   "id": "py-exceptions-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "À quoi sert le bloc `finally` ? Donne un cas concret où il est utile.",
+   "explain": "`finally` s'exécute dans tous les cas : succès, erreur ou `return`. C'est la place du nettoyage, pas du traitement de l'erreur. N'y mets pas de `return` : il ferait disparaître l'erreur, et Python 3.14 t'en avertit.",
+   "source": "https://docs.python.org/fr/3/tutorial/errors.html#defining-clean-up-actions",
+   "answer": "Il contient le code à exécuter à la sortie du `try`, que tout se passe bien ou non. Exemple : fermer une connexion ou libérer un verrou. Il ne fait pas disparaître l'erreur, qui continue de remonter si personne ne l'attrape."
+  },
+  {
+   "id": "py-exceptions-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "explain": "Le `return` du bloc `except` est préparé, puis `finally` s'exécute avant la sortie réelle de la fonction. Le `print` extérieur vient donc en dernier.",
+   "source": "https://docs.python.org/fr/3/tutorial/errors.html#defining-clean-up-actions",
+   "lang": "python",
+   "code": "def doubler(texte):\n    try:\n        return int(texte) * 2\n    except ValueError:\n        return \"refus\"\n    finally:\n        print(\"fin\")\n\nprint(doubler(\"x\"))",
+   "answer": "fin\nrefus"
+  },
+  {
+   "id": "py-exceptions-03",
+   "type": "parsons",
+   "level": 0,
+   "prompt": "`premier_nombre(textes, defaut)` renvoie le premier texte convertible en nombre, sous forme de `float`. S'il n'y en a aucun, elle renvoie `defaut`. Remets les lignes en ordre.",
+   "explain": "Le `try` est dans la boucle : un échec ne concerne qu'un texte, et on passe au suivant. Autour de la boucle, la première erreur arrêterait toute la recherche.",
+   "source": "https://docs.python.org/fr/3/tutorial/errors.html#handling-exceptions",
+   "lang": "python",
+   "lines": [
+    "def premier_nombre(textes, defaut):",
+    "    for texte in textes:",
+    "        try:",
+    "            return float(texte)",
+    "        except ValueError:",
+    "            continue",
+    "    return defaut"
+   ],
+   "distractors": [
+    "        except TypeError:",
+    "            break"
+   ],
+   "check": [
+    {
+     "call": "premier_nombre([\"a\", \"?\", \"2.5\", \"9\"], 0)",
+     "expected": "2.5"
+    },
+    {
+     "call": "premier_nombre([\"7\", \"a\"], 0)",
+     "expected": "7.0"
+    },
+    {
+     "call": "premier_nombre([\"a\", \"b\"], -1)",
+     "expected": "-1"
+    },
+    {
+     "call": "premier_nombre([], -1)",
+     "expected": "-1"
+    }
+   ]
+  },
+  {
+   "id": "py-exceptions-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Que renvoie `chercher({\"nord\": 12}, \"sud\")` ?",
+   "explain": "`KeyError` est un sous-type de `LookupError`. Python prend le premier `except` compatible, de haut en bas, et ignore les suivants. Le dernier bloc est donc inatteignable, mais Python ne le signale pas : il fallait le placer avant.",
+   "source": "https://docs.python.org/fr/3/library/exceptions.html#exception-hierarchy",
+   "lang": "python",
+   "code": "def chercher(mesures, nom):\n    try:\n        return mesures[nom]\n    except ValueError:\n        return \"valeur\"\n    except LookupError:\n        return \"recherche\"\n    except KeyError:\n        return \"clé\"",
+   "choices": [
+    "`\"recherche\"`, car le premier `except` compatible l'emporte.",
+    "`\"clé\"`, car Python choisit le type d'erreur le plus précis.",
+    "`\"valeur\"`, car le premier `except` attrape toujours l'erreur.",
+    "Rien : Python refuse le code, car le dernier `except` est inatteignable."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "py-exceptions-05",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Certaines lignes n'ont pas de champ `temp`, d'autres contiennent un texte illisible. Les deux doivent être ignorées, mais un champ absent fait planter la fonction. Trouve la ligne fautive et corrige-la.",
+   "explain": "`ValueError or KeyError` ne veut pas dire « l'une ou l'autre » : `or` renvoie sa première valeur vraie, donc seulement `ValueError`. Pour attraper plusieurs types, on écrit un tuple. Depuis Python 3.14, ses parenthèses sont facultatives s'il n'y a pas de `as`.",
+   "source": "https://docs.python.org/fr/3/tutorial/errors.html#handling-exceptions",
+   "lang": "python",
+   "code": "def total_temperatures(lignes):\n    total = 0\n    for ligne in lignes:\n        try:\n            total += int(ligne[\"temp\"])\n        except ValueError or KeyError:\n            continue\n    return total",
+   "answer": 6,
+   "fix": "        except (ValueError, KeyError):",
+   "check": [
+    {
+     "call": "total_temperatures([{\"temp\": \"4\"}, {\"nom\": \"sud\"}, {\"temp\": \"6\"}])",
+     "expected": "10"
+    },
+    {
+     "call": "total_temperatures([{\"temp\": \"??\"}, {\"temp\": \"3\"}])",
+     "expected": "3"
+    },
+    {
+     "call": "total_temperatures([])",
+     "expected": "0"
+    }
+   ]
+  },
+  {
+   "id": "py-exceptions-06",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "explain": "L'erreur survient avant le `print(\"passe\")`. Le `with` appelle `__exit__` avant de la laisser remonter. Comme `__exit__` renvoie `False`, l'erreur n'est pas étouffée et le `except` extérieur la reçoit.",
+   "source": "https://docs.python.org/fr/3/reference/datamodel.html#object.__exit__",
+   "lang": "python",
+   "code": "class Portique:\n    def __enter__(self):\n        print(\"ouvre\")\n\n    def __exit__(self, type_erreur, erreur, trace):\n        print(\"ferme\")\n        return False\n\ntry:\n    with Portique():\n        int(\"badge\")\n        print(\"passe\")\nexcept ValueError:\n    print(\"alarme\")",
+   "answer": "ouvre\nferme\nalarme"
+  },
+  {
+   "id": "py-exceptions-07",
+   "type": "fill",
+   "level": 1,
+   "prompt": "`lire_port` doit lever une erreur métier, `ReglageInvalide`, tout en gardant la `ValueError` d'origine comme cause. Complète le code.",
+   "explain": "Une erreur personnalisée hérite de `Exception`. `raise ... from erreur` relie les deux : la trace montre le problème métier et sa cause technique.",
+   "source": "https://docs.python.org/fr/3/tutorial/errors.html#exception-chaining",
+   "lang": "python",
+   "code": "class ReglageInvalide(___):\n    pass\n\ndef lire_port(texte):\n    try:\n        return int(texte)\n    except ValueError as erreur:\n        raise ReglageInvalide(texte) ___ erreur\n\ndef cause(texte):\n    try:\n        lire_port(texte)\n    except ReglageInvalide as erreur:\n        return type(erreur.__cause__).__name__",
+   "blanks": [
+    [
+     "Exception"
+    ],
+    [
+     "from"
+    ]
+   ],
+   "options": [
+    "with",
+    "Exception",
+    "str",
+    "from",
+    "as"
+   ],
+   "check": [
+    {
+     "call": "lire_port(\"8080\")",
+     "expected": "8080"
+    },
+    {
+     "call": "cause(\"abc\")",
+     "expected": "\"ValueError\""
+    },
+    {
+     "call": "cause(\"80\")",
+     "expected": "None"
+    }
+   ]
+  },
+  {
+   "id": "py-exceptions-08",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un traiteur note ses recettes sous forme de tuples `(nom, cout, parts)`. `cout` et `parts` sont des textes saisis à la main. Écris `cout_par_part(recettes)`, qui renvoie un tuple `(couts, rejets)`.\n\n`couts` est un dictionnaire qui associe chaque nom au coût divisé par le nombre de parts (division avec `/`). Si un nom revient, la dernière recette valide l'emporte. `rejets` est la liste des couples `(nom, raison)`, dans l'ordre reçu. La raison est `\"illisible\"` si l'un des deux textes n'est pas un entier, sinon `\"aucune part\"` si `parts` vaut 0. Les espaces autour des nombres sont acceptés. Les nombres lisibles sont positifs ou nuls. Une liste vide donne `({}, [])`.",
+   "explain": "Deux erreurs différentes demandent deux réponses différentes : `ValueError` pour la conversion, `ZeroDivisionError` pour la division. Chaque échec ne touche que sa recette, car le `try` est dans la boucle.",
+   "source": "https://docs.python.org/fr/3/tutorial/errors.html#handling-exceptions",
+   "starter": "def cout_par_part(recettes):\n    ...",
+   "tests": [
+    {
+     "call": "cout_par_part([(\"soupe\", \"12\", \"4\"), (\"tarte\", \"neuf\", \"6\"), (\"riz\", \"5\", \"2\")])",
+     "expected": "({'soupe': 3.0, 'riz': 2.5}, [('tarte', 'illisible')])"
+    },
+    {
+     "call": "cout_par_part([])",
+     "expected": "({}, [])"
+    },
+    {
+     "call": "cout_par_part([(\"soupe\", \"12\", \"0\")])",
+     "expected": "({}, [('soupe', 'aucune part')])"
+    },
+    {
+     "call": "cout_par_part([(\"riz\", \"\", \"3\"), (\"pain\", \"4\", \"2.5\"), (\"thé\", \"x\", \"0\")])",
+     "expected": "({}, [('riz', 'illisible'), ('pain', 'illisible'), ('thé', 'illisible')])"
+    },
+    {
+     "call": "cout_par_part([(\"riz\", \"6\", \"2\"), (\"riz\", \"8\", \"2\")])",
+     "expected": "({'riz': 4.0}, [])"
+    },
+    {
+     "call": "cout_par_part([(\"riz\", \"6\", \"2\"), (\"riz\", \"8\", \"0\")])",
+     "expected": "({'riz': 3.0}, [('riz', 'aucune part')])"
+    },
+    {
+     "call": "cout_par_part([(\"pain\", \" 9 \", \" 3\")])",
+     "expected": "({'pain': 3.0}, [])"
+    },
+    {
+     "call": "cout_par_part([(\"eau\", \"0\", \"5\")])",
+     "expected": "({'eau': 0.0}, [])"
+    }
+   ]
+  },
+  {
+   "id": "py-exceptions-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Une fonction de bas niveau lit un fichier de réglages et peut échouer. Où faut-il attraper l'erreur : dans cette fonction, ou plus haut ? Justifie.",
+   "explain": "Attraper trop tôt force à inventer une réponse. Attraper là où l'on connaît le contexte permet une vraie décision.",
+   "source": "https://docs.python.org/fr/3/tutorial/errors.html#handling-exceptions",
+   "answer": "Là où l'on peut prendre une décision. La fonction de lecture ne sait pas si le fichier est facultatif, donc elle laisse remonter l'erreur ou la traduit en erreur métier. L'appelant, lui, peut choisir une valeur par défaut, un message clair ou l'arrêt. On n'attrape en bas que si l'on sait corriger sur place."
+  },
+  {
+   "id": "py-exceptions-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "`with tampon(lignes) as contenu:` donne accès à la liste, puis la vide à la sortie du bloc, même en cas d'erreur. L'erreur doit continuer de remonter. Remets les lignes en ordre.",
+   "explain": "Avant `yield`, c'est l'entrée du `with` ; après, c'est la sortie. L'erreur du bloc réapparaît au niveau du `yield`, donc le `finally` nettoie dans tous les cas, sans l'étouffer.",
+   "source": "https://docs.python.org/fr/3/library/contextlib.html#contextlib.contextmanager",
+   "lang": "python",
+   "lines": [
+    "from contextlib import contextmanager",
+    "@contextmanager",
+    "def tampon(lignes):",
+    "    try:",
+    "        yield lignes",
+    "    finally:",
+    "        lignes.clear()"
+   ],
+   "distractors": [
+    "        return lignes",
+    "    except Exception:"
+   ],
+   "check": [
+    {
+     "call": "(lambda t: (tampon(t)(lambda: len(t))(), t))([1, 2])",
+     "expected": "(2, [])"
+    },
+    {
+     "call": "(lambda t: (__import__('unittest').TestCase().assertRaises(KeyError, tampon(t)(lambda: {}['x'])), t))([1, 2])",
+     "expected": "(None, [])"
+    },
+    {
+     "call": "(lambda t: tampon(t)(lambda: t + [9])())([5])",
+     "expected": "[5, 9]"
+    }
+   ]
+  },
+  {
+   "id": "py-exceptions-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un appel réseau échoue parfois. Écris `insister(action, essais)`, qui appelle `action()` et renvoie son résultat.\n\nSi `action` lève une `ConnectionError`, recommence, avec au plus `essais` appels au total. Si le dernier essai autorisé échoue, laisse remonter l'erreur de cet essai, telle quelle. Les sous-types de `ConnectionError` sont traités de la même façon. Toute autre erreur remonte tout de suite, sans nouvel essai. Dès qu'un appel réussit, n'appelle plus `action`, même si le résultat est `None`. `essais` vaut au moins 1.\n\n`scenario` et `nom_erreur` servent aux tests : ne les modifie pas.",
+   "explain": "On attrape uniquement l'erreur passagère. Au dernier essai, `raise` seul relance l'erreur en cours avec sa trace. En production, on ajoute une attente croissante, et on ne relance que des actions qu'on peut répéter sans danger.",
+   "source": "https://docs.python.org/fr/3/tutorial/errors.html#raising-exceptions",
+   "starter": "def scenario(*etapes):\n    \"\"\"Fabrique une action : chaque appel joue l'étape suivante.\"\"\"\n    reste = list(etapes)\n\n    def action():\n        etape = reste.pop(0)\n        if isinstance(etape, Exception):\n            raise etape\n        return etape\n\n    action.reste = reste\n    return action\n\n\ndef nom_erreur(action):\n    \"\"\"Rend le nom de l'erreur levée par action, ou None.\"\"\"\n    try:\n        action()\n    except Exception as erreur:\n        return type(erreur).__name__\n\n\ndef insister(action, essais):\n    ...",
+   "tests": [
+    {
+     "call": "insister(scenario(ConnectionError(), 7), 3)",
+     "expected": "7"
+    },
+    {
+     "call": "nom_erreur(lambda: insister(scenario(ConnectionError(), ConnectionError(), 7), 2))",
+     "expected": "'ConnectionError'"
+    },
+    {
+     "call": "insister(scenario(5), 1)",
+     "expected": "5"
+    },
+    {
+     "call": "nom_erreur(lambda: insister(scenario(ValueError(), 7), 3))",
+     "expected": "'ValueError'"
+    },
+    {
+     "call": "(lambda a: (insister(a, 3), a.reste))(scenario(None, 8))",
+     "expected": "(None, [8])"
+    },
+    {
+     "call": "(lambda a: (nom_erreur(lambda: insister(a, 2)), a.reste))(scenario(ConnectionError(), ConnectionError(), 9))",
+     "expected": "('ConnectionError', [9])"
+    },
+    {
+     "call": "(lambda a: (nom_erreur(lambda: insister(a, 5)), a.reste))(scenario(ConnectionError(), KeyError(), 9))",
+     "expected": "('KeyError', [9])"
+    },
+    {
+     "call": "insister(scenario(ConnectionError(), ConnectionError(), 0), 3)",
+     "expected": "0"
+    },
+    {
+     "call": "nom_erreur(lambda: insister(scenario(ConnectionError(), ConnectionResetError(), 7), 2))",
+     "expected": "'ConnectionResetError'"
+    },
+    {
+     "call": "nom_erreur(lambda: insister(scenario(ConnectionError(), 7), 1))",
+     "expected": "'ConnectionError'"
+    }
+   ]
+  }
+ ]
+}

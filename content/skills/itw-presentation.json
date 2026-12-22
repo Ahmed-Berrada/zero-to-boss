@@ -1,0 +1,155 @@
+{
+ "id": "itw-presentation",
+ "line": "entretien",
+ "order": 1,
+ "title": "Se présenter",
+ "status": "brouillon",
+ "summary": "Tu sauras te présenter en une minute, adapter ton récit à l'offre et poser des questions utiles.",
+ "requires": [],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "« Parlez-moi de vous » ne demande pas ta biographie. La personne en face cherche deux choses : **peux-tu faire ce travail**, et sur quoi creuser ensuite. Ta réponse choisit donc souvent les questions suivantes. Ne cite que ce que tu veux bien expliquer."
+   },
+   {
+    "kind": "text",
+    "text": "**Trois temps, environ une minute.** Le **présent** : qui tu es et ce que tu cherches. La **preuve** : une ou deux réalisations liées au poste. Le **pont** : pourquoi cette offre est la suite logique."
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** L'offre demande de fiabiliser des données de transport. Lina construit sa réponse à partir de cette mission :"
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Temps",
+     "Ce que dit Lina",
+     "Pourquoi"
+    ],
+    "rows": [
+     [
+      "Présent",
+      "« Je termine un master informatique et je cherche un premier poste en data. »",
+      "On sait tout de suite où la situer."
+     ],
+     [
+      "Preuve",
+      "« Pendant mon stage, j'ai écrit les contrôles qui repèrent les relevés de capteurs en double. »",
+      "Un fait vérifiable, proche de la mission."
+     ],
+     [
+      "Pont",
+      "« Votre équipe fiabilise des horaires de bus : c'est un problème proche, à plus grande échelle. »",
+      "Le lien avec l'offre est explicite."
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas : elle a souligné **une** mission de l'offre, choisi **un** fait qui y répond, puis coupé le reste. Son job d'été et ses huit langages restent sur le CV."
+   },
+   {
+    "kind": "text",
+    "text": "**Le piège** : dire « expert » ou « passionné » sans preuve. Un fait modeste et exact vaut mieux, surtout si une question technique suit."
+   },
+   {
+    "kind": "text",
+    "text": "**À la fin**, pose deux ou trois questions sur le travail réel : premières tâches, relecture du code, critères de réussite. Tu évalues aussi le poste."
+   },
+   {
+    "kind": "key",
+    "text": "Présent, preuve, pont. Chaque phrase doit aider à répondre à : « pourquoi toi pour ce poste ? »"
+   }
+  ],
+  "sources": [
+   {
+    "title": "France Travail : réussir ses entretiens",
+    "url": "https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/des-entretiens-dembauche-100---r.html"
+   },
+   {
+    "title": "France Travail : poser les bonnes questions",
+    "url": "https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/entretien-embauche-pose-question.html"
+   },
+   {
+    "title": "France Travail : attentes des recruteurs",
+    "url": "https://www.francetravail.fr/actualites/a-laffiche/2026/comprendre-attentes-recruteurs.html"
+   }
+  ]
+ },
+ "say": "Présente-toi en une minute pour une offre réelle que tu as sous les yeux. Enregistre-toi, sans lire de texte.",
+ "sayPoints": [
+  "Ta situation actuelle et le poste cherché, dès la première phrase",
+  "Une ou deux preuves concrètes, que tu peux détailler si on te relance",
+  "Un lien explicite avec une mission de l'offre",
+  "Une fin nette, en une minute environ, sans réciter le CV"
+ ],
+ "exercises": [
+  {
+   "id": "itw-presentation-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Tu as une minute pour te présenter. Quelles sont les trois parties de ta réponse, et à quoi sert chacune ?",
+   "explain": "Cet ordre donne vite l'information utile. Un récit chronologique garde souvent le plus pertinent pour la fin, quand l'attention a baissé.",
+   "source": "https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/des-entretiens-dembauche-100---r.html",
+   "answer": "Le présent : ma situation et le poste que je cherche, pour qu'on me situe. La preuve : une ou deux réalisations en rapport avec l'offre, pour montrer que je peux faire le travail. Le pont : le lien entre mon parcours et ce poste, pour expliquer ma candidature."
+  },
+  {
+   "id": "itw-presentation-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "L'offre : développement d'API en Python pour un service de réservation de salles. Quelle ouverture sert le mieux la candidature ?",
+   "explain": "La bonne ouverture donne une situation, un objectif et un fait proche de l'offre. Les autres listent des dates, des qualités sans preuve ou des outils qu'une seule question peut mettre en défaut.",
+   "source": "https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/des-entretiens-dembauche-100---r.html",
+   "choices": [
+    "« J'ai eu mon bac en 2020, puis une licence, puis un master, et j'ai aussi travaillé deux étés dans la vente. »",
+    "« Je suis passionné de technologie, rigoureux, curieux et motivé, et j'apprends très vite dans tous les domaines. »",
+    "« Je maîtrise Python, Java, Go, Rust, SQL, Docker et le cloud, donc je peux m'adapter à tous vos projets. »",
+    "« Je finis un master et je cherche un poste backend. J'ai écrit en Python l'API d'emprunt de matériel de mon école. »"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "itw-presentation-03",
+   "type": "recall",
+   "level": 1,
+   "prompt": "On te demande : « Pourquoi ce poste, chez nous ? » Comment construis-tu une réponse qui ne pourrait pas servir à toutes les entreprises ?",
+   "explain": "La motivation se juge à sa précision. Un compliment général ne montre ni préparation, ni compréhension du poste.",
+   "source": "https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/des-entretiens-dembauche-100---r.html",
+   "answer": "Je relie trois éléments. Un fait précis sur l'équipe, le produit ou la mission, lu dans l'offre ou ailleurs. Ce que j'ai déjà fait ou aimé faire qui s'en rapproche. Ce que je veux apprendre et que ce poste permet. Si ma phrase reste vraie en changeant le nom de l'entreprise, elle est trop vague."
+  },
+  {
+   "id": "itw-presentation-04",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Tu postules le même jour à une offre d'analyste de données et à une offre de développement backend. Qu'est-ce qui change dans ta présentation, et qu'est-ce qui ne change pas ?",
+   "explain": "Adapter, c'est choisir les faits les plus utiles à la personne qui écoute. Gonfler ou inventer finit par se voir aux questions suivantes.",
+   "source": "https://www.francetravail.fr/actualites/a-laffiche/2026/comprendre-attentes-recruteurs.html",
+   "answer": "Les faits ne changent pas : mêmes études, mêmes projets, même niveau réel. Je change la sélection et l'ordre. Pour la data, je raconte une question posée aux données et la décision qui a suivi. Pour le backend, je parle de l'API, des erreurs gérées et des tests. Le pont final cite une mission de chaque offre."
+  },
+  {
+   "id": "itw-presentation-05",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "C'est ton tour : « Avez-vous des questions ? » Tu parles à la personne qui encadrera ton travail. Laquelle t'apprend le plus sur ton futur quotidien ?",
+   "explain": "Demander un exemple passé oblige à donner des faits sur les tâches et l'accompagnement. La question sur l'ambiance appelle un simple « oui ». Celle sur l'activité montre un manque de préparation. Celle sur la suite du recrutement est utile, mais ne dit rien du travail.",
+   "source": "https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/entretien-embauche-pose-question.html",
+   "choices": [
+    "« Votre site dit que vous faites de la data : pouvez-vous me rappeler ce que fait exactement l'entreprise ? »",
+    "« Sur quoi a travaillé la dernière personne débutante arrivée, et comment son code était-il relu ? »",
+    "« Est-ce que l'ambiance est bonne dans l'équipe, et est-ce que tout le monde s'entend bien au travail ? »",
+    "« Combien d'entretiens reste-t-il après celui-ci, et sous combien de jours donnez-vous votre réponse ? »"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "itw-presentation-06",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Ton CV cite Python. On te demande : « Que savez-vous écrire seul, sans assistant IA ? » Tu codes surtout avec l'IA depuis deux ans. Que réponds-tu ?",
+   "explain": "Un exercice peut suivre aussitôt : une affirmation gonflée ne tiendrait pas. Une limite précise, avec un entraînement déjà commencé, reste crédible.",
+   "source": "https://www.francetravail.fr/actualites/a-laffiche/2026/comprendre-attentes-recruteurs.html",
+   "answer": "Je dis la vérité, avec des limites précises. Par exemple : « Seul, j'écris une fonction de traitement de listes et ses tests. Je suis plus lent sur les classes et je consulte la documentation. J'ai beaucoup utilisé l'IA, alors je m'entraîne sans elle chaque semaine. » Je ne cite que des faits réels, puis je propose de le montrer sur un petit exercice."
+  }
+ ]
+}

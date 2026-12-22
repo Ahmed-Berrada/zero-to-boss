@@ -1,0 +1,224 @@
+{
+ "id": "socle-linux",
+ "line": "socle",
+ "order": 2,
+ "title": "Linux et terminal",
+ "status": "brouillon",
+ "summary": "Tu sauras fouiller un journal, lire des droits et diagnostiquer un service en panne.",
+ "requires": [],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Un serveur n'a souvent pas d'écran : tu le répares avec un terminal. L'idée de base est d'assembler de petits outils qui font chacun une chose."
+   },
+   {
+    "kind": "text",
+    "text": "**Trois flux.** Un programme lit l'entrée standard, écrit ses résultats sur la sortie standard et ses erreurs sur la sortie d'erreur. Les deux sorties sont séparées pour qu'un message d'erreur ne se mélange pas aux données. Un tube `|` relie la sortie standard d'un programme à l'entrée du suivant. `>` écrit la sortie dans un fichier, `>>` l'ajoute à la fin."
+   },
+   {
+    "kind": "code",
+    "lang": "text",
+    "code": "$ cat acces.log\n09:01 /panier 500\n09:02 /profil 200\n09:03 /accueil 500\n09:04 /panier 500\n09:05 /panier 200\n09:06 /panier 500\n\n$ grep ' 500$' acces.log | cut -d' ' -f2 | sort | uniq -c | sort -rn\n      3 /panier\n      1 /accueil",
+    "caption": "Question posée : quelles pages renvoient le plus d'erreurs 500 ?"
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. **1.** `grep` garde les 4 lignes qui finissent par 500. **2.** `cut` garde la deuxième colonne : la page. **3.** `sort` regroupe les pages identiques. **4.** `uniq -c` compte les lignes **voisines** égales, d'où le tri juste avant. **5.** `sort -rn` classe du plus grand au plus petit. Construis toujours ce genre de ligne étape par étape, en regardant chaque sortie."
+   },
+   {
+    "kind": "text",
+    "text": "**Droits.** `ls -l` affiche trois groupes de lettres : propriétaire, groupe, autres. En chiffres : `r` = 4, `w` = 2, `x` = 1. Ainsi `750` donne tout au propriétaire, lecture et exécution au groupe, rien aux autres. Donne le minimum utile : un droit de trop est une porte ouverte."
+   },
+   {
+    "kind": "text",
+    "text": "**Processus.** Chaque programme lancé a un numéro, le PID. On lui parle avec des **signaux**, par exemple pour lui demander de s'arrêter. Un service écrit dans un journal : c'est le premier endroit où chercher la cause d'une panne."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Besoin",
+     "Commande"
+    ],
+    "rows": [
+     [
+      "Voir les processus",
+      "`ps aux`, `top`"
+     ],
+     [
+      "Chercher un fichier",
+      "`find . -name '*.log'`"
+     ],
+     [
+      "Chercher un texte",
+      "`grep -rn 'mot' .`"
+     ],
+     [
+      "Place disque",
+      "`df -h`, `du -sh *`"
+     ]
+    ]
+   },
+   {
+    "kind": "key",
+    "text": "Observe avant d'agir : journal, processus, ressources. Redémarrer sans regarder peut effacer des indices."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Software Carpentry : tubes et filtres (en anglais)",
+    "url": "https://swcarpentry.github.io/shell-novice/04-pipefilter.html"
+   },
+   {
+    "title": "Wikipédia : permissions UNIX (fr)",
+    "url": "https://fr.wikipedia.org/wiki/Permissions_UNIX"
+   },
+   {
+    "title": "Manuel Linux : signaux (en anglais)",
+    "url": "https://man7.org/linux/man-pages/man7/signal.7.html"
+   }
+  ]
+ },
+ "say": "Un collègue te donne un journal de 2 Go et demande quelles adresses provoquent le plus d'erreurs. Explique en une minute comment tu fais, sans ouvrir le fichier dans un éditeur.",
+ "sayPoints": [
+  "Regarder quelques lignes pour comprendre le format",
+  "Filtrer, extraire la colonne, trier, compter, classer",
+  "Dire pourquoi on trie avant de compter",
+  "Vérifier sur un petit extrait avant de conclure"
+ ],
+ "exercises": [
+  {
+   "id": "socle-linux-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "À quoi servent `>`, `>>` et `|` dans un terminal ? Lequel peut te faire perdre des données ?",
+   "answer": "`>` écrit la sortie d'une commande dans un fichier et remplace son contenu. `>>` ajoute à la fin du fichier. `|` envoie la sortie d'une commande à l'entrée d'une autre. Le plus risqué est `>` : si le fichier existe déjà, son ancien contenu est perdu.",
+   "explain": "Les deux premiers visent un fichier, le dernier vise un programme. Le shell vide le fichier avant même de lancer la commande.",
+   "source": "https://man7.org/linux/man-pages/man1/bash.1.html#REDIRECTION"
+  },
+  {
+   "id": "socle-linux-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Voici une ligne de `ls -l`. Bob n'est pas Alice, mais il appartient au groupe `data`. Que peut-il faire sur le contenu du fichier ?",
+   "choices": [
+    "Le lire et le modifier",
+    "Le lire, sans le modifier",
+    "Rien du tout, faute de droits",
+    "Le lire et l'exécuter"
+   ],
+   "answer": 1,
+   "explain": "Bob relève du deuxième groupe de lettres, `r--` : lecture seule. `rw-` concerne Alice, et `---` tous les autres.",
+   "source": "https://fr.wikipedia.org/wiki/Permissions_UNIX",
+   "code": "-rw-r----- 1 alice data 4096 mars 3 10:12 mesures.csv",
+   "lang": "text"
+  },
+  {
+   "id": "socle-linux-03",
+   "type": "fill",
+   "level": 0,
+   "lang": "text",
+   "prompt": "La première commande affiche les nouvelles lignes du journal au fur et à mesure. La deuxième cherche « erreur » en majuscules ou minuscules, puis ajoute le résultat à la fin de `alertes.txt` sans effacer l'existant.",
+   "code": "tail ___ service.log\ngrep ___ \"erreur\" service.log ___ alertes.txt",
+   "blanks": [
+    [
+     "-f",
+     "-F",
+     "--follow"
+    ],
+    [
+     "-i",
+     "--ignore-case"
+    ],
+    [
+     ">>"
+    ]
+   ],
+   "options": [
+    ">",
+    "-i",
+    "-n",
+    "-f",
+    ">>",
+    "-v"
+   ],
+   "explain": "`tail -f` suit le fichier. `grep -i` ignore la casse, alors que `-v` inverserait la recherche. `>>` ajoute, `>` remplacerait tout.",
+   "source": "https://man7.org/linux/man-pages/man1/tail.1.html"
+  },
+  {
+   "id": "socle-linux-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Tu lances `python3 import.py > import.log`, mais les messages d'erreur s'affichent encore à l'écran. Tu veux tout dans le fichier. Quelle commande choisis-tu ?",
+   "choices": [
+    "`python3 import.py 2>&1 > import.log`",
+    "`python3 import.py >> import.log`",
+    "`python3 import.py | tee import.log`",
+    "`python3 import.py > import.log 2>&1`"
+   ],
+   "answer": 3,
+   "explain": "Les erreurs passent par un autre flux, numéroté 2. Le shell lit les redirections de gauche à droite : il faut d'abord envoyer la sortie 1 vers le fichier, puis envoyer la 2 au même endroit. Dans l'ordre inverse, les erreurs restent à l'écran.",
+   "source": "https://man7.org/linux/man-pages/man1/bash.1.html#REDIRECTION"
+  },
+  {
+   "id": "socle-linux-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Un traitement semble bloqué. Quelle différence fais-tu entre `kill 4120` et `kill -9 4120` ? Dans quel ordre les essaies-tu ?",
+   "answer": "`kill` envoie SIGTERM : une demande d'arrêt. Le programme peut la recevoir, finir son écriture, fermer ses fichiers, puis quitter. `kill -9` envoie SIGKILL : le système l'arrête sans le laisser réagir. J'essaie d'abord SIGTERM, j'attends un peu, puis SIGKILL en dernier recours, car il peut laisser un fichier incomplet ou un verrou.",
+   "explain": "Un programme peut intercepter SIGTERM, jamais SIGKILL. C'est aussi pour cela qu'un service doit savoir s'arrêter proprement.",
+   "source": "https://man7.org/linux/man-pages/man7/signal.7.html"
+  },
+  {
+   "id": "socle-linux-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Tu viens d'écrire `sauvegarde.sh`, dont tu es propriétaire. `./sauvegarde.sh` répond « Permission denied ». `ls -l` affiche `-rw-r--r--`. Quelle correction est la plus juste ?",
+   "choices": [
+    "`chmod u+x sauvegarde.sh`, pour ajouter le droit qui manque",
+    "`chmod 777 sauvegarde.sh`, pour être sûr que tout passe",
+    "`sudo ./sauvegarde.sh`, car l'administrateur a tous les droits",
+    "`chown root sauvegarde.sh`, pour en faire un script système"
+   ],
+   "answer": 0,
+   "explain": "Il manque seulement `x` pour toi. `777` laisserait n'importe quel compte modifier un script que tu exécutes. Même `sudo` échoue ici : sans aucun `x`, l'administrateur ne peut pas lancer le fichier directement.",
+   "source": "https://man7.org/linux/man-pages/man1/chmod.1.html"
+  },
+  {
+   "id": "socle-linux-07",
+   "type": "bug",
+   "level": 2,
+   "lang": "text",
+   "prompt": "Ce script nettoie chaque nuit les vieux fichiers temporaires d'un dossier. Un matin, des fichiers `.tmp` ont disparu d'un **autre** dossier. Quelle ligne est en cause ?",
+   "code": "#!/bin/bash\nDOSSIER=\"/var/tmp/rapports du jour\"\ncd $DOSSIER\nfind . -name \"*.tmp\" -mtime +7 -delete\necho \"Nettoyage terminé\"",
+   "answer": 3,
+   "fix": "cd \"$DOSSIER\" || exit 1",
+   "explain": "Sans guillemets, le shell coupe le chemin aux espaces et `cd` échoue. Le script continue malgré l'erreur : `find` supprime alors dans le dossier de départ. Il faut les guillemets, et un arrêt si `cd` échoue.",
+   "source": "https://man7.org/linux/man-pages/man1/bash.1.html#EXPANSION"
+  },
+  {
+   "id": "socle-linux-08",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Le disque est plein. Tu supprimes avec `rm` un journal de 40 Go qu'un service est en train d'écrire. `ls` ne montre plus le fichier, mais `df -h` affiche toujours 100 %. Pourquoi ?",
+   "choices": [
+    "`rm` a mis le fichier à la corbeille, qu'il faut encore vider",
+    "`df` lit une valeur en cache, mise à jour une fois par jour",
+    "Le service tient encore le fichier ouvert, donc l'espace reste pris",
+    "`rm` ne libère l'espace qu'après un appel à la commande `sync`"
+   ],
+   "answer": 2,
+   "explain": "`rm` retire le nom du fichier. Les données ne sont libérées que lorsque plus aucun processus ne le tient ouvert. `sync` écrit sur le disque les données en attente, sans rien libérer. On fait rouvrir son journal au service ou on le redémarre, puis on met en place une rotation des journaux.",
+   "source": "https://man7.org/linux/man-pages/man2/unlink.2.html"
+  },
+  {
+   "id": "socle-linux-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "On t'appelle : l'API interne ne répond plus. Tu as un accès au serveur Linux. Que vérifies-tu, dans quel ordre, et avec quelles commandes ?",
+   "answer": "Je vérifie d'abord que le service tourne : `systemctl status` ou `ps aux`. Je lis ensuite les dernières lignes du journal : `journalctl -u service -n 100` ou `tail`. Je regarde si le port est écouté : `ss -ltnp`, puis je teste en local avec `curl`. Je contrôle enfin les ressources : `df -h`, `free -h`, `top`. Je note ce que je vois avant de redémarrer.",
+   "explain": "L'ordre compte moins que la méthode : chaque commande élimine une hypothèse. Si `curl` marche en local mais pas de l'extérieur, le problème est plutôt dans le réseau.",
+   "source": "https://man7.org/linux/man-pages/man8/ss.8.html"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+ "sql-fenetres-07": "WITH n AS (\n  SELECT borne, etat, horodatage,\n         ROW_NUMBER() OVER (PARTITION BY borne ORDER BY horodatage DESC, id DESC) AS rang\n  FROM evenement\n)\nSELECT borne, etat, horodatage\nFROM n\nWHERE rang = 1;",
+ "sql-fenetres-09": "WITH classement AS (\n  SELECT categorie, equipe, score,\n         DENSE_RANK() OVER (PARTITION BY categorie ORDER BY score DESC) AS rang\n  FROM essai\n  WHERE score IS NOT NULL\n)\nSELECT categorie, equipe, score\nFROM classement\nWHERE rang <= 2;",
+ "sql-fenetres-10": "WITH par_jour AS (\n  SELECT chantier, jour, SUM(montant) AS montant\n  FROM facture\n  GROUP BY chantier, jour\n), cumul AS (\n  SELECT chantier, jour,\n         SUM(montant) OVER (PARTITION BY chantier ORDER BY jour) AS total\n  FROM par_jour\n), atteint AS (\n  SELECT chantier, jour, total,\n         ROW_NUMBER() OVER (PARTITION BY chantier ORDER BY jour) AS rang\n  FROM cumul\n  WHERE total >= 1000\n)\nSELECT chantier, jour, total\nFROM atteint\nWHERE rang = 1;"
+}

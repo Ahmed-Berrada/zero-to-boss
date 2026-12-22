@@ -52,6 +52,8 @@ def _ztb_run(code, tests_json, max_steps=0):
                     except BaseException as e:
                         row["got"] = describe(e)
                     res["tests"].append(row)
+                    if max_steps and steps[0] > max_steps:
+                        break  # Python drops the tracer once it has raised: later calls would run unbounded
     finally:
         sys.settrace(None)
         sys.setrecursionlimit(_ztb_limit)

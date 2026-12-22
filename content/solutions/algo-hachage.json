@@ -1,0 +1,4 @@
+{
+ "algo-hachage-09": "def station_top(retours):\n    compte = {}\n    for station in retours:\n        compte[station] = compte.get(station, 0) + 1\n    return max(compte, key=compte.get, default=None)",
+ "algo-hachage-11": "def boutiques_partagees(transactions, k):\n    cartes = {}\n    for carte, boutique in transactions:\n        cartes.setdefault(boutique, set()).add(carte)\n    return sorted(b for b, c in cartes.items() if len(c) >= k)"
+}

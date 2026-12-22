@@ -1,0 +1,4 @@
+{
+ "py-mutabilite-09": "def ajouter_arret(trajets, ligne, arret):\n    resultat = {}\n    for nom, arrets in trajets.items():\n        resultat[nom] = list(arrets)\n    if ligne not in resultat:\n        resultat[ligne] = []\n    resultat[ligne].append(arret)\n    return resultat\n",
+ "py-mutabilite-11": "def purger(tickets, statut):\n    gardes = []\n    for ticket in tickets:\n        if ticket[\"statut\"] != statut:\n            gardes.append(ticket)\n    retires = len(tickets) - len(gardes)\n    tickets[:] = gardes\n    return retires\n"
+}

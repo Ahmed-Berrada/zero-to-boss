@@ -1,0 +1,398 @@
+{
+ "id": "sql-select",
+ "line": "sql",
+ "order": 1,
+ "title": "Filtrer et trier",
+ "status": "brouillon",
+ "summary": "Tu sauras écrire une requête qui filtre, trie et limite des lignes, et expliquer dans quel ordre elle s'applique.",
+ "requires": [],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "En SQL, tu décris le résultat voulu, pas les étapes. Mais les clauses s'appliquent dans un **ordre logique** différent de l'ordre d'écriture. Le connaître explique presque tous les pièges."
+   },
+   {
+    "kind": "code",
+    "lang": "sql",
+    "code": "SELECT DISTINCT salle, temp\nFROM mesures               -- 1. toutes les mesures : 5 lignes\nWHERE temp >= 24           -- 2. on filtre : il en reste 4\n                           -- 3. SELECT, puis DISTINCT : 3 lignes\nORDER BY temp DESC, salle  -- 4. on trie\nLIMIT 2                    -- 5. on coupe : ('C', 29), ('A', 26)",
+    "caption": "La table contient (A, 26), (A, 26), (B, 24), (C, 29) et (C, 19). `DISTINCT` fusionne les deux lignes identiques de la salle A."
+   },
+   {
+    "kind": "text",
+    "text": "Conséquence : un alias créé dans `SELECT` n'existe pas encore dans `WHERE`. SQLite l'accepte, PostgreSQL le refuse. Dans `ORDER BY`, il est disponible partout, s'il est écrit seul."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Piège",
+     "Bon réflexe"
+    ],
+    "rows": [
+     [
+      "`AND` passe avant `OR`",
+      "Mettre des parenthèses autour du `OR`"
+     ],
+     [
+      "`BETWEEN` inclut les deux bornes",
+      "Pour des dates avec heure : `>= début` et `< fin`"
+     ],
+     [
+      "Une table n'a pas d'ordre garanti",
+      "Écrire `ORDER BY` avant tout `LIMIT`"
+     ],
+     [
+      "Égalités dans le tri",
+      "Ajouter une clé unique, comme `id`"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Une valeur saisie par un utilisateur ne se colle jamais dans le texte de la requête : elle pourrait en changer le sens. C'est l'**injection SQL**. On écrit un emplacement, `WHERE salle = ?`, et on transmet la valeur séparément. Le symbole dépend du pilote : `?`, `%s` ou `$1`."
+   },
+   {
+    "kind": "text",
+    "text": "Un texte s'écrit entre apostrophes : `'nord'`. Les guillemets doubles désignent un nom de colonne ou de table."
+   },
+   {
+    "kind": "key",
+    "text": "`FROM`, `WHERE`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT` : pense la requête dans cet ordre."
+   }
+  ],
+  "sources": [
+   {
+    "title": "SQLite : SELECT",
+    "url": "https://www.sqlite.org/lang_select.html"
+   },
+   {
+    "title": "PostgreSQL : SELECT",
+    "url": "https://docs.postgresql.fr/current/sql-select.html"
+   },
+   {
+    "title": "Python : paramètres SQL avec sqlite3",
+    "url": "https://docs.python.org/fr/3/library/sqlite3.html#sqlite3-placeholders"
+   }
+  ]
+ },
+ "say": "Explique en une minute l'ordre logique d'une requête simple et un bug que cet ordre permet de comprendre.",
+ "sayPoints": [
+  "L'ordre : FROM, WHERE, SELECT, DISTINCT, ORDER BY, LIMIT",
+  "Un alias n'est pas utilisable dans WHERE en SQL standard",
+  "LIMIT sans ORDER BY donne des lignes quelconques",
+  "Une clé de tri unique rend la pagination stable"
+ ],
+ "exercises": [
+  {
+   "id": "sql-select-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Une requête contient `SELECT`, `FROM`, `WHERE`, `ORDER BY` et `LIMIT`. Dans quel ordre logique ces clauses s'appliquent-elles ? Que change cet ordre pour `LIMIT` ?",
+   "answer": "`FROM`, puis `WHERE`, `SELECT`, `ORDER BY` et enfin `LIMIT`. `LIMIT` coupe donc un résultat déjà filtré et trié. Sans `ORDER BY`, tu obtiens des lignes quelconques.",
+   "explain": "L'ordre d'écriture n'est pas l'ordre logique. La base peut exécuter autrement en interne, mais le résultat doit respecter cet ordre.",
+   "source": "https://docs.postgresql.fr/current/sql-select.html"
+  },
+  {
+   "id": "sql-select-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "La table `releves` contient des mesures de plusieurs zones. Quelles lignes cette requête garde-t-elle ?",
+   "choices": [
+    "Les relevés de nord et de sud, seulement au-dessus de 30",
+    "Tous les relevés de nord, et ceux de sud au-dessus de 30",
+    "Les relevés de nord au-dessus de 30, et tous ceux de sud",
+    "Aucune ligne, car une zone ne peut pas être nord et sud"
+   ],
+   "answer": 1,
+   "code": "SELECT id\nFROM releves\nWHERE zone = 'nord' OR zone = 'sud' AND temp > 30",
+   "lang": "sql",
+   "explain": "`AND` est prioritaire sur `OR`. La condition se lit donc `zone = 'nord' OR (zone = 'sud' AND temp > 30)`. Pour appliquer le seuil aux deux zones, il faut des parenthèses autour du `OR`, ou `IN`.",
+   "source": "https://www.sqlite.org/lang_expr.html#operators_and_parse_affecting_attributes"
+  },
+  {
+   "id": "sql-select-03",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Affiche les trajets des lignes B et D qui durent au moins 30 minutes.",
+   "lang": "sql",
+   "code": "SELECT ref, duree\nFROM trajets\nWHERE ligne ___ ('B', 'D')\n  AND duree ___ 30",
+   "blanks": [
+    [
+     "IN"
+    ],
+    [
+     ">="
+    ]
+   ],
+   "options": [
+    "=",
+    ">=",
+    "LIKE",
+    "IN",
+    ">"
+   ],
+   "setup": "CREATE TABLE trajets(ref TEXT, ligne TEXT NOT NULL, duree INTEGER NOT NULL);\nINSERT INTO trajets VALUES ('T1','B',30),('T2','D',45),('T3','A',50),('T4','B',12),('T5','D',30),('T6','C',31);",
+   "expected": [
+    [
+     "T1",
+     30
+    ],
+    [
+     "T2",
+     45
+    ],
+    [
+     "T5",
+     30
+    ]
+   ],
+   "explain": "`IN` teste l'appartenance à une liste, alors que `=` compare à une seule valeur. « Au moins 30 » inclut 30, donc `>=`.",
+   "source": "https://www.sqlite.org/lang_expr.html#in_op"
+  },
+  {
+   "id": "sql-select-04",
+   "type": "sql",
+   "level": 0,
+   "prompt": "La table `requetes` est un journal de serveur. Affiche les requêtes du service `paiement` dont le statut vaut 500 ou plus.\n\nColonnes : `id`, `duree_ms`. Ordre : durée la plus longue d'abord ; à durée égale, `id` croissant. S'il n'y a aucune requête de ce type, le résultat est vide.",
+   "setup": "CREATE TABLE requetes(id INT PRIMARY KEY, service TEXT NOT NULL, statut INTEGER NOT NULL, duree_ms INTEGER NOT NULL);\nINSERT INTO requetes VALUES (5,'paiement',404,60),(1,'paiement',500,120),(6,'paiement',502,120),(4,'paiement',503,340),(2,'paiement',200,900),(3,'catalogue',503,700);",
+   "starter": "SELECT id, duree_ms\nFROM requetes\n",
+   "expected": [
+    [
+     4,
+     340
+    ],
+    [
+     1,
+     120
+    ],
+    [
+     6,
+     120
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE requetes(id INT PRIMARY KEY, service TEXT NOT NULL, statut INTEGER NOT NULL, duree_ms INTEGER NOT NULL);\nINSERT INTO requetes VALUES (9,'paiement',599,10),(2,'paiement',500,10),(3,'paiement',499,800),(7,'paiement',504,2000);",
+     "expected": [
+      [
+       7,
+       2000
+      ],
+      [
+       2,
+       10
+      ],
+      [
+       9,
+       10
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE requetes(id INT PRIMARY KEY, service TEXT NOT NULL, statut INTEGER NOT NULL, duree_ms INTEGER NOT NULL);\nINSERT INTO requetes VALUES (2,'compte',500,30),(1,'paiement',200,15);",
+     "expected": []
+    }
+   ],
+   "explain": "`DESC` ne s'applique qu'à la colonne qui le précède. La seconde clé de tri rend l'ordre stable quand deux durées sont égales.",
+   "source": "https://docs.postgresql.fr/current/queries-order.html"
+  },
+  {
+   "id": "sql-select-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Dans une application, un collègue construit sa requête ainsi : `\"SELECT * FROM badges WHERE nom = '\" + saisie + \"'\"`. Quel est le danger ? Que proposes-tu ?",
+   "answer": "C'est une injection SQL : une saisie contenant une apostrophe peut modifier la requête, donc lire ou détruire des données. Il faut une requête paramétrée : `WHERE nom = ?`, avec la valeur transmise à part. La base la traite alors comme une donnée, jamais comme du SQL.",
+   "explain": "Échapper les apostrophes à la main reste fragile. Un paramètre remplace une valeur, pas un nom de table ou de colonne : pour ceux-là, on compare à une liste autorisée.",
+   "source": "https://docs.python.org/fr/3/library/sqlite3.html#sqlite3-placeholders"
+  },
+  {
+   "id": "sql-select-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Tu lances cette requête sur PostgreSQL. Que se passe-t-il ?",
+   "choices": [
+    "Elle marche, car `total` est calculé avant le filtre",
+    "Elle marche, mais recalcule `total` pour chaque ligne",
+    "Elle échoue : un alias de calcul doit être entre guillemets",
+    "Elle échoue : `total` n'existe pas encore pour `WHERE`"
+   ],
+   "answer": 3,
+   "code": "SELECT id, prix * quantite AS total\nFROM lignes_facture\nWHERE total > 100\nORDER BY total",
+   "lang": "sql",
+   "explain": "`WHERE` passe avant `SELECT`, donc l'alias n'est pas encore défini. Il faut répéter le calcul : `WHERE prix * quantite > 100`. SQLite tolère cet alias, mais ce n'est pas portable. Dans `ORDER BY`, l'alias seul est permis partout ; PostgreSQL le refuse dans un calcul comme `total + 1`.",
+   "source": "https://docs.postgresql.fr/current/sql-select.html#SQL-SELECT-LIST"
+  },
+  {
+   "id": "sql-select-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette requête doit afficher tous les passages de mars 2026. Il manque des passages. Corrige la ligne fautive. `horodatage` est un texte au format `AAAA-MM-JJ HH:MM`.",
+   "lang": "sql",
+   "code": "SELECT id, horodatage\nFROM passages\nWHERE horodatage >= '2026-03-01'\n  AND horodatage <= '2026-03-31'\nORDER BY horodatage",
+   "answer": 4,
+   "fix": "  AND horodatage < '2026-04-01'",
+   "setup": "CREATE TABLE passages(id INTEGER PRIMARY KEY, horodatage TEXT NOT NULL);\nINSERT INTO passages VALUES (1,'2026-02-28 23:50'),(2,'2026-03-01 00:00'),(3,'2026-03-14 09:30'),(4,'2026-03-31 08:15'),(5,'2026-03-31 23:59'),(6,'2026-04-01 00:00');",
+   "expected": [
+    [
+     2,
+     "2026-03-01 00:00"
+    ],
+    [
+     3,
+     "2026-03-14 09:30"
+    ],
+    [
+     4,
+     "2026-03-31 08:15"
+    ],
+    [
+     5,
+     "2026-03-31 23:59"
+    ]
+   ],
+   "explain": "Comme texte, `'2026-03-31'` se classe avant `'2026-03-31 08:15'` : tous les passages du 31 sont perdus. Utilise une borne haute exclue, le premier jour du mois suivant. `BETWEEN` aurait le même défaut, car ses deux bornes sont incluses.",
+   "source": "https://www.sqlite.org/lang_expr.html#between"
+  },
+  {
+   "id": "sql-select-08",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Affiche la page 2 du classement, avec 3 joueurs par page. Meilleur score d'abord ; à score égal, le plus petit `id` passe devant.",
+   "lang": "sql",
+   "code": "SELECT id, score\nFROM joueurs\nORDER BY score ___, id ___\nLIMIT 3 OFFSET ___",
+   "blanks": [
+    [
+     "DESC"
+    ],
+    [
+     "ASC"
+    ],
+    [
+     "3"
+    ]
+   ],
+   "options": [
+    "2",
+    "ASC",
+    "3",
+    "DESC",
+    "6"
+   ],
+   "setup": "CREATE TABLE joueurs(id INTEGER PRIMARY KEY, score INTEGER NOT NULL);\nINSERT INTO joueurs VALUES (1,50),(2,90),(3,70),(4,70),(5,80),(6,70),(7,60),(8,60),(9,40);",
+   "expected": [
+    [
+     4,
+     70
+    ],
+    [
+     6,
+     70
+    ],
+    [
+     7,
+     60
+    ]
+   ],
+   "explain": "`OFFSET` compte les lignes à sauter, pas les pages : (page - 1) × taille. Sans la seconde clé `id`, des scores égaux pourraient changer de page d'une exécution à l'autre.",
+   "source": "https://docs.postgresql.fr/current/queries-limit.html"
+  },
+  {
+   "id": "sql-select-09",
+   "type": "sql",
+   "level": 1,
+   "prompt": "La table `incidents` liste des retards. Affiche les associations gare et motif rencontrées pour des incidents de plus de 5 minutes. Chaque association apparaît une seule fois, même si elle s'est produite plusieurs fois.\n\nColonnes : `gare`, `motif`. Ordre : `gare`, puis `motif`, alphabétiques.",
+   "setup": "CREATE TABLE incidents(id INTEGER PRIMARY KEY, gare TEXT NOT NULL, motif TEXT NOT NULL, minutes INTEGER NOT NULL);\nINSERT INTO incidents VALUES (1,'Port','signal',12),(2,'Port','signal',25),(3,'Port','meteo',8),(4,'Halles','signal',5),(5,'Halles','meteo',30),(6,'Halles','meteo',9),(7,'Parc','travaux',3);",
+   "starter": "SELECT gare, motif\nFROM incidents\n",
+   "expected": [
+    [
+     "Halles",
+     "meteo"
+    ],
+    [
+     "Port",
+     "meteo"
+    ],
+    [
+     "Port",
+     "signal"
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE incidents(id INTEGER PRIMARY KEY, gare TEXT NOT NULL, motif TEXT NOT NULL, minutes INTEGER NOT NULL);\nINSERT INTO incidents VALUES (1,'B','x',6),(2,'A','y',60),(3,'A','x',7),(4,'A','y',6),(5,'B','y',5),(6,'B','x',5);",
+     "expected": [
+      [
+       "A",
+       "x"
+      ],
+      [
+       "A",
+       "y"
+      ],
+      [
+       "B",
+       "x"
+      ]
+     ]
+    }
+   ],
+   "explain": "`DISTINCT` porte sur toute la ligne affichée, pas seulement sur la première colonne. Ajouter `minutes` au `SELECT` ferait réapparaître des doublons.",
+   "source": "https://docs.postgresql.fr/current/queries-select-lists.html#QUERIES-DISTINCT"
+  },
+  {
+   "id": "sql-select-10",
+   "type": "sql",
+   "level": 2,
+   "prompt": "La table `lots` liste des envois entre deux villes. Affiche les 3 lots les plus lourds parmi ceux qui partent de Dorval ou y arrivent. Le poids d'un lot est `poids_kg` multiplié par `quantite` ; ne garde que les lots dont ce poids atteint 20 kg ou plus.\n\nColonnes : `id`, `poids_total`. Ordre : le plus lourd d'abord ; à poids égal, `id` croissant. S'il y a moins de 3 lots, affiche ceux qui existent ; s'il n'y en a aucun, le résultat est vide.",
+   "setup": "CREATE TABLE lots(id INT PRIMARY KEY, depart TEXT NOT NULL, arrivee TEXT NOT NULL, poids_kg INTEGER NOT NULL, quantite INTEGER NOT NULL);\nINSERT INTO lots VALUES (2,'Brive','Dorval',30,1),(6,'Dorval','Dorval',7,8),(4,'Dorval','Sète',2,9),(3,'Brive','Sète',50,3),(1,'Dorval','Brive',5,4),(5,'Sète','Dorval',10,3);",
+   "starter": "SELECT id\nFROM lots\n",
+   "expected": [
+    [
+     6,
+     56
+    ],
+    [
+     2,
+     30
+    ],
+    [
+     5,
+     30
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE lots(id INT PRIMARY KEY, depart TEXT NOT NULL, arrivee TEXT NOT NULL, poids_kg INTEGER NOT NULL, quantite INTEGER NOT NULL);\nINSERT INTO lots VALUES (4,'Dorval','Sète',3,6),(3,'Sète','Brive',90,1),(1,'Dorval','Brive',19,1),(2,'Brive','Dorval',4,5);",
+     "expected": [
+      [
+       2,
+       20
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE lots(id INT PRIMARY KEY, depart TEXT NOT NULL, arrivee TEXT NOT NULL, poids_kg INTEGER NOT NULL, quantite INTEGER NOT NULL);\nINSERT INTO lots VALUES (8,'Dorval','Brive',10,4),(2,'Dorval','Sète',40,1),(5,'Sète','Dorval',20,2),(3,'Sète','Dorval',8,5),(9,'Dorval','Brive',39,1);",
+     "expected": [
+      [
+       2,
+       40
+      ],
+      [
+       3,
+       40
+      ],
+      [
+       5,
+       40
+      ]
+     ]
+    }
+   ],
+   "explain": "Les parenthèses empêchent `AND` de ne s'appliquer qu'à l'arrivée. L'alias sert dans `ORDER BY`, mais on répète le calcul dans `WHERE` pour rester portable vers PostgreSQL.",
+   "source": "https://www.sqlite.org/lang_select.html#limitoffset"
+  }
+ ]
+}

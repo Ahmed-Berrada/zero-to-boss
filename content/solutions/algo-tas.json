@@ -1,0 +1,4 @@
+{
+ "algo-tas-09": "import heapq\n\ndef ordre_traitement(alertes, n):\n    tas = [(-gravite, nom) for nom, gravite in alertes]\n    heapq.heapify(tas)\n    traites = []\n    while tas and len(traites) < n:\n        oppose, nom = heapq.heappop(tas)\n        traites.append(nom)\n        reste = -oppose // 2\n        if reste > 0:\n            heapq.heappush(tas, (-reste, nom))\n    return traites",
+ "algo-tas-11": "import heapq\n\ndef meilleurs_passages(flux, k):\n    tas = []\n    for rang, (equipe, points) in enumerate(flux):\n        heapq.heappush(tas, (points, -rang, equipe))\n        if len(tas) > k:\n            heapq.heappop(tas)\n    return [(equipe, points) for points, _, equipe in sorted(tas, reverse=True)]"
+}

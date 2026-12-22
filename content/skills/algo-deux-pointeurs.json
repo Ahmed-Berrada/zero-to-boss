@@ -1,0 +1,415 @@
+{
+ "id": "algo-deux-pointeurs",
+ "line": "algo",
+ "order": 4,
+ "title": "Deux pointeurs",
+ "status": "brouillon",
+ "summary": "Tu sauras faire avancer deux indices en justifiant chaque déplacement.",
+ "requires": [
+  "algo-tri"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Deux pointeurs, ce sont deux **indices** qui avancent dans une ou deux séquences. L'intérêt : chaque comparaison élimine définitivement des cas. On évite ainsi de tester toutes les paires, et on passe souvent de O(n²) à O(n)."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Forme",
+     "Quand y penser"
+    ],
+    "rows": [
+     [
+      "Un indice à chaque bout",
+      "données triées ou symétrie"
+     ],
+     [
+      "Lecture et écriture",
+      "filtrer une liste sur place"
+     ],
+     [
+      "Un indice par liste",
+      "comparer deux listes triées"
+     ],
+     [
+      "Lent et rapide",
+      "trouver un milieu, détecter un cycle"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** Les poids sont triés. On cherche la charge la plus lourde possible avec deux colis, sans dépasser une limite. Il y a au moins une paire valable."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def meilleure_charge(poids, limite):\n    g, d, record = 0, len(poids) - 1, 0\n    while g < d:\n        somme = poids[g] + poids[d]\n        if somme <= limite:\n            record = max(record, somme)\n            g += 1\n        else:\n            d -= 1\n    return record",
+    "caption": "Chaque tour rapproche les deux indices : au plus n - 1 tours."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Pour [2, 5, 8, 11, 14], limite 17",
+     "Décision"
+    ],
+    "rows": [
+     [
+      "2 + 14 = 16",
+      "valable, record 16, `g` avance"
+     ],
+     [
+      "5 + 14 = 19",
+      "trop lourd, `d` recule"
+     ],
+     [
+      "5 + 11 = 16",
+      "valable, `g` avance"
+     ],
+     [
+      "8 + 11 = 19",
+      "trop lourd, `d` recule, fin"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Pourquoi ne rate-t-on rien ? Quand 5 + 14 dépasse, tout autre poids restant avec 14 dépasse aussi, car ces poids valent au moins 5. On peut donc oublier 14. Quand 2 + 14 convient, 14 est le meilleur partenaire possible de 2 : on peut oublier 2."
+   },
+   {
+    "kind": "text",
+    "text": "Une propriété vraie à chaque tour s'appelle un **invariant**. Ici : « aucune paire éliminée ne peut battre le record ». Sans tri, ce raisonnement tombe. Trier d'abord coûte O(n log n) et change les indices."
+   },
+   {
+    "kind": "key",
+    "text": "Avant de déplacer un indice, dis quels cas tu élimines et pourquoi. Si tu ne sais pas le dire, la méthode ne s'applique pas."
+   }
+  ],
+  "sources": [
+   {
+    "title": "USACO Guide - Two Pointers (en anglais)",
+    "url": "https://usaco.guide/silver/two-pointers"
+   },
+   {
+    "title": "Wikipédia - Invariant de boucle",
+    "url": "https://fr.wikipedia.org/wiki/Invariant_de_boucle"
+   }
+  ]
+ },
+ "say": "En une minute, explique pourquoi on peut chercher une paire dans des données triées sans tester toutes les paires.",
+ "sayPoints": [
+  "Les données sont triées, ou il y a une symétrie",
+  "Chaque déplacement élimine des cas, et on sait dire lesquels",
+  "Chaque indice n'avance que dans un sens : O(n)",
+  "Trier avant ajoute O(n log n) et perd l'ordre d'origine"
+ ],
+ "exercises": [
+  {
+   "id": "algo-deux-pointeurs-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Tu cherches deux valeurs de somme donnée avec un indice à chaque bout. Que doit-on savoir sur la liste, et pourquoi ?",
+   "answer": "La liste doit être triée. Alors avancer l'indice de gauche ne peut pas diminuer la somme, et reculer celui de droite ne peut pas l'augmenter. On sait donc quel indice bouger et quelles paires on élimine.",
+   "explain": "L'ordre est ce qui donne un sens au déplacement. Sur une liste en désordre, bouger un indice peut augmenter ou diminuer la somme.",
+   "source": "https://usaco.guide/silver/two-pointers"
+  },
+  {
+   "id": "algo-deux-pointeurs-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "profil = [1, 3, 9, 4, 7]\ng, d = 0, len(profil) - 1\nwhile g < d:\n    print(profil[g], profil[d])\n    g += 1\n    d -= 1\nprint(g, d)",
+   "answer": "1 7\n3 4\n2 2",
+   "explain": "Les deux indices se rapprochent d'un pas à chaque tour. Avec 5 valeurs, ils se retrouvent sur celle du milieu et la condition `g < d` arrête la boucle.",
+   "source": "https://usaco.guide/silver/two-pointers"
+  },
+  {
+   "id": "algo-deux-pointeurs-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Liste triée, un indice à chaque bout, on cherche une somme exacte. La somme actuelle est **trop petite**. Que fais-tu ?",
+   "choices": [
+    "J'avance à gauche : cette valeur est trop petite pour tout partenaire restant",
+    "Je recule à droite : la valeur de droite ne peut plus entrer dans une solution",
+    "J'avance à gauche et je recule à droite : la somme se rapproche de la cible",
+    "Je remets la droite à la fin : une paire déjà écartée peut redevenir valable"
+   ],
+   "answer": 0,
+   "explain": "La valeur de gauche est déjà associée à la plus grande valeur restante. Si cela ne suffit pas, aucune paire restante avec elle ne suffira : on peut l'oublier.",
+   "source": "https://usaco.guide/silver/two-pointers"
+  },
+  {
+   "id": "algo-deux-pointeurs-04",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Tu filtres une liste sur place avec deux indices : l'un lit, l'autre écrit. Pourquoi n'écrases-tu jamais une valeur que tu n'as pas encore lue ?",
+   "answer": "L'indice de lecture avance à chaque tour. L'indice d'écriture avance seulement quand je garde une valeur : il ne dépasse donc jamais la lecture. J'écris toujours sur une case déjà lue. À la fin, l'indice d'écriture donne le nombre de valeurs gardées.",
+   "explain": "L'invariant : tout ce qui est avant l'indice d'écriture est le résultat final. Il reste à couper ou à ignorer la fin de la liste. Un passage suffit, sans seconde liste.",
+   "source": "https://fr.wikipedia.org/wiki/Invariant_de_boucle"
+  },
+  {
+   "id": "algo-deux-pointeurs-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "xs = [0, 4, 0, 5, 6]\ne = 0\nfor x in xs:\n    if x != 0:\n        xs[e] = x\n        e += 1\nprint(e)\nprint(xs)\nprint(xs[:e])",
+   "answer": "3\n[4, 5, 6, 5, 6]\n[4, 5, 6]",
+   "explain": "L'indice d'écriture `e` n'avance que pour une valeur gardée. La fin de la liste contient encore d'anciennes valeurs : seules les `e` premières cases sont valables.",
+   "source": "https://fr.wikipedia.org/wiki/Invariant_de_boucle"
+  },
+  {
+   "id": "algo-deux-pointeurs-06",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette fonction reçoit deux listes triées et doit renvoyer leurs valeurs communes. Une valeur présente deux fois dans chaque liste sort deux fois. La fonction en oublie. Quelle ligne est fautive ?",
+   "lang": "python",
+   "code": "def communs(a, b):\n    i, j, sortie = 0, 0, []\n    while i < len(a) and j < len(b):\n        if a[i] == b[j]:\n            sortie.append(a[i])\n            i, j = i + 1, j + 1\n        elif a[i] < b[j]:\n            j += 1\n        else:\n            i += 1\n    return sortie",
+   "answer": 7,
+   "fix": "        elif a[i] > b[j]:",
+   "check": [
+    {
+     "call": "communs([1, 3, 5, 9], [3, 4, 5])",
+     "expected": "[3, 5]"
+    },
+    {
+     "call": "communs([], [1])",
+     "expected": "[]"
+    },
+    {
+     "call": "communs([2, 2, 7], [2, 2, 2])",
+     "expected": "[2, 2]"
+    },
+    {
+     "call": "communs([1, 2], [3, 4])",
+     "expected": "[]"
+    },
+    {
+     "call": "communs([5, 8], [1, 8])",
+     "expected": "[8]"
+    }
+   ],
+   "explain": "Il faut avancer dans la liste qui a la plus **petite** valeur : l'autre liste ne contient plus que des valeurs plus grandes, donc cette valeur n'y sera jamais.",
+   "source": "https://usaco.guide/silver/two-pointers"
+  },
+  {
+   "id": "algo-deux-pointeurs-07",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Un livreur doit passer par des étapes prévues, dans l'ordre, avec des arrêts supplémentaires permis. Un arrêt ne valide qu'une seule étape. Complète la vérification.",
+   "lang": "python",
+   "code": "def trajet_valable(prevues, reel):\n    i = 0\n    for arret in reel:\n        if i < len(prevues) and arret == ___:\n            ___\n    return i == len(prevues)",
+   "blanks": [
+    [
+     "prevues[i]"
+    ],
+    [
+     "i += 1"
+    ]
+   ],
+   "options": [
+    "reel[i]",
+    "i += 1",
+    "prevues[i]",
+    "prevues[0]",
+    "i = 0"
+   ],
+   "check": [
+    {
+     "call": "trajet_valable([\"A\", \"C\"], [\"A\", \"B\", \"C\"])",
+     "expected": "True"
+    },
+    {
+     "call": "trajet_valable([\"C\", \"A\"], [\"A\", \"B\", \"C\"])",
+     "expected": "False"
+    },
+    {
+     "call": "trajet_valable([], [\"A\"])",
+     "expected": "True"
+    },
+    {
+     "call": "trajet_valable([\"A\", \"A\"], [\"A\", \"B\"])",
+     "expected": "False"
+    },
+    {
+     "call": "trajet_valable([\"B\", \"D\"], [\"A\", \"B\", \"C\", \"D\"])",
+     "expected": "True"
+    }
+   ],
+   "explain": "Un indice suit le trajet réel, l'autre n'avance que lorsqu'une étape prévue est trouvée. Un seul passage suffit : O(n) en temps, O(1) en mémoire.",
+   "source": "https://usaco.guide/silver/two-pointers"
+  },
+  {
+   "id": "algo-deux-pointeurs-08",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Remets les lignes dans l'ordre. On compare un profil de hauteurs à son reflet. La fonction additionne les écarts entre la première et la dernière valeur, la deuxième et l'avant-dernière, et ainsi de suite. Une valeur centrale seule ne compte pas.",
+   "lang": "python",
+   "lines": [
+    "def ecart_miroir(profil):",
+    "    total = 0",
+    "    for g in range(len(profil) // 2):",
+    "        d = len(profil) - 1 - g",
+    "        total += abs(profil[g] - profil[d])",
+    "    return total"
+   ],
+   "distractors": [
+    "    for g in range(len(profil)):",
+    "        d = len(profil) - g"
+   ],
+   "check": [
+    {
+     "call": "ecart_miroir([1, 5, 4])",
+     "expected": "3"
+    },
+    {
+     "call": "ecart_miroir([2, 7, 3, 9])",
+     "expected": "11"
+    },
+    {
+     "call": "ecart_miroir([6])",
+     "expected": "0"
+    },
+    {
+     "call": "ecart_miroir([])",
+     "expected": "0"
+    },
+    {
+     "call": "ecart_miroir([4, 1, 1, 4])",
+     "expected": "0"
+    }
+   ],
+   "explain": "L'indice `d` recule d'un pas quand `g` avance d'un pas. On s'arrête à la moitié : chaque paire est comptée une seule fois. Aucun tri n'est nécessaire, car c'est la symétrie qui guide les indices.",
+   "source": "https://usaco.guide/silver/two-pointers"
+  },
+  {
+   "id": "algo-deux-pointeurs-09",
+   "type": "code",
+   "level": 1,
+   "prompt": "Deux capteurs `A` et `B` donnent chacun une liste d'heures, **triée dans l'ordre croissant**, avec d'éventuels doublons. Écris `journal(a, b)`, qui renvoie toutes les heures en une seule liste triée de couples `(heure, capteur)`.\n\nÀ heure égale, tous les passages de `\"A\"` viennent avant ceux de `\"B\"`. Garde les doublons.\n\nExemple : `journal([1, 4], [1, 2])` donne `[(1, \"A\"), (1, \"B\"), (2, \"B\"), (4, \"A\")]`. Une liste peut être vide, ou les deux. Ne modifie pas les listes reçues.",
+   "starter": "def journal(a, b):\n    pass",
+   "tests": [
+    {
+     "call": "journal([1, 4], [1, 2])",
+     "expected": "[(1, \"A\"), (1, \"B\"), (2, \"B\"), (4, \"A\")]"
+    },
+    {
+     "call": "journal([], [3, 5])",
+     "expected": "[(3, \"B\"), (5, \"B\")]"
+    },
+    {
+     "call": "journal([], [])",
+     "expected": "[]"
+    },
+    {
+     "call": "journal([7], [])",
+     "expected": "[(7, \"A\")]"
+    },
+    {
+     "call": "journal([2, 2], [2, 2])",
+     "expected": "[(2, \"A\"), (2, \"A\"), (2, \"B\"), (2, \"B\")]"
+    },
+    {
+     "call": "journal([10, 11], [1, 2, 3])",
+     "expected": "[(1, \"B\"), (2, \"B\"), (3, \"B\"), (10, \"A\"), (11, \"A\")]"
+    },
+    {
+     "call": "(lambda a, b: (journal(a, b), a, b)[1:])([1, 3], [2])",
+     "expected": "([1, 3], [2])"
+    }
+   ],
+   "explain": "On compare les deux têtes, on prend la plus petite, puis on ajoute ce qui reste : O(n + m). Tout trier marche aussi, en O((n + m) log(n + m)). Sais-tu justifier ton choix ?",
+   "source": "https://fr.wikipedia.org/wiki/Tri_fusion"
+  },
+  {
+   "id": "algo-deux-pointeurs-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Remets les lignes dans l'ordre. Une file contient des priorités. La fonction ramène devant, sur place, toutes les priorités d'au moins 8, dans leur ordre d'arrivée, puis renvoie leur nombre. L'ordre des autres est libre.",
+   "lang": "python",
+   "lines": [
+    "def urgences_devant(file):",
+    "    ecriture = 0",
+    "    for lecture in range(len(file)):",
+    "        if file[lecture] >= 8:",
+    "            file[ecriture], file[lecture] = file[lecture], file[ecriture]",
+    "            ecriture += 1",
+    "    return ecriture"
+   ],
+   "distractors": [
+    "        if file[ecriture] >= 8:",
+    "            ecriture = lecture"
+   ],
+   "check": [
+    {
+     "call": "(lambda f: f[:urgences_devant(f)])([1, 9, 3, 8, 10])",
+     "expected": "[9, 8, 10]"
+    },
+    {
+     "call": "urgences_devant([1, 2])",
+     "expected": "0"
+    },
+    {
+     "call": "urgences_devant([])",
+     "expected": "0"
+    },
+    {
+     "call": "(lambda f: f[:urgences_devant(f)])([8, 9])",
+     "expected": "[8, 9]"
+    },
+    {
+     "call": "(lambda f: (urgences_devant(f), sorted(f)))([5, 8, 5, 9])",
+     "expected": "(2, [5, 5, 8, 9])"
+    }
+   ],
+   "explain": "Invariant : avant `ecriture`, il n'y a que des urgences, dans l'ordre d'arrivée. Un passage et des échanges suffisent, donc O(n) en temps et O(1) de mémoire en plus.",
+   "source": "https://fr.wikipedia.org/wiki/Invariant_de_boucle"
+  },
+  {
+   "id": "algo-deux-pointeurs-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Des élèves passent un oral par deux. Tu reçois la durée prévue pour chaque élève, **en désordre**, et un temps maximal `limite` par duo.\n\nÉcris `nb_duos(durees, limite)`, qui renvoie le nombre de duos possibles dont la durée totale est inférieure **ou égale** à `limite`. Deux élèves de même durée sont distincts, un élève ne forme pas un duo avec lui-même, et l'ordre dans le duo ne compte pas.\n\nExemple : `nb_duos([5, 1, 3], 6)` donne `2`. Avec zéro ou un élève, renvoie `0`. Ne modifie pas la liste reçue. Elle peut contenir 20 000 durées.",
+   "starter": "def nb_duos(durees, limite):\n    pass",
+   "tests": [
+    {
+     "call": "nb_duos([5, 1, 3], 6)",
+     "expected": "2"
+    },
+    {
+     "call": "nb_duos([], 10)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_duos([4, 4, 4], 8)",
+     "expected": "3"
+    },
+    {
+     "call": "nb_duos([7], 100)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_duos([9, 8, 7], 10)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_duos([6, 2, 9, 4, 1], 8)",
+     "expected": "5"
+    },
+    {
+     "call": "(lambda t: (nb_duos(t, 5), t))([3, 1, 2])",
+     "expected": "(3, [3, 1, 2])"
+    },
+    {
+     "call": "nb_duos(list(range(20000))[::-1], 19999)",
+     "expected": "100000000"
+    }
+   ],
+   "explain": "On travaille sur une copie triée. Si la plus petite et la plus grande durée tiennent ensemble, la plus petite va avec toutes celles entre les deux : on ajoute `d - g` d'un coup. Coût : O(n log n) à cause du tri, puis O(n).",
+   "source": "https://usaco.guide/silver/two-pointers"
+  }
+ ]
+}

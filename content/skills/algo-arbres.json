@@ -1,0 +1,381 @@
+{
+ "id": "algo-arbres",
+ "line": "algo",
+ "order": 10,
+ "title": "Arbres",
+ "status": "brouillon",
+ "summary": "Tu sauras parcourir un arbre en profondeur ou en largeur, et exploiter un arbre binaire de recherche.",
+ "requires": [
+  "algo-recursion",
+  "algo-pile"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Un arbre part d'une **racine**. Chaque nœud a des enfants ; un nœud sans enfant est une **feuille**. Dans un arbre **binaire**, il y a au plus deux enfants. Le point clé : chaque enfant est lui-même la racine d'un arbre plus petit. La récursion est donc naturelle."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "class Noeud:\n    def __init__(self, valeur, gauche=None, droite=None):\n        self.valeur = valeur\n        self.gauche = gauche\n        self.droite = droite\n\ndef compter(noeud):\n    if noeud is None:\n        return 0\n    return 1 + compter(noeud.gauche) + compter(noeud.droite)\n\nprint(compter(Noeud(8, Noeud(3), Noeud(9, None, Noeud(12)))))  # 4",
+    "caption": "L'arbre vide (None) est le cas de base."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas : le nœud 3 a deux côtés vides, il renvoie 1 + 0 + 0 = 1. Le nœud 12 aussi. Le nœud 9 renvoie 1 + 0 + 1 = 2. La racine 8 renvoie 1 + 1 + 2 = 4. Pour des exemples courts, on écrit parfois un nœud sous forme de tuple : `(valeur, gauche, droite)`."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Parcours",
+     "Ordre",
+     "Outil"
+    ],
+    "rows": [
+     [
+      "Préfixe",
+      "nœud, gauche, droite",
+      "récursion ou pile"
+     ],
+     [
+      "Infixe",
+      "gauche, nœud, droite",
+      "récursion ou pile"
+     ],
+     [
+      "Suffixe",
+      "gauche, droite, nœud",
+      "récursion ou pile"
+     ],
+     [
+      "Largeur",
+      "niveau par niveau",
+      "file (`deque`)"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Un **arbre binaire de recherche** (ABR) ajoute une règle : tout le sous-arbre gauche est plus petit que le nœud, tout le sous-arbre droit est plus grand. Chercher une valeur suit un seul chemin, donc coûte O(h), où h est la hauteur : le nombre de nœuds du plus long chemin entre la racine et une feuille. Arbre équilibré : h est de l'ordre de log n. Arbre en ligne : h vaut n."
+   },
+   {
+    "kind": "key",
+    "text": "Demande-toi ce que chaque sous-arbre doit te renvoyer, puis comment combiner les deux réponses. Et vérifie toujours l'arbre vide."
+   }
+  ],
+  "sources": [
+   {
+    "title": "OpenDSA - Parcours d'arbres binaires",
+    "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BinaryTreeTraversal.html"
+   },
+   {
+    "title": "OpenDSA - Arbres binaires de recherche",
+    "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BST.html"
+   },
+   {
+    "title": "Terminale NSI (G. Lassus) - Arbres",
+    "url": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.3_Arbres/cours/"
+   }
+  ]
+ },
+ "say": "Explique en une minute la différence entre parcours en profondeur et en largeur, et ce qu'apporte un arbre binaire de recherche.",
+ "sayPoints": [
+  "Profondeur : récursion ou pile, une branche jusqu'au bout",
+  "Largeur : file, niveau par niveau",
+  "ABR : règle sur tout le sous-arbre, recherche en O(h)",
+  "Un ABR déséquilibré perd son intérêt : h peut valoir n"
+ ],
+ "exercises": [
+  {
+   "id": "algo-arbres-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Parcours en profondeur et parcours en largeur : quel ordre de visite, et quelle structure pour chacun ?",
+   "answer": "Profondeur : on va au bout d'une branche avant de revenir, avec la récursion ou une pile. Largeur : on visite niveau par niveau, avec une file.",
+   "explain": "La structure d'attente décide de l'ordre : la pile rend le dernier nœud découvert, la file rend le plus ancien.",
+   "source": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.3_Arbres/cours/"
+  },
+  {
+   "id": "algo-arbres-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Chaque nœud est un tuple `(valeur, gauche, droite)`. Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "arbre = (\"M\", (\"C\", None, (\"F\", None, None)), (\"T\", None, None))\n\ndef visite(noeud):\n    if noeud is None:\n        return \"\"\n    valeur, gauche, droite = noeud\n    return visite(gauche) + valeur + visite(droite)\n\nprint(visite(arbre))",
+   "answer": "CFMT",
+   "explain": "Ce parcours traite la gauche, puis le nœud, puis la droite. Comme l'arbre respecte la règle d'un ABR, les valeurs sortent triées.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BinaryTreeTraversal.html"
+  },
+  {
+   "id": "algo-arbres-03",
+   "type": "bug",
+   "level": 0,
+   "prompt": "`hauteur` doit renvoyer le nombre de nœuds sur le plus long chemin de la racine à une feuille (0 pour un arbre vide). Quelle ligne est fautive ?",
+   "lang": "python",
+   "code": "def hauteur(noeud):\n    if noeud is None:\n        return 0\n    valeur, gauche, droite = noeud\n    return 1 + hauteur(gauche) + hauteur(droite)",
+   "answer": 5,
+   "fix": "    return 1 + max(hauteur(gauche), hauteur(droite))",
+   "check": [
+    {
+     "call": "hauteur(None)",
+     "expected": "0"
+    },
+    {
+     "call": "hauteur((1, (2, None, None), (3, None, None)))",
+     "expected": "2"
+    },
+    {
+     "call": "hauteur((1, (2, None, (4, None, None)), (3, None, None)))",
+     "expected": "3"
+    }
+   ],
+   "explain": "Additionner les deux côtés compte tous les nœuds de l'arbre. Un chemin ne descend que d'un côté : on garde le plus grand.",
+   "source": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.3_Arbres/cours/"
+  },
+  {
+   "id": "algo-arbres-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Tu insères n horodatages tous différents, du plus ancien au plus récent, dans un arbre binaire de recherche sans rééquilibrage. Quel est le coût d'une recherche dans le pire cas ?",
+   "choices": [
+    "O(log n), car chaque comparaison élimine la moitié",
+    "O(log n), car des valeurs triées équilibrent l'arbre",
+    "O(n²), car chacune des n insertions coûte O(n)",
+    "O(n), car l'arbre a la forme d'une ligne"
+   ],
+   "answer": 3,
+   "explain": "Chaque nouvelle valeur est plus grande que les autres et part à droite : l'arbre devient une ligne de hauteur n. O(log n) suppose un arbre équilibré ; O(n²) est le coût total de la construction, pas celui d'une recherche.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BST.html"
+  },
+  {
+   "id": "algo-arbres-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "from collections import deque\n\narbre = (6, (2, None, (5, None, None)), (9, (7, None, None), None))\nfile = deque([arbre])\nordre = []\nwhile file:\n    valeur, gauche, droite = file.popleft()\n    ordre.append(valeur)\n    for enfant in (gauche, droite):\n        if enfant is not None:\n            file.append(enfant)\nprint(ordre)",
+   "answer": "[6, 2, 9, 5, 7]",
+   "explain": "La file rend toujours le nœud le plus ancien : la racine, puis ses enfants, puis les petits-enfants. On lit l'arbre niveau par niveau.",
+   "source": "https://docs.python.org/fr/3/library/collections.html#collections.deque"
+  },
+  {
+   "id": "algo-arbres-06",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Un arbre binaire de recherche range des numéros de dossard, sous forme de tuples `(valeur, gauche, droite)`. Reconstitue la fonction qui dit si un dossard est présent.",
+   "lang": "python",
+   "lines": [
+    "def contient(noeud, dossard):",
+    "    if noeud is None:",
+    "        return False",
+    "    valeur, gauche, droite = noeud",
+    "    if dossard == valeur:",
+    "        return True",
+    "    return contient(gauche if dossard < valeur else droite, dossard)"
+   ],
+   "distractors": [
+    "    return contient(gauche if dossard > valeur else droite, dossard)",
+    "    gauche, valeur, droite = noeud"
+   ],
+   "check": [
+    {
+     "call": "contient(None, 4)",
+     "expected": "False"
+    },
+    {
+     "call": "contient((8, (3, None, (5, None, None)), (10, None, None)), 5)",
+     "expected": "True"
+    },
+    {
+     "call": "contient((8, (3, None, (5, None, None)), (10, None, None)), 10)",
+     "expected": "True"
+    },
+    {
+     "call": "contient((8, (3, None, (5, None, None)), (10, None, None)), 9)",
+     "expected": "False"
+    }
+   ],
+   "explain": "À chaque nœud, la comparaison élimine un côté entier. Il faut tester l'arbre vide avant de lire le contenu du nœud.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BST.html"
+  },
+  {
+   "id": "algo-arbres-07",
+   "type": "fill",
+   "level": 1,
+   "prompt": "`plus_large` renvoie le nombre de nœuds du niveau le plus rempli. Les nœuds ont les attributs `gauche` et `droite`. Complète.",
+   "lang": "python",
+   "code": "from collections import deque\n\nclass Noeud:\n    def __init__(self, valeur, gauche=None, droite=None):\n        self.valeur = valeur\n        self.gauche = gauche\n        self.droite = droite\n\ndef plus_large(racine):\n    file = deque([racine] if racine else [])\n    record = 0\n    while file:\n        record = max(record, ___)\n        for _ in range(len(file)):\n            noeud = file.___\n            for enfant in (noeud.gauche, noeud.droite):\n                if enfant is not None:\n                    file.___(enfant)\n    return record",
+   "blanks": [
+    [
+     "len(file)"
+    ],
+    [
+     "popleft()"
+    ],
+    [
+     "append"
+    ]
+   ],
+   "options": [
+    "pop()",
+    "append",
+    "len(file)",
+    "extend",
+    "record + 1",
+    "popleft()"
+   ],
+   "check": [
+    {
+     "call": "plus_large(None)",
+     "expected": "0"
+    },
+    {
+     "call": "plus_large(Noeud(1, Noeud(2)))",
+     "expected": "1"
+    },
+    {
+     "call": "plus_large(Noeud(1, Noeud(2, Noeud(4), Noeud(5)), Noeud(3, Noeud(6), Noeud(7))))",
+     "expected": "4"
+    },
+    {
+     "call": "plus_large(Noeud(1, Noeud(2, Noeud(4, Noeud(8))), Noeud(3)))",
+     "expected": "2"
+    }
+   ],
+   "explain": "Au début de chaque tour de `while`, la file contient exactement un niveau. Sortir par l'avant et ajouter à l'arrière garde les niveaux séparés.",
+   "source": "https://docs.python.org/fr/3/library/collections.html#collections.deque"
+  },
+  {
+   "id": "algo-arbres-08",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Reconstitue la fonction qui vérifie qu'un arbre de tuples `(valeur, gauche, droite)` respecte bien la règle d'un arbre binaire de recherche. Toutes les valeurs doivent être différentes.",
+   "lang": "python",
+   "lines": [
+    "def est_abr(noeud, bas=float('-inf'), haut=float('inf')):",
+    "    if noeud is None:",
+    "        return True",
+    "    valeur, gauche, droite = noeud",
+    "    if not bas < valeur < haut:",
+    "        return False",
+    "    return est_abr(gauche, bas, valeur) and est_abr(droite, valeur, haut)"
+   ],
+   "distractors": [
+    "    return est_abr(gauche) and est_abr(droite)",
+    "    if gauche and gauche[0] >= valeur:"
+   ],
+   "check": [
+    {
+     "call": "est_abr(None)",
+     "expected": "True"
+    },
+    {
+     "call": "est_abr((5, (2, None, (4, None, None)), (8, (6, None, None), None)))",
+     "expected": "True"
+    },
+    {
+     "call": "est_abr((5, (2, None, (7, None, None)), None))",
+     "expected": "False"
+    },
+    {
+     "call": "est_abr((5, None, (8, (3, None, None), None)))",
+     "expected": "False"
+    },
+    {
+     "call": "est_abr((5, (5, None, None), None))",
+     "expected": "False"
+    }
+   ],
+   "explain": "Chaque nœud doit respecter les limites fixées par **tous** ses ancêtres. On transmet donc un intervalle, qui se resserre à chaque descente.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BST.html"
+  },
+  {
+   "id": "algo-arbres-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Tu parcours tout un arbre binaire de n nœuds. Compare la mémoire utilisée en profondeur et en largeur. Quand préfères-tu chacune ?",
+   "answer": "Profondeur : O(h), la hauteur ; risque sur un arbre très profond. Largeur : la taille du niveau le plus rempli, soit jusqu'à n/2 nœuds environ. Largeur pour une question de niveau ou de nœud le plus proche de la racine ; profondeur pour combiner les réponses des sous-arbres ou examiner des chemins.",
+   "explain": "Le temps est O(n) dans les deux cas : c'est la forme de l'arbre et la question posée qui décident.",
+   "source": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.3_Arbres/cours/"
+  },
+  {
+   "id": "algo-arbres-10",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un réseau d'eau part d'une station. Chaque nœud a une `valeur` : la variation de pression à cet endroit (négative, nulle ou positive). Ses branches sont `gauche` et `droite` (`None` si la branche n'existe pas). Un bout de réseau est un nœud sans aucun enfant.\n\nÉcris `pire_chute(racine)`, qui renvoie la plus petite somme de variations sur un trajet complet, de la racine à un bout de réseau. Un réseau vide (`None`) donne 0.",
+   "starter": "class Noeud:\n    def __init__(self, valeur, gauche=None, droite=None):\n        self.valeur = valeur\n        self.gauche = gauche\n        self.droite = droite\n\ndef pire_chute(racine):\n    pass",
+   "tests": [
+    {
+     "call": "pire_chute(Noeud(-2, Noeud(-1), Noeud(-4)))",
+     "expected": "-6"
+    },
+    {
+     "call": "pire_chute(Noeud(3, Noeud(5)))",
+     "expected": "8"
+    },
+    {
+     "call": "pire_chute(None)",
+     "expected": "0"
+    },
+    {
+     "call": "pire_chute(Noeud(7))",
+     "expected": "7"
+    },
+    {
+     "call": "pire_chute(Noeud(-1, Noeud(-9, Noeud(20)), Noeud(2)))",
+     "expected": "1"
+    },
+    {
+     "call": "pire_chute(Noeud(0, None, Noeud(4, Noeud(-3), Noeud(-3))))",
+     "expected": "1"
+    },
+    {
+     "call": "pire_chute(Noeud(1, Noeud(2, None, Noeud(-8)), Noeud(-3, Noeud(1))))",
+     "expected": "-5"
+    }
+   ],
+   "explain": "Un nœud avec un seul enfant n'est pas un bout de réseau : traiter son côté vide comme un trajet de somme 0 donne une mauvaise réponse.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BinaryTreeTraversal.html"
+  },
+  {
+   "id": "algo-arbres-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Des guirlandes sont montées en arbre. La `valeur` d'un nœud vaut 1 si l'ampoule est allumée, 0 si elle est éteinte. Ses enfants sont `gauche` et `droite` (`None` si absents, et alors ils ne comptent pas). La racine est à l'étage 0, ses enfants à l'étage 1, etc.\n\nÉcris `etage_noir(racine)`, qui renvoie le numéro du premier étage (le plus proche de la racine) dont **toutes** les ampoules sont éteintes. Renvoie -1 s'il n'y en a aucun, ou si l'arbre est vide (`None`).",
+   "starter": "class Noeud:\n    def __init__(self, valeur, gauche=None, droite=None):\n        self.valeur = valeur\n        self.gauche = gauche\n        self.droite = droite\n\ndef etage_noir(racine):\n    pass",
+   "tests": [
+    {
+     "call": "etage_noir(Noeud(1, Noeud(0), Noeud(0)))",
+     "expected": "1"
+    },
+    {
+     "call": "etage_noir(Noeud(1, Noeud(0), Noeud(1)))",
+     "expected": "-1"
+    },
+    {
+     "call": "etage_noir(None)",
+     "expected": "-1"
+    },
+    {
+     "call": "etage_noir(Noeud(0, Noeud(0)))",
+     "expected": "0"
+    },
+    {
+     "call": "etage_noir(Noeud(1, Noeud(0, Noeud(0), Noeud(1)), Noeud(1, None, Noeud(0))))",
+     "expected": "-1"
+    },
+    {
+     "call": "etage_noir(Noeud(1, Noeud(0, Noeud(0), Noeud(0)), Noeud(1, None, Noeud(0, Noeud(1)))))",
+     "expected": "2"
+    },
+    {
+     "call": "etage_noir(Noeud(1, Noeud(1, Noeud(1, Noeud(0))), Noeud(0)))",
+     "expected": "3"
+    }
+   ],
+   "explain": "Regrouper les nœuds par étage permet de s'arrêter au premier étage qui convient. La difficulté est de savoir où finit un étage.",
+   "source": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.3_Arbres/cours/"
+  }
+ ]
+}

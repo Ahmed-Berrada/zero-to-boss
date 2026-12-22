@@ -1,0 +1,351 @@
+{
+ "id": "py-mutabilite",
+ "line": "python",
+ "order": 1,
+ "title": "Types et mutabilité",
+ "status": "brouillon",
+ "summary": "Tu sauras prévoir quand deux noms partagent le même objet et éviter les modifications surprises.",
+ "requires": [],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une variable Python n'est pas une boîte. C'est un **nom attaché à un objet**. Écrire `b = a` ne copie rien : les deux noms désignent le même objet. On appelle cela un **alias**. `a is b` teste si c'est le même objet, `a == b` compare les valeurs."
+   },
+   {
+    "kind": "text",
+    "text": "Tout dépend ensuite de l'objet. S'il est **mutable**, on peut changer son contenu sur place, et tous ses noms voient le changement. S'il est **immuable**, on ne peut pas le changer : un calcul comme `x + 1` donne un autre objet."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Famille",
+     "Types courants"
+    ],
+    "rows": [
+     [
+      "Immuables",
+      "`int`, `float`, `bool`, `str`, `tuple`, `None`"
+     ],
+     [
+      "Mutables",
+      "`list`, `dict`, `set`"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Cas à part : un tuple qui contient une liste. La liste reste modifiable, donc ce tuple n'est pas **hachable** et ne peut pas servir de clé de dictionnaire."
+   },
+   {
+    "kind": "text",
+    "text": "Exemple résolu : préparer la tournée de mardi à partir de celle de lundi."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "lundi = [\"gare\", \"parc\"]\n\nmardi = lundi              # 1. deux noms, une seule liste\nmardi.append(\"port\")       # 2. on modifie la liste partagée\nprint(lundi)               # ['gare', 'parc', 'port'] : surprise\n\nmercredi = lundi.copy()    # 3. une nouvelle liste\nmercredi.append(\"stade\")   # 4. seule la nouvelle change\nprint(lundi)               # ['gare', 'parc', 'port']",
+    "caption": "À l'étape 2, on n'a jamais écrit `lundi`, et pourtant son contenu change."
+   },
+   {
+    "kind": "text",
+    "text": "Attention, `.copy()` est **superficielle** : elle crée un nouveau conteneur, mais garde les mêmes objets à l'intérieur. Si la liste contient des listes, celles-ci restent partagées. `copy.deepcopy` copie aussi l'intérieur, à tous les niveaux. C'est plus coûteux, donc on ne l'utilise que si on va modifier l'intérieur."
+   },
+   {
+    "kind": "text",
+    "text": "Une fonction reçoit elle aussi l'objet, pas une copie. Si elle modifie la liste reçue, l'appelant le voit. Si elle réattribue seulement le nom avec `=`, l'appelant ne voit rien."
+   },
+   {
+    "kind": "text",
+    "text": "Même logique pour une valeur par défaut : elle est créée **une seule fois**, à la définition de la fonction. Une liste placée là est donc partagée entre les appels."
+   },
+   {
+    "kind": "key",
+    "text": "Avant de modifier un objet, demande-toi qui d'autre le tient."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Modèle de données : objets, valeurs et types",
+    "url": "https://docs.python.org/fr/3/reference/datamodel.html#objects-values-and-types"
+   },
+   {
+    "title": "Module copy : copie superficielle et profonde",
+    "url": "https://docs.python.org/fr/3/library/copy.html"
+   },
+   {
+    "title": "FAQ : valeurs par défaut partagées",
+    "url": "https://docs.python.org/fr/3/faq/programming.html#why-are-default-values-shared-between-objects"
+   }
+  ]
+ },
+ "say": "Explique en une minute pourquoi modifier une variable peut en changer une autre, et comment tu l'évites.",
+ "sayPoints": [
+  "Un nom désigne un objet, et `=` ne copie pas",
+  "Différence entre types mutables et immuables, avec un exemple de chaque",
+  "Copie superficielle ou profonde, selon ce qu'on va modifier",
+  "Un piège concret : argument de fonction ou valeur par défaut"
+ ],
+ "exercises": [
+  {
+   "id": "py-mutabilite-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle est la différence entre `==` et `is` ? Dans quel cas courant écris-tu `is` ?",
+   "answer": "`==` compare les valeurs. `is` vérifie que les deux noms désignent le même objet en mémoire. L'usage courant de `is` est le test `x is None`, car `None` est un objet unique.",
+   "explain": "Deux listes au même contenu sont égales, mais ce sont deux objets. Avec `is` sur des nombres ou des chaînes, le résultat dépend d'optimisations internes : ne t'y fie pas.",
+   "source": "https://docs.python.org/fr/3/reference/expressions.html#comparisons"
+  },
+  {
+   "id": "py-mutabilite-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "seuil = 10\nancien = seuil\nseuil += 5\nprint(ancien, seuil)\n\nreglage = {\"temp\": 3}\ncopie = reglage\ncopie[\"temp\"] = 9\nprint(reglage[\"temp\"])",
+   "answer": "10 15\n9",
+   "explain": "`seuil += 5` crée un nouvel entier, donc `ancien` garde le sien. En revanche, `copie` et `reglage` sont deux noms du même dictionnaire.",
+   "source": "https://docs.python.org/fr/3/reference/datamodel.html#objects-values-and-types"
+  },
+  {
+   "id": "py-mutabilite-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Tu veux indexer des mesures par position dans un dictionnaire. Laquelle de ces valeurs peut servir de clé ?",
+   "choices": [
+    "`[48, 2]`",
+    "`(48, [2])`",
+    "`(48, 2)`",
+    "`{48, 2}`"
+   ],
+   "answer": 2,
+   "explain": "Une clé doit être hachable. Une liste et un ensemble ne le sont pas. Un tuple l'est seulement si tout ce qu'il contient l'est aussi : la présence d'une liste suffit à lever `TypeError`.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#mapping-types-dict-frozendict"
+  },
+  {
+   "id": "py-mutabilite-04",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Complète la fonction : elle renvoie une nouvelle liste avec la mesure ajoutée à la fin. La liste reçue ne doit pas changer.",
+   "code": "def avec_mesure(mesures, valeur):\n    resultat = mesures.___()\n    resultat.___(valeur)\n    return resultat",
+   "blanks": [
+    [
+     "copy"
+    ],
+    [
+     "append"
+    ]
+   ],
+   "options": [
+    "append",
+    "sort",
+    "copy",
+    "clear"
+   ],
+   "lang": "python",
+   "check": [
+    {
+     "call": "avec_mesure([3, 8], 5)",
+     "expected": "[3, 8, 5]"
+    },
+    {
+     "call": "avec_mesure([], 1)",
+     "expected": "[1]"
+    },
+    {
+     "call": "(lambda m: (avec_mesure(m, 5), m))([3])",
+     "expected": "([3, 5], [3])"
+    }
+   ],
+   "explain": "On copie d'abord, puis on modifie seulement la copie. `sort` et `clear` agissent sur place et renvoient `None`.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#mutable-sequence-types"
+  },
+  {
+   "id": "py-mutabilite-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ? Regarde bien les deux façons d'ajouter.",
+   "lang": "python",
+   "code": "base = [1, 2]\nsuite = base\nsuite += [3]\nsuite = suite + [4]\nprint(base)\nprint(suite)",
+   "answer": "[1, 2, 3]\n[1, 2, 3, 4]",
+   "explain": "Sur une liste, `+=` modifie l'objet sur place : `base` le voit. `suite = suite + [4]` construit une nouvelle liste et y attache le nom `suite`, sans toucher à `base`.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#mutable-sequence-types"
+  },
+  {
+   "id": "py-mutabilite-06",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Pourquoi `def noter(x, notes=[])` est-il risqué ? Comment l'écris-tu correctement ?",
+   "answer": "La liste par défaut est créée une seule fois, à la définition. Tous les appels sans second argument modifient la même liste, et les valeurs s'accumulent. On met `notes=None`, puis au début du corps : si `notes is None`, on crée une liste neuve.",
+   "explain": "La valeur par défaut est évaluée quand Python exécute le `def`, pas à chaque appel. `None` est immuable, donc sans danger à cette place.",
+   "source": "https://docs.python.org/fr/3/faq/programming.html#why-are-default-values-shared-between-objects"
+  },
+  {
+   "id": "py-mutabilite-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Chaque site doit avoir sa propre liste d'alertes. Pourtant, une alerte ajoutée au site nord apparaît aussi au sud. Trouve la ligne fautive.",
+   "code": "import copy\n\ndef creer_profils(sites):\n    modele = {\"actif\": True, \"alertes\": []}\n    profils = {}\n    for site in sites:\n        profils[site] = copy.copy(modele)\n    return profils",
+   "answer": 7,
+   "fix": "        profils[site] = copy.deepcopy(modele)",
+   "lang": "python",
+   "check": [
+    {
+     "call": "creer_profils([\"nord\"])",
+     "expected": "{'nord': {'actif': True, 'alertes': []}}"
+    },
+    {
+     "call": "(lambda p: (p[\"nord\"][\"alertes\"].append(\"gel\"), p[\"sud\"][\"alertes\"])[1])(creer_profils([\"nord\", \"sud\"]))",
+     "expected": "[]"
+    }
+   ],
+   "explain": "La copie superficielle crée un nouveau dictionnaire par site, mais tous pointent vers la même liste `alertes`. Il faut copier aussi l'intérieur.",
+   "source": "https://docs.python.org/fr/3/library/copy.html"
+  },
+  {
+   "id": "py-mutabilite-08",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Remets les lignes en ordre. La fonction ajoute un événement au journal reçu et le renvoie. Sans journal fourni, elle en commence un nouveau à chaque appel.",
+   "lang": "python",
+   "lines": [
+    "def enregistrer(evenement, journal=None):",
+    "    if journal is None:",
+    "        journal = []",
+    "    journal.append(evenement)",
+    "    return journal"
+   ],
+   "distractors": [
+    "def enregistrer(evenement, journal=[]):",
+    "    journal = journal.append(evenement)",
+    "    if journal == []:"
+   ],
+   "check": [
+    {
+     "call": "enregistrer(\"panne\", [\"test\"])",
+     "expected": "['test', 'panne']"
+    },
+    {
+     "call": "[list(enregistrer(\"a\")), list(enregistrer(\"b\"))]",
+     "expected": "[['a'], ['b']]"
+    },
+    {
+     "call": "(lambda j: (enregistrer(\"x\", j), j)[1])([])",
+     "expected": "['x']"
+    }
+   ],
+   "explain": "Le test `is None` distingue « rien reçu » de « liste vide reçue ». `append` renvoie `None`, donc on ne réattribue jamais son résultat.",
+   "source": "https://docs.python.org/fr/3/faq/programming.html#why-are-default-values-shared-between-objects"
+  },
+  {
+   "id": "py-mutabilite-09",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un dictionnaire `trajets` associe un nom de ligne à la liste de ses arrêts. Écris `ajouter_arret(trajets, ligne, arret)`, qui renvoie un nouveau dictionnaire où `arret` est ajouté à la fin de `ligne`.\n\nSi la ligne n'existe pas, elle est créée. Un arrêt déjà présent est ajouté quand même. `trajets` peut être vide. Ni `trajets` ni ses listes ne doivent changer, même si on modifie ensuite le résultat.",
+   "starter": "def ajouter_arret(trajets, ligne, arret):\n    ...",
+   "tests": [
+    {
+     "call": "ajouter_arret({\"A\": [\"gare\"]}, \"A\", \"port\")",
+     "expected": "{'A': ['gare', 'port']}"
+    },
+    {
+     "call": "ajouter_arret({}, \"B\", \"parc\")",
+     "expected": "{'B': ['parc']}"
+    },
+    {
+     "call": "ajouter_arret({\"A\": [\"gare\"]}, \"A\", \"gare\")",
+     "expected": "{'A': ['gare', 'gare']}"
+    },
+    {
+     "call": "ajouter_arret({\"A\": [\"gare\"], \"C\": []}, \"B\", \"quai\")",
+     "expected": "{'A': ['gare'], 'C': [], 'B': ['quai']}"
+    },
+    {
+     "call": "(lambda t: (ajouter_arret(t, \"A\", \"port\"), t)[1])({\"A\": [\"gare\"]})",
+     "expected": "{'A': ['gare']}"
+    },
+    {
+     "call": "(lambda t: (ajouter_arret(t, \"B\", \"port\"), t)[1])({\"A\": [\"gare\"]})",
+     "expected": "{'A': ['gare']}"
+    },
+    {
+     "call": "(lambda t: (ajouter_arret(t, \"A\", \"port\")[\"B\"].append(\"x\"), t)[1])({\"A\": [], \"B\": [\"parc\"]})",
+     "expected": "{'A': [], 'B': ['parc']}"
+    }
+   ],
+   "explain": "Il faut une copie du dictionnaire, mais aussi de chaque liste. Sinon, modifier une liste du résultat modifierait encore l'original.",
+   "source": "https://docs.python.org/fr/3/library/copy.html"
+  },
+  {
+   "id": "py-mutabilite-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Remets les lignes en ordre. La fonction renvoie une version modifiée de la grille (une liste de listes), sans toucher à la grille reçue.",
+   "lang": "python",
+   "lines": [
+    "def simuler(grille, ligne, colonne, valeur):",
+    "    essai = []",
+    "    for rangee in grille:",
+    "        essai.append(list(rangee))",
+    "    essai[ligne][colonne] = valeur",
+    "    return essai"
+   ],
+   "distractors": [
+    "        essai.append(rangee)",
+    "    essai = list(grille)",
+    "    essai[ligne, colonne] = valeur"
+   ],
+   "check": [
+    {
+     "call": "simuler([[0, 0], [0, 0]], 1, 0, 7)",
+     "expected": "[[0, 0], [7, 0]]"
+    },
+    {
+     "call": "(lambda g: (simuler(g, 0, 1, 5), g)[1])([[1, 2], [3, 4]])",
+     "expected": "[[1, 2], [3, 4]]"
+    }
+   ],
+   "explain": "Copier seulement la liste extérieure laisserait les rangées partagées. On copie donc chaque rangée avant de modifier une case.",
+   "source": "https://docs.python.org/fr/3/library/copy.html"
+  },
+  {
+   "id": "py-mutabilite-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Une file de tickets est une liste de dictionnaires, par exemple `{\"id\": 4, \"statut\": \"clos\"}`. Plusieurs parties du programme gardent une référence vers cette même liste.\n\nÉcris `purger(tickets, statut)`, qui retire de la liste reçue tous les tickets ayant ce statut et renvoie le nombre de tickets retirés. L'ordre des autres ne change pas. La liste peut être vide, et des tickets à retirer peuvent se suivre.",
+   "starter": "def purger(tickets, statut):\n    ...",
+   "tests": [
+    {
+     "call": "purger([{\"id\": 1, \"statut\": \"clos\"}, {\"id\": 2, \"statut\": \"ouvert\"}], \"clos\")",
+     "expected": "1"
+    },
+    {
+     "call": "(lambda f: (purger(f, \"clos\"), f))([{\"id\": 1, \"statut\": \"clos\"}, {\"id\": 2, \"statut\": \"ouvert\"}])",
+     "expected": "(1, [{'id': 2, 'statut': 'ouvert'}])"
+    },
+    {
+     "call": "(lambda f: (purger(f, \"clos\"), f))([])",
+     "expected": "(0, [])"
+    },
+    {
+     "call": "(lambda f: (purger(f, \"clos\"), f))([{\"id\": 1, \"statut\": \"clos\"}, {\"id\": 2, \"statut\": \"clos\"}, {\"id\": 3, \"statut\": \"ouvert\"}, {\"id\": 4, \"statut\": \"clos\"}])",
+     "expected": "(3, [{'id': 3, 'statut': 'ouvert'}])"
+    },
+    {
+     "call": "(lambda f: (purger(f, \"clos\"), f))([{\"id\": 1, \"statut\": \"clos\"}, {\"id\": 2, \"statut\": \"clos\"}])",
+     "expected": "(2, [])"
+    },
+    {
+     "call": "(lambda f: (purger(f, \"clos\"), f))([{\"id\": 9, \"statut\": \"ouvert\"}, {\"id\": 5, \"statut\": \"attente\"}])",
+     "expected": "(0, [{'id': 9, 'statut': 'ouvert'}, {'id': 5, 'statut': 'attente'}])"
+    },
+    {
+     "call": "(lambda f: (purger(f, \"clos\"), f))([{\"id\": 1, \"statut\": \"ouvert\"}, {\"id\": 2, \"statut\": \"clos\"}, {\"id\": 3, \"statut\": \"attente\"}, {\"id\": 4, \"statut\": \"ouvert\"}])",
+     "expected": "(1, [{'id': 1, 'statut': 'ouvert'}, {'id': 3, 'statut': 'attente'}, {'id': 4, 'statut': 'ouvert'}])"
+    }
+   ],
+   "explain": "`tickets = [...]` ne changerait que le nom local : les autres parties du programme garderaient l'ancienne liste. Et retirer des éléments pendant un parcours vers l'avant fait sauter le voisin.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#mutable-sequence-types"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+{
+ "algo-recursion-10": "def nb_visibles(messages):\n    total = 0\n    for m in messages:\n        if not m[\"masque\"]:\n            total += 1 + nb_visibles(m[\"reponses\"])\n    return total",
+ "algo-recursion-11": "def convois(n, max_f):\n    trouves = []\n    train = []\n\n    def explorer(restants_f):\n        if len(train) == n:\n            trouves.append(\"\".join(train))\n            return\n        train.append(\"V\")\n        explorer(restants_f)\n        train.pop()\n        if restants_f > 0 and (not train or train[-1] != \"F\"):\n            train.append(\"F\")\n            explorer(restants_f - 1)\n            train.pop()\n\n    explorer(max_f)\n    return trouves"
+}

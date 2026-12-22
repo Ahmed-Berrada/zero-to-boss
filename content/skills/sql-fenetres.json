@@ -1,0 +1,429 @@
+{
+ "id": "sql-fenetres",
+ "line": "sql",
+ "order": 7,
+ "title": "Fonctions fenêtre",
+ "status": "brouillon",
+ "summary": "Tu sauras classer, comparer et cumuler des lignes sans les fusionner, et filtrer sur le résultat.",
+ "requires": [
+  "sql-cte"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "`GROUP BY` réduit chaque groupe à une ligne : on perd le détail. Une **fonction fenêtre** calcule sur un ensemble de lignes liées, mais garde **toutes** les lignes. Elle sert à comparer une ligne à son groupe, à la précédente ou au cumul."
+   },
+   {
+    "kind": "text",
+    "text": "Tout se joue dans `OVER (...)`. `PARTITION BY` découpe en groupes indépendants. `ORDER BY` donne un ordre dans chaque groupe. Le **cadre** (`ROWS BETWEEN ...`) limite les lignes prises en compte."
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** Le four A cuit 30 min lundi et 50 mardi. Le four B, 20 et 20. Quel écart avec la moyenne de chaque four ?"
+   },
+   {
+    "kind": "code",
+    "lang": "sql",
+    "code": "SELECT four, jour, duree,\n       AVG(duree) OVER (PARTITION BY four) AS moyenne,\n       duree - AVG(duree) OVER (PARTITION BY four) AS ecart\nFROM cuisson;",
+    "caption": "Quatre lignes en entrée, quatre lignes en sortie."
+   },
+   {
+    "kind": "text",
+    "text": "Pour A, la fenêtre contient 30 et 50 : moyenne 40, écarts −10 et +10. Pour B, la moyenne est 20 et les deux écarts valent 0. Avec `GROUP BY four`, il aurait fallu rejoindre la table pour retrouver chaque jour."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Fonction",
+     "Scores 8, 8, 6",
+     "À retenir"
+    ],
+    "rows": [
+     [
+      "`ROW_NUMBER`",
+      "1, 2, 3",
+      "Numéro unique ; sans second critère, l'ordre des ex æquo n'est pas garanti"
+     ],
+     [
+      "`RANK`",
+      "1, 1, 3",
+      "Saute des rangs après une égalité"
+     ],
+     [
+      "`DENSE_RANK`",
+      "1, 1, 2",
+      "Ne saute aucun rang"
+     ],
+     [
+      "`LAG` / `LEAD`",
+      "-",
+      "Valeur de la ligne précédente ou suivante, NULL au bord"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Filtrer.** Les fenêtres sont calculées après `WHERE`, `GROUP BY` et `HAVING`. On ne peut donc pas écrire `WHERE RANK() OVER (...) = 1`. On calcule le rang dans une CTE, puis on filtre dehors."
+   },
+   {
+    "kind": "text",
+    "text": "**Piège du cumul.** Avec un `ORDER BY` et sans cadre, les lignes à égalité entrent ensemble dans la somme : elles affichent le même cumul. Pour avancer ligne à ligne, écris `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` et ajoute un critère unique au tri."
+   },
+   {
+    "kind": "key",
+    "text": "Pose trois questions : quel groupe, quel ordre, et que faire des égalités ?"
+   }
+  ],
+  "sources": [
+   {
+    "title": "SQLite - Fonctions de fenêtre",
+    "url": "https://www.sqlite.org/windowfunctions.html"
+   },
+   {
+    "title": "PostgreSQL (fr) - Fonctions de fenêtrage",
+    "url": "https://docs.postgresql.fr/current/tutorial-window.html"
+   }
+  ]
+ },
+ "say": "En une minute, explique la différence entre GROUP BY et une fonction fenêtre, puis comment tu choisis entre ROW_NUMBER, RANK et DENSE_RANK.",
+ "sayPoints": [
+  "Une fenêtre garde toutes les lignes",
+  "PARTITION BY choisit le groupe, ORDER BY l'ordre",
+  "Les trois fonctions se distinguent sur les égalités",
+  "On filtre dans une requête extérieure"
+ ],
+ "exercises": [
+  {
+   "id": "sql-fenetres-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle est la différence entre `GROUP BY` et une fonction fenêtre avec `PARTITION BY` ?",
+   "answer": "`GROUP BY` renvoie une ligne par groupe. La fonction fenêtre calcule aussi par groupe, mais garde chaque ligne d'origine et ajoute le résultat à côté.",
+   "explain": "On choisit la fenêtre quand on a besoin du détail et du calcul de groupe en même temps, par exemple pour une part ou un écart.",
+   "source": "https://www.sqlite.org/windowfunctions.html#introduction_to_window_functions"
+  },
+  {
+   "id": "sql-fenetres-02",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Affiche, pour chaque poste, sa part en pourcentage des tonnes émises par son usine.",
+   "lang": "sql",
+   "code": "SELECT usine, poste,\n  100.0 * tonnes / SUM(tonnes) ___ (___ usine) AS part\nFROM emission;",
+   "blanks": [
+    [
+     "OVER"
+    ],
+    [
+     "PARTITION BY"
+    ]
+   ],
+   "options": [
+    "GROUP BY",
+    "OVER",
+    "ORDER BY",
+    "PARTITION BY",
+    "HAVING"
+   ],
+   "setup": "CREATE TABLE emission (usine TEXT, poste TEXT, tonnes INTEGER);\nINSERT INTO emission VALUES ('Est', 'four', 60), ('Est', 'transport', 40), ('Ouest', 'four', 30), ('Ouest', 'transport', 10);",
+   "expected": [
+    [
+     "Est",
+     "four",
+     60.0
+    ],
+    [
+     "Est",
+     "transport",
+     40.0
+    ],
+    [
+     "Ouest",
+     "four",
+     75.0
+    ],
+    [
+     "Ouest",
+     "transport",
+     25.0
+    ]
+   ],
+   "explain": "`PARTITION BY` limite la somme à l'usine de la ligne. Avec `ORDER BY`, on obtiendrait un cumul d'usine en usine.",
+   "source": "https://www.sqlite.org/windowfunctions.html#the_partition_by_clause"
+  },
+  {
+   "id": "sql-fenetres-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Quatre équipes ont 9, 9, 7 et 5 points. On les classe par points décroissants. Quelle fonction donne les rangs 1, 1, 3 et 4 ?",
+   "choices": [
+    "`ROW_NUMBER`, qui numérote chaque ligne",
+    "`DENSE_RANK`, qui garde des rangs qui se suivent",
+    "`RANK`, qui saute un rang après une égalité",
+    "`COUNT`, qui compte les équipes déjà classées"
+   ],
+   "answer": 2,
+   "explain": "`RANK` donne 1 aux deux premières, puis 3, car deux lignes sont déjà passées. `DENSE_RANK` donnerait 1, 1, 2, 3 et `ROW_NUMBER` 1, 2, 3, 4.",
+   "source": "https://www.sqlite.org/windowfunctions.html#built_in_window_functions"
+  },
+  {
+   "id": "sql-fenetres-04",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Pourquoi `WHERE ROW_NUMBER() OVER (...) = 1` provoque-t-il une erreur, et que fais-tu à la place ?",
+   "answer": "`WHERE` s'applique avant le calcul des fenêtres, donc le numéro n'existe pas encore. Je le calcule dans une CTE ou une sous-requête, puis je filtre dans la requête extérieure.",
+   "explain": "C'est une question d'ordre logique : filtrer, grouper, calculer les fenêtres, puis trier. La CTE rend le numéro disponible comme une colonne normale.",
+   "source": "https://www.sqlite.org/windowfunctions.html#introduction_to_window_functions"
+  },
+  {
+   "id": "sql-fenetres-05",
+   "type": "bug",
+   "level": 1,
+   "prompt": "On veut les kilomètres parcourus par chaque véhicule depuis son relevé précédent. Certaines valeurs sont négatives. Quelle ligne est fautive ?",
+   "lang": "sql",
+   "code": "SELECT\n  vehicule,\n  jour,\n  km - LAG(km) OVER (ORDER BY jour) AS parcourus\nFROM odometre;",
+   "answer": 4,
+   "fix": "  km - LAG(km) OVER (PARTITION BY vehicule ORDER BY jour) AS parcourus",
+   "setup": "CREATE TABLE odometre (vehicule TEXT, jour TEXT, km INTEGER);\nINSERT INTO odometre VALUES ('V1', '2026-05-01', 100), ('V2', '2026-05-02', 9000), ('V1', '2026-05-03', 160), ('V2', '2026-05-04', 9050), ('V1', '2026-05-06', 175);",
+   "expected": [
+    [
+     "V1",
+     "2026-05-01",
+     null
+    ],
+    [
+     "V1",
+     "2026-05-03",
+     60
+    ],
+    [
+     "V1",
+     "2026-05-06",
+     15
+    ],
+    [
+     "V2",
+     "2026-05-02",
+     null
+    ],
+    [
+     "V2",
+     "2026-05-04",
+     50
+    ]
+   ],
+   "explain": "Sans partition, `LAG` prend la ligne précédente tous véhicules confondus. Le premier relevé de chaque véhicule doit donner NULL, car il n'a pas de précédent.",
+   "source": "https://www.sqlite.org/windowfunctions.html#built_in_window_functions"
+  },
+  {
+   "id": "sql-fenetres-06",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Affiche pour chaque jour la moyenne du jour et des deux jours précédents. Au début, la moyenne porte sur les jours disponibles. La table a une ligne par jour, sans trou.",
+   "lang": "sql",
+   "code": "SELECT jour,\n  AVG(personnes) OVER (\n    ___ jour\n    ROWS BETWEEN ___ AND CURRENT ROW\n  ) AS moyenne_3j\nFROM file_attente;",
+   "blanks": [
+    [
+     "ORDER BY"
+    ],
+    [
+     "2 PRECEDING"
+    ]
+   ],
+   "options": [
+    "PARTITION BY",
+    "2 PRECEDING",
+    "3 PRECEDING",
+    "ORDER BY",
+    "UNBOUNDED PRECEDING"
+   ],
+   "setup": "CREATE TABLE file_attente (jour TEXT, personnes INTEGER);\nINSERT INTO file_attente VALUES ('2026-06-01', 10), ('2026-06-02', 20), ('2026-06-03', 60), ('2026-06-04', 40), ('2026-06-05', 5);",
+   "expected": [
+    [
+     "2026-06-01",
+     10.0
+    ],
+    [
+     "2026-06-02",
+     15.0
+    ],
+    [
+     "2026-06-03",
+     30.0
+    ],
+    [
+     "2026-06-04",
+     40.0
+    ],
+    [
+     "2026-06-05",
+     35.0
+    ]
+   ],
+   "explain": "Le jour courant compte déjà pour un : il en faut deux avant lui. `ROWS` compte des lignes, pas des jours : un jour absent de la table fausserait la moyenne sur trois jours.",
+   "source": "https://www.sqlite.org/windowfunctions.html#frame_specifications"
+  },
+  {
+   "id": "sql-fenetres-07",
+   "type": "sql",
+   "level": 1,
+   "prompt": "La table `evenement` contient l'historique des bornes. Affiche `borne`, `etat` et `horodatage` de l'événement le plus récent de chaque borne. Si deux événements d'une borne ont le même horodatage, garde celui qui a le plus grand `id`. `etat` peut être NULL : affiche-le tel quel. Ordre libre.",
+   "setup": "CREATE TABLE evenement (id INTEGER PRIMARY KEY, borne TEXT NOT NULL, etat TEXT, horodatage TEXT NOT NULL);\nINSERT INTO evenement VALUES (1, 'B1', 'libre', '2026-07-01 08:00'), (2, 'B1', 'occupée', '2026-07-01 09:30'), (3, 'B2', 'occupée', '2026-07-01 07:00'), (4, 'B2', 'libre', '2026-07-01 07:00'), (5, 'B3', NULL, '2026-07-02 10:00'), (6, 'B3', 'libre', '2026-07-01 23:00');",
+   "starter": "SELECT ",
+   "expected": [
+    [
+     "B1",
+     "occupée",
+     "2026-07-01 09:30"
+    ],
+    [
+     "B2",
+     "libre",
+     "2026-07-01 07:00"
+    ],
+    [
+     "B3",
+     null,
+     "2026-07-02 10:00"
+    ]
+   ],
+   "ordered": false,
+   "extra": [
+    {
+     "setup": "CREATE TABLE evenement (id INTEGER PRIMARY KEY, borne TEXT NOT NULL, etat TEXT, horodatage TEXT NOT NULL);\nINSERT INTO evenement VALUES (1, 'X', 'panne', '2026-01-02 00:00'), (2, 'X', 'libre', '2026-01-01 00:00'), (7, 'X', 'occupée', '2026-01-02 00:00'), (9, 'Y', 'libre', '2025-12-31 23:59');",
+     "expected": [
+      [
+       "X",
+       "occupée",
+       "2026-01-02 00:00"
+      ],
+      [
+       "Y",
+       "libre",
+       "2025-12-31 23:59"
+      ]
+     ]
+    }
+   ],
+   "explain": "On numérote les événements de chaque borne du plus récent au plus ancien, avec `id` pour départager, puis on garde le numéro 1. Agréger chaque colonne séparément mélangerait des lignes différentes.",
+   "source": "https://www.sqlite.org/windowfunctions.html#built_in_window_functions"
+  },
+  {
+   "id": "sql-fenetres-08",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "La table `flux` a une ligne le 1er janvier (10 litres), deux lignes le 2 janvier (20 puis 5 litres) et une ligne le 3 janvier (1 litre). Que valent les cumuls des deux lignes du 2 janvier ?",
+   "choices": [
+    "30 puis 35, car le cumul avance ligne par ligne",
+    "35 et 35, car les lignes à égalité entrent ensemble",
+    "25 et 25, car chaque jour forme un groupe à part",
+    "36 et 36, car la fenêtre couvre toute la table"
+   ],
+   "answer": 1,
+   "explain": "Sans cadre écrit, la fenêtre va du début jusqu'à la dernière ligne à égalité avec la ligne en cours. Un cadre `ROWS` et un tri sans égalité donnent un cumul ligne à ligne.",
+   "source": "https://www.sqlite.org/windowfunctions.html#frame_specifications",
+   "code": "SELECT jour, litres,\n  SUM(litres) OVER (ORDER BY jour) AS cumul\nFROM flux;",
+   "lang": "sql"
+  },
+  {
+   "id": "sql-fenetres-09",
+   "type": "sql",
+   "level": 2,
+   "prompt": "Dans chaque `categorie`, garde les essais qui ont l'un des deux meilleurs scores **différents**. Exemple : avec 9, 9, 7 et 5, on garde les deux 9 et le 7. Un score NULL est un essai annulé : ignore-le. Affiche `categorie`, `equipe`, `score`. Si tous les scores d'une catégorie sont égaux, garde tous ces essais. Ordre libre.",
+   "setup": "CREATE TABLE essai (equipe TEXT NOT NULL, categorie TEXT NOT NULL, score INTEGER);\nINSERT INTO essai VALUES ('Ibis', 'robot', 9), ('Lynx', 'robot', 9), ('Orque', 'robot', 7), ('Puma', 'robot', 5), ('Ibis', 'drone', 4), ('Lynx', 'drone', NULL), ('Orque', 'drone', 4);",
+   "starter": "SELECT ",
+   "expected": [
+    [
+     "drone",
+     "Ibis",
+     4
+    ],
+    [
+     "drone",
+     "Orque",
+     4
+    ],
+    [
+     "robot",
+     "Ibis",
+     9
+    ],
+    [
+     "robot",
+     "Lynx",
+     9
+    ],
+    [
+     "robot",
+     "Orque",
+     7
+    ]
+   ],
+   "ordered": false,
+   "extra": [
+    {
+     "setup": "CREATE TABLE essai (equipe TEXT NOT NULL, categorie TEXT NOT NULL, score INTEGER);\nINSERT INTO essai VALUES ('A', 'x', NULL), ('B', 'x', 3), ('C', 'x', 2), ('D', 'x', 2), ('E', 'x', 1), ('F', 'y', NULL);",
+     "expected": [
+      [
+       "x",
+       "B",
+       3
+      ],
+      [
+       "x",
+       "C",
+       2
+      ],
+      [
+       "x",
+       "D",
+       2
+      ]
+     ]
+    }
+   ],
+   "explain": "On compte des scores différents, pas des lignes : `DENSE_RANK` ne saute pas de rang après une égalité. Les NULL doivent partir avant le classement, car leur place dans un tri change selon le moteur.",
+   "source": "https://www.sqlite.org/windowfunctions.html#built_in_window_functions"
+  },
+  {
+   "id": "sql-fenetres-10",
+   "type": "sql",
+   "level": 2,
+   "prompt": "Un chantier reçoit des factures, parfois plusieurs le même jour. Pour chaque chantier, trouve le premier jour où le total facturé depuis le début, **en fin de journée**, atteint ou dépasse 1000. Affiche `chantier`, `jour` et `total` (le total depuis le début, à la fin de ce jour-là). Un chantier qui n'atteint jamais 1000 n'apparaît pas. Les montants sont positifs. Ordre libre.",
+   "setup": "CREATE TABLE facture (id INTEGER PRIMARY KEY, chantier TEXT NOT NULL, jour TEXT NOT NULL, montant INTEGER NOT NULL);\nINSERT INTO facture VALUES (1, 'Digue', '2026-02-01', 400), (2, 'Digue', '2026-02-03', 600), (3, 'Digue', '2026-02-03', 250), (4, 'Digue', '2026-02-09', 100), (5, 'Halle', '2026-02-02', 999), (6, 'Phare', '2026-02-05', 1500), (7, 'Phare', '2026-02-06', 10);",
+   "starter": "SELECT ",
+   "expected": [
+    [
+     "Digue",
+     "2026-02-03",
+     1250
+    ],
+    [
+     "Phare",
+     "2026-02-05",
+     1500
+    ]
+   ],
+   "ordered": false,
+   "extra": [
+    {
+     "setup": "CREATE TABLE facture (id INTEGER PRIMARY KEY, chantier TEXT NOT NULL, jour TEXT NOT NULL, montant INTEGER NOT NULL);\nINSERT INTO facture VALUES (1, 'Z', '2026-03-10', 500), (2, 'Z', '2026-03-01', 300), (3, 'Z', '2026-03-05', 200), (4, 'Z', '2026-03-11', 1), (5, 'Y', '2026-03-01', 500), (6, 'Y', '2026-03-01', 500), (7, 'Y', '2026-03-01', 500);",
+     "expected": [
+      [
+       "Y",
+       "2026-03-01",
+       1500
+      ],
+      [
+       "Z",
+       "2026-03-10",
+       1000
+      ]
+     ]
+    }
+   ],
+   "explain": "On ramène d'abord les factures à une ligne par jour, puis on cumule, puis on garde le premier jour au-dessus du seuil. Le filtre se fait hors de l'étape qui calcule le cumul.",
+   "source": "https://www.sqlite.org/windowfunctions.html#frame_specifications"
+  }
+ ]
+}

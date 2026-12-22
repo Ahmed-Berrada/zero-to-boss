@@ -1,0 +1,398 @@
+{
+ "id": "algo-dynamique",
+ "line": "algo",
+ "order": 13,
+ "title": "Programmation dynamique",
+ "status": "brouillon",
+ "summary": "Tu sauras découper un problème en sous-problèmes, ne calculer chacun qu'une fois, et justifier ton choix.",
+ "requires": [
+  "algo-recursion"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Une récursion peut être juste et pourtant très lente, parce qu'elle recalcule sans cesse les mêmes sous-problèmes. La **programmation dynamique** garde chaque résultat pour ne le calculer qu'une fois."
+   },
+   {
+    "kind": "text",
+    "text": "Exemple. Un drone part de la borne 0 et doit finir sur la dernière. Il avance de 1 ou 2 bornes, et paie chaque borne où il se pose, départ compris. Tarifs : `[2, 7, 1, 4, 3]`. Quel est le coût minimal ?"
+   },
+   {
+    "kind": "text",
+    "text": "**1. L'état** : `cout(i)`, le coût minimal pour se poser sur la borne `i`. **2. La transition** : il arrive de `i-1` ou de `i-2`, donc on prend le moins cher des deux, plus le tarif de `i`. **3. Les cas de base** : les bornes 0 et 1. **4. La réponse** : le coût de la dernière borne."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Borne",
+     "Calcul",
+     "Coût"
+    ],
+    "rows": [
+     [
+      "0",
+      "2",
+      "2"
+     ],
+     [
+      "1",
+      "2 + 7",
+      "9"
+     ],
+     [
+      "2",
+      "1 + min(9, 2)",
+      "3"
+     ],
+     [
+      "3",
+      "4 + min(3, 9)",
+      "7"
+     ],
+     [
+      "4",
+      "3 + min(7, 3)",
+      "6"
+     ]
+    ]
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "from functools import cache\n\ndef drone_memo(tarifs):\n    @cache                      # chaque cout(i) est calculé une fois\n    def cout(i):\n        if i == 0:\n            return tarifs[0]\n        if i == 1:\n            return tarifs[0] + tarifs[1]\n        return tarifs[i] + min(cout(i - 1), cout(i - 2))\n    return cout(len(tarifs) - 1)\n\ndef drone_table(tarifs):\n    avant, ici = tarifs[0], tarifs[0] + tarifs[1]\n    for t in tarifs[2:]:        # des petits cas vers les grands\n        avant, ici = ici, t + min(avant, ici)\n    return ici\n\nprint(drone_memo([2, 7, 1, 4, 3]), drone_table([2, 7, 1, 4, 3]))  # 6 6",
+    "caption": "Même idée, deux écritures, pour au moins deux bornes. La seconde ne garde que deux valeurs, car la transition ne regarde que deux bornes en arrière."
+   },
+   {
+    "kind": "text",
+    "text": "La première version est la **mémoïsation** : une récursion avec un cache. La seconde est la **tabulation** : une boucle, sans risque de dépasser la limite de récursion. Le coût passe d'exponentiel à O(n) : n états, et un travail constant pour chacun."
+   },
+   {
+    "kind": "key",
+    "text": "Avant de coder, dis à voix haute : l'état, la transition, les cas de base, l'ordre de calcul. Le coût en temps est le nombre d'états multiplié par le travail pour chaque état."
+   }
+  ],
+  "sources": [
+   {
+    "title": "cp-algorithms - introduction à la programmation dynamique",
+    "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+   },
+   {
+    "title": "Python - functools.lru_cache",
+    "url": "https://docs.python.org/fr/3/library/functools.html#functools.lru_cache"
+   }
+  ]
+ },
+ "say": "Explique en une minute ta méthode pour résoudre un problème par programmation dynamique, avec un petit exemple.",
+ "sayPoints": [
+  "Repérer des sous-problèmes qui se répètent",
+  "Définir l'état en une phrase, puis la transition et les cas de base",
+  "Comparer mémoïsation et tabulation",
+  "Donner le coût : nombre d'états multiplié par le travail par état"
+ ],
+ "exercises": [
+  {
+   "id": "algo-dynamique-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quels sont les deux signes qu'un problème se prête à la programmation dynamique ?",
+   "answer": "Un : les mêmes sous-problèmes reviennent plusieurs fois, donc garder leurs résultats fait gagner du temps. Deux : la réponse d'un grand cas se construit à partir des réponses de cas plus petits.",
+   "explain": "Sans répétition, un cache ne sert à rien : le tri fusion, par exemple, découpe en morceaux tous différents.",
+   "source": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+  },
+  {
+   "id": "algo-dynamique-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ? Remplis le tableau à la main.",
+   "code": "f = [1, 1, 1]\nfor i in range(3, 7):\n    f.append(f[i - 1] + f[i - 3])\nprint(f[4])\nprint(f[-1])",
+   "explain": "Chaque case utilise des cases déjà remplies : f vaut [1, 1, 1, 2, 3, 4, 6]. C'est le principe de la tabulation, des petits cas vers les grands.",
+   "source": "https://glassus.github.io/terminale_nsi/T3_Algorithmique/3.2_Programmation_dynamique/cours/",
+   "lang": "python",
+   "answer": "3\n6"
+  },
+  {
+   "id": "algo-dynamique-03",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "code": "from functools import cache\nappels = 0\n\n@cache\ndef f(n):\n    global appels\n    appels += 1\n    return 1 if n < 2 else f(n - 1) + f(n - 2)\n\nprint(f(5))\nprint(appels)\nf(5)\nprint(appels)",
+   "explain": "Avec le cache, le corps de `f` s'exécute une seule fois par valeur de 0 à 5, donc 6 fois. Le second `f(5)` lit le cache et n'exécute rien.",
+   "source": "https://docs.python.org/fr/3/library/functools.html#functools.cache",
+   "lang": "python",
+   "answer": "8\n6\n6"
+  },
+  {
+   "id": "algo-dynamique-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Tu dois préparer exactement 8 pièces avec des sachets de 1, 4 ou 5 pièces, en utilisant le moins de sachets possible. Quelqu'un propose de toujours prendre le plus gros sachet qui rentre. Que réponds-tu ?",
+   "choices": [
+    "Ça marche : prendre le plus gros laisse toujours le plus petit reste",
+    "Ça échoue : on obtient 4 sachets, alors que 2 suffisent",
+    "Ça marche, à condition d'avoir un sachet de 1 pièce",
+    "Ça échoue : on ne peut pas atteindre 8 de cette façon"
+   ],
+   "answer": 1,
+   "explain": "Le plus gros d'abord donne 5+1+1+1, soit 4 sachets, contre 4+4. Un choix local peut fermer une meilleure suite. Le sachet de 1 garantit seulement qu'une solution existe, pas qu'elle est la meilleure.",
+   "source": "https://glassus.github.io/terminale_nsi/T3_Algorithmique/3.2_Programmation_dynamique/cours/"
+  },
+  {
+   "id": "algo-dynamique-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Mémoïsation ou tabulation : quelle différence, et comment choisis-tu ?",
+   "answer": "La mémoïsation part du grand cas, en récursion, avec un cache : facile à écrire, et elle ne calcule que les états utiles. La tabulation part des petits cas, avec une boucle : pas de limite de récursion, et on peut souvent réduire la mémoire. En entretien, je commence par la plus claire, puis je propose l'autre.",
+   "explain": "Les deux ont en général le même coût en temps. La différence porte sur la profondeur d'appels, la mémoire et l'ordre de calcul.",
+   "source": "https://glassus.github.io/terminale_nsi/T3_Algorithmique/3.2_Programmation_dynamique/cours/"
+  },
+  {
+   "id": "algo-dynamique-06",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "On assemble une bande lumineuse de `longueur` cases avec des modules dont les longueurs, toutes différentes, sont dans `modules`. Chaque longueur est utilisable à volonté. Compte les assemblages possibles, en tenant compte de l'ordre : 1 puis 2 est différent de 2 puis 1. Une bande de longueur 0 compte pour un assemblage.",
+   "lines": [
+    "def nb_assemblages(longueur, modules):",
+    "    f = [1] + [0] * longueur",
+    "    for n in range(1, longueur + 1):",
+    "        for m in modules:",
+    "            if m <= n:",
+    "                f[n] += f[n - m]",
+    "    return f[longueur]"
+   ],
+   "distractors": [
+    "    f = [0] * (longueur + 1)",
+    "                f[n] = f[n - m]"
+   ],
+   "explain": "`f[n]` est le nombre d'assemblages de longueur n. Le dernier module posé fait m cases : il reste `f[n - m]` façons de faire le début, et on additionne. Sans le 1 de départ, tout resterait à 0.",
+   "source": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
+   "check": [
+    {
+     "call": "nb_assemblages(5, [1, 2])",
+     "expected": "8"
+    },
+    {
+     "call": "nb_assemblages(7, [2, 3])",
+     "expected": "3"
+    },
+    {
+     "call": "nb_assemblages(0, [2])",
+     "expected": "1"
+    },
+    {
+     "call": "nb_assemblages(3, [2])",
+     "expected": "0"
+    }
+   ],
+   "lang": "python"
+  },
+  {
+   "id": "algo-dynamique-07",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Un robot part en haut à gauche d'une grille, et finit en bas à droite. Il va seulement à droite ou en bas, et ramasse les colis de chaque case. Les nombres sont positifs ou nuls, et la grille n'est pas vide. Complète pour renvoyer le plus grand total, en ne gardant qu'une ligne en mémoire.",
+   "code": "def recolte_max(grille):\n    ligne = [0] * len(grille[0])\n    for rang in grille:\n        for c, colis in enumerate(rang):\n            gauche = ligne[c - 1] if c > 0 else ___\n            ligne[c] = ___ + colis\n    return ligne[-1]",
+   "blanks": [
+    [
+     "0"
+    ],
+    [
+     "max(ligne[c], gauche)"
+    ]
+   ],
+   "options": [
+    "ligne[c] + gauche",
+    "0",
+    "gauche",
+    "max(ligne[c], gauche)",
+    "colis"
+   ],
+   "explain": "Avant d'être modifiée, `ligne[c]` contient encore le résultat de la case du dessus. `gauche` contient celui de la case voisine, déjà mis à jour. Ces deux valeurs suffisent : inutile de garder toute la grille.",
+   "source": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
+   "check": [
+    {
+     "call": "recolte_max([[1, 5, 0], [2, 0, 4], [9, 1, 1]])",
+     "expected": "14"
+    },
+    {
+     "call": "recolte_max([[3]])",
+     "expected": "3"
+    },
+    {
+     "call": "recolte_max([[0, 2], [6, 1]])",
+     "expected": "7"
+    },
+    {
+     "call": "recolte_max([[1, 9, 1], [1, 1, 1]])",
+     "expected": "12"
+    }
+   ],
+   "lang": "python"
+  },
+  {
+   "id": "algo-dynamique-08",
+   "type": "code",
+   "level": 1,
+   "prompt": "Une troupe loue une salle plusieurs soirs de suite. `prix[i]` est le prix du soir `i` s'il est payé seul (entier positif ou nul). Tu peux aussi acheter un forfait au prix fixe `forfait` (entier positif ou nul) : il couvre 3 soirs consécutifs, ou moins s'il n'en reste pas 3. Tu peux acheter autant de forfaits que tu veux.\n\nChaque soir doit être payé. Renvoie le prix total le plus bas. Liste vide : renvoie 0.",
+   "starter": "def facture_min(prix, forfait):\n    pass",
+   "explain": "État : le prix minimal pour les i premiers soirs. Le dernier soir est payé seul, ou couvert par un forfait qui se termine sur lui. On garde le moins cher des deux : O(n). Décider trois par trois depuis le début rate de meilleurs découpages.",
+   "source": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
+   "tests": [
+    {
+     "call": "facture_min([4, 1, 5, 2], 6)",
+     "expected": "8"
+    },
+    {
+     "call": "facture_min([1, 5, 5, 5, 1], 7)",
+     "expected": "9"
+    },
+    {
+     "call": "facture_min([], 5)",
+     "expected": "0"
+    },
+    {
+     "call": "facture_min([1, 1, 1], 9)",
+     "expected": "3"
+    },
+    {
+     "call": "facture_min([8], 3)",
+     "expected": "3"
+    },
+    {
+     "call": "facture_min([4, 4, 4, 4], 9)",
+     "expected": "13"
+    },
+    {
+     "call": "facture_min([0, 6, 0, 6, 0, 6, 0], 5)",
+     "expected": "10"
+    },
+    {
+     "call": "facture_min([i * 7 % 11 for i in range(200)], 13)",
+     "expected": "781"
+    }
+   ]
+  },
+  {
+   "id": "algo-dynamique-09",
+   "type": "bug",
+   "level": 2,
+   "prompt": "Chaque sauvegarde a une durée et peut être lancée au plus une fois. La fonction doit renvoyer le temps le plus long qu'on peut occuper sans dépasser `creneau`. Avec `[3]` et un créneau de 7, elle renvoie 6 au lieu de 3. Quelle ligne est fautive ?",
+   "code": "def temps_occupe(durees, creneau):\n    meilleur = [0] * (creneau + 1)\n    for d in durees:\n        for t in range(d, creneau + 1):\n            meilleur[t] = max(meilleur[t], meilleur[t - d] + d)\n    return meilleur[creneau]",
+   "answer": 4,
+   "fix": "        for t in range(creneau, d - 1, -1):",
+   "explain": "En montant, `meilleur[t - d]` a déjà pu compter la sauvegarde en cours : elle est lancée deux fois. En descendant, on lit encore les valeurs d'avant cette sauvegarde. L'ordre de calcul fait partie de la solution.",
+   "source": "https://cp-algorithms.com/dynamic_programming/knapsack.html",
+   "check": [
+    {
+     "call": "temps_occupe([3], 7)",
+     "expected": "3"
+    },
+    {
+     "call": "temps_occupe([4, 5, 9], 12)",
+     "expected": "9"
+    },
+    {
+     "call": "temps_occupe([], 5)",
+     "expected": "0"
+    },
+    {
+     "call": "temps_occupe([8, 2], 6)",
+     "expected": "2"
+    }
+   ],
+   "lang": "python"
+  },
+  {
+   "id": "algo-dynamique-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Renvoie la taille de la plus longue suite de relevés strictement croissante. On garde l'ordre d'origine, mais on peut sauter des relevés. Liste vide : 0.",
+   "lines": [
+    "def plus_longue_hausse(releves):",
+    "    taille = [1] * len(releves)",
+    "    for i in range(len(releves)):",
+    "        for j in range(i):",
+    "            if releves[j] < releves[i]:",
+    "                taille[i] = max(taille[i], taille[j] + 1)",
+    "    return max(taille, default=0)"
+   ],
+   "distractors": [
+    "        for j in range(len(releves)):",
+    "                taille[i] = taille[j] + 1",
+    "            if releves[j] <= releves[i]:"
+   ],
+   "explain": "`taille[i]` est la meilleure suite qui se termine sur le relevé i. On prolonge les suites qui finissent plus tôt sur une valeur plus petite. Deux boucles : O(n²). La réponse est le maximum, car la meilleure suite peut finir n'importe où.",
+   "source": "https://cp-algorithms.com/dynamic_programming/longest_increasing_subsequence.html",
+   "check": [
+    {
+     "call": "plus_longue_hausse([4, 1, 6, 2, 3, 9])",
+     "expected": "4"
+    },
+    {
+     "call": "plus_longue_hausse([5, 5, 5])",
+     "expected": "1"
+    },
+    {
+     "call": "plus_longue_hausse([])",
+     "expected": "0"
+    },
+    {
+     "call": "plus_longue_hausse([9, 4, 2])",
+     "expected": "1"
+    },
+    {
+     "call": "plus_longue_hausse([1, 5, 2, 6, 0, 7])",
+     "expected": "4"
+    },
+    {
+     "call": "plus_longue_hausse([3, 4, 1, 5])",
+     "expected": "3"
+    }
+   ],
+   "lang": "python"
+  },
+  {
+   "id": "algo-dynamique-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Une machine peut lancer au plus une production par créneau. `gains[i]` est le gain du créneau `i`, un entier parfois négatif. Après une production, la machine doit rester arrêtée pendant `pause` créneaux avant de pouvoir relancer. `pause` est un entier positif ou nul.\n\nChoisis les créneaux à utiliser et renvoie le gain total le plus élevé. Tu as le droit de ne rien lancer : le gain est alors 0. Liste vide : renvoie 0.",
+   "starter": "def gain_max(gains, pause):\n    pass",
+   "explain": "État : le meilleur gain sur les i premiers créneaux. Soit on saute le créneau, soit on l'utilise et on reprend le meilleur gain d'avant la pause. Coût : O(n). Prendre toujours le plus gros gain disponible peut bloquer deux bons voisins.",
+   "source": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
+   "tests": [
+    {
+     "call": "gain_max([5, 6, 5], 1)",
+     "expected": "10"
+    },
+    {
+     "call": "gain_max([4, 9, 3, 8, 7], 2)",
+     "expected": "16"
+    },
+    {
+     "call": "gain_max([], 1)",
+     "expected": "0"
+    },
+    {
+     "call": "gain_max([-3, -1], 0)",
+     "expected": "0"
+    },
+    {
+     "call": "gain_max([2, -5, 3, 4], 0)",
+     "expected": "9"
+    },
+    {
+     "call": "gain_max([3, 8, 2], 10)",
+     "expected": "8"
+    },
+    {
+     "call": "gain_max([6, 6, 6, 6], 1)",
+     "expected": "12"
+    },
+    {
+     "call": "gain_max([(i * 13 % 17) - 4 for i in range(200)], 3)",
+     "expected": "492"
+    }
+   ]
+  }
+ ]
+}

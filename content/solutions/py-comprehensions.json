@@ -1,0 +1,4 @@
+{
+ "py-comprehensions-09": "def codes_propres(saisies):\n    return [s.strip().upper() for s in saisies if s.strip()]\n",
+ "py-comprehensions-11": "def retards_graves(livraisons, limite):\n    nombres = {\n        livreur: sum(1 for r in retards if r is not None and r > limite)\n        for livreur, retards in livraisons.items()\n    }\n    return {livreur: n for livreur, n in nombres.items() if n > 0}\n"
+}

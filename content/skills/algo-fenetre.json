@@ -1,0 +1,391 @@
+{
+ "id": "algo-fenetre",
+ "line": "algo",
+ "order": 5,
+ "title": "Fenêtre glissante",
+ "status": "brouillon",
+ "summary": "Tu sauras analyser des suites d'éléments consécutifs sans tout recalculer à chaque pas.",
+ "requires": [
+  "algo-deux-pointeurs",
+  "algo-hachage"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Beaucoup de questions portent sur des éléments **consécutifs** : les 7 derniers jours, la plus longue série, le pire quart d'heure. La méthode naïve recalcule chaque série depuis zéro. Or deux séries voisines partagent presque tout : seuls les bords changent."
+   },
+   {
+    "kind": "text",
+    "text": "Une **fenêtre** est un intervalle `[debut, fin]` qui avance dans la liste. On garde un résumé de son contenu (une somme, un compteur) et on le met à jour : on ajoute ce qui entre, on retire ce qui sort."
+   },
+   {
+    "kind": "text",
+    "text": "Il y a deux formes. **Taille fixe** : à chaque pas, un élément entre et un autre sort. **Taille variable** : `fin` avance toujours, et `debut` avance seulement tant que la règle est violée."
+   },
+   {
+    "kind": "text",
+    "text": "Exemple résolu : la plus longue série de jours dont la dépense totale ne dépasse pas un budget. Les dépenses et le budget sont positifs ou nuls."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def plus_longue_serie(depenses, budget):\n    debut = total = record = 0\n    for fin, depense in enumerate(depenses):\n        total += depense                 # un jour entre\n        while total > budget:            # règle violée\n            total -= depenses[debut]     # un jour sort\n            debut += 1\n        record = max(record, fin - debut + 1)\n    return record\n\nprint(plus_longue_serie([4, 2, 3, 1, 5], 6))  # 3",
+    "caption": "Le record est mesuré après le while, quand la fenêtre respecte de nouveau la règle."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Entre",
+     "Sort",
+     "Fenêtre",
+     "Total",
+     "Record"
+    ],
+    "rows": [
+     [
+      "4",
+      "rien",
+      "[4]",
+      "4",
+      "1"
+     ],
+     [
+      "2",
+      "rien",
+      "[4, 2]",
+      "6",
+      "2"
+     ],
+     [
+      "3",
+      "4",
+      "[2, 3]",
+      "5",
+      "2"
+     ],
+     [
+      "1",
+      "rien",
+      "[2, 3, 1]",
+      "6",
+      "3"
+     ],
+     [
+      "5",
+      "2 puis 3",
+      "[1, 5]",
+      "6",
+      "3"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Pourquoi est-ce correct ? Ajouter une dépense ne peut pas faire baisser le total. Un début trop lointain pour un jour donné le reste donc pour tous les jours suivants : on peut l'abandonner sans regret."
+   },
+   {
+    "kind": "text",
+    "text": "Avant de coder, réponds à trois questions : que contient le résumé, quand la fenêtre est-elle invalide, à quel moment mesurer ?"
+   },
+   {
+    "kind": "key",
+    "text": "On met à jour les bords au lieu de recalculer le milieu. Une fenêtre variable demande une règle qui se répare en retirant des éléments par la gauche."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Sliding Window, USACO Guide (en anglais)",
+    "url": "https://usaco.guide/gold/sliding-window"
+   },
+   {
+    "title": "collections.deque, documentation Python",
+    "url": "https://docs.python.org/fr/3/library/collections.html#collections.deque"
+   }
+  ]
+ },
+ "say": "Explique en une minute la fenêtre glissante à quelqu'un qui ne connaît que la double boucle.",
+ "sayPoints": [
+  "Elle s'applique à des éléments consécutifs, pas à un choix libre d'éléments",
+  "On met à jour un résumé avec ce qui entre et ce qui sort",
+  "Taille fixe ou variable : dire quand le début avance",
+  "Chaque élément entre et sort au plus une fois, donc O(n)",
+  "La condition : retirer par la gauche doit pouvoir réparer la règle"
+ ],
+ "exercises": [
+  {
+   "id": "algo-fenetre-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quels indices, dans un énoncé, te font penser à une fenêtre glissante ? Que fait-elle gagner par rapport à la méthode naïve ?",
+   "explain": "Le mot clé est « consécutifs ». Si l'on peut choisir des éléments éloignés les uns des autres, l'intervalle qui glisse ne représente plus tous les choix possibles.",
+   "source": "https://usaco.guide/gold/sliding-window",
+   "answer": "On cherche une série d'éléments consécutifs : la plus longue, la plus courte, ou de taille k. Au lieu de recalculer chaque série, on met à jour un résumé avec l'élément qui entre et celui qui sort. On passe souvent de O(n × k) ou O(n²) à O(n)."
+  },
+  {
+   "id": "algo-fenetre-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Un portique compte les passages par minute. Qu'affiche ce code ?",
+   "explain": "Le premier total couvre les indices 0 à 2. Ensuite, chaque pas ajoute la minute `i` et retire la minute `i - k`, sans refaire la somme.",
+   "source": "https://usaco.guide/gold/sliding-window",
+   "lang": "python",
+   "code": "passages = [3, 1, 4, 2, 5]\nk = 3\ntotal = sum(passages[:k])\nprint(total)\nfor i in range(k, len(passages)):\n    total += passages[i] - passages[i - k]\n    print(total)",
+   "answer": "8\n7\n11"
+  },
+  {
+   "id": "algo-fenetre-03",
+   "type": "parsons",
+   "level": 0,
+   "prompt": "Remets les lignes dans l'ordre. `meilleur_bloc(ventes, k)` renvoie le plus grand total de `k` jours consécutifs. On suppose `1 <= k <= len(ventes)`. Les ventes peuvent être négatives (remboursements).",
+   "explain": "Le record part du premier bloc réel : avec 0, une liste de valeurs négatives donnerait un résultat faux. On met à jour le total avant de comparer, sinon le dernier bloc est oublié.",
+   "source": "https://usaco.guide/gold/sliding-window",
+   "lang": "python",
+   "lines": [
+    "def meilleur_bloc(ventes, k):",
+    "    total = sum(ventes[:k])",
+    "    record = total",
+    "    for i in range(k, len(ventes)):",
+    "        total += ventes[i] - ventes[i - k]",
+    "        record = max(record, total)",
+    "    return record"
+   ],
+   "distractors": [
+    "        total += ventes[i] - ventes[i - k + 1]",
+    "    record = 0"
+   ],
+   "check": [
+    {
+     "call": "[meilleur_bloc([1, 2, 9], 2), meilleur_bloc([5, 1, 1, 4, 3], 2), meilleur_bloc([-4, -2, -7], 1), meilleur_bloc([8, 1, 2, 1], 3), meilleur_bloc([3, 4], 2)]",
+     "expected": "[11, 7, -2, 11, 7]"
+    }
+   ]
+  },
+  {
+   "id": "algo-fenetre-04",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Une borne garde les derniers badges lus, sans doublon. Qu'affiche ce code ?",
+   "explain": "Quand le second `b` arrive, on retire par la gauche jusqu'à ce que l'ancien `b` soit sorti : `a` part aussi. Le record reste celui de `abc`, et la fenêtre finale compte aussi trois badges.",
+   "source": "https://docs.python.org/fr/3/library/collections.html#collections.deque",
+   "lang": "python",
+   "code": "from collections import deque\n\nfenetre = deque()\nrecord = 0\nfor badge in \"abcbd\":\n    while badge in fenetre:\n        fenetre.popleft()\n    fenetre.append(badge)\n    record = max(record, len(fenetre))\nprint(record)\nprint(\"\".join(fenetre))",
+   "answer": "3\ncbd"
+  },
+  {
+   "id": "algo-fenetre-05",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Un code cherche la plus longue série consécutive dont le total ne dépasse pas une limite. Il agrandit par la droite et retire par la gauche tant que le total dépasse. On lui donne maintenant des valeurs qui peuvent être négatives. Que se passe-t-il ?",
+   "explain": "Avec des valeurs positives, une série trop chère le reste si on l'allonge. Une valeur négative casse cette propriété : on a pu abandonner trop tôt un début qui était bon. Il faut alors une autre approche, par exemple des sommes cumulées.",
+   "source": "https://usaco.guide/gold/sliding-window",
+   "choices": [
+    "Rien ne change : chaque élément entre et sort toujours au plus une fois.",
+    "Le résultat reste juste, mais le temps de calcul devient quadratique.",
+    "Le résultat peut être faux : une série trop chère peut redevenir valable ensuite.",
+    "Le code tourne sans fin, car le total ne redescend jamais sous la limite."
+   ],
+   "answer": 2
+  },
+  {
+   "id": "algo-fenetre-06",
+   "type": "bug",
+   "level": 1,
+   "prompt": "`plus_longue_liaison(etats, tolerance)` renvoie la longueur de la plus longue suite d'états consécutifs contenant au plus `tolerance` états `\"perdu\"`. Une ligne est fausse. Trouve-la et corrige-la.",
+   "explain": "L'élément qui sort n'est pas forcément une perte. Il faut le regarder avant de baisser le compteur, sinon le compteur ne décrit plus la fenêtre. En Python, `True` vaut 1 et `False` vaut 0 dans un calcul.",
+   "source": "https://usaco.guide/gold/sliding-window",
+   "lang": "python",
+   "code": "def plus_longue_liaison(etats, tolerance):\n    debut = 0\n    pertes = 0\n    record = 0\n    for fin, etat in enumerate(etats):\n        if etat == \"perdu\":\n            pertes += 1\n        while pertes > tolerance:\n            pertes -= 1\n            debut += 1  # l'état le plus ancien sort\n        record = max(record, fin - debut + 1)\n    return record",
+   "answer": 9,
+   "fix": "            pertes -= etats[debut] == \"perdu\"",
+   "check": [
+    {
+     "call": "plus_longue_liaison(['ok', 'ok', 'perdu', 'ok'], 0)",
+     "expected": "2"
+    },
+    {
+     "call": "plus_longue_liaison(['ok', 'perdu', 'ok', 'perdu', 'ok', 'ok'], 1)",
+     "expected": "4"
+    },
+    {
+     "call": "plus_longue_liaison([], 2)",
+     "expected": "0"
+    },
+    {
+     "call": "plus_longue_liaison(['perdu', 'perdu'], 0)",
+     "expected": "0"
+    }
+   ]
+  },
+  {
+   "id": "algo-fenetre-07",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Remets les lignes dans l'ordre. `pic(instants, duree)` reçoit des instants triés, en secondes. Elle renvoie le plus grand nombre de requêtes tombées dans une même période de `duree` secondes. Deux requêtes écartées de `duree` secondes ou plus ne sont pas dans la même période. `duree` est strictement positive.",
+   "explain": "On répare d'abord la fenêtre, puis on mesure. Un écart égal à `duree` est exclu par l'énoncé, d'où `>=`. Le nombre d'éléments entre deux indices inclus est `fin - debut + 1`.",
+   "source": "https://usaco.guide/gold/sliding-window",
+   "lang": "python",
+   "lines": [
+    "def pic(instants, duree):",
+    "    debut = record = 0",
+    "    for fin in range(len(instants)):",
+    "        while instants[fin] - instants[debut] >= duree:",
+    "            debut += 1",
+    "        record = max(record, fin - debut + 1)",
+    "    return record"
+   ],
+   "distractors": [
+    "        while instants[fin] - instants[debut] > duree:",
+    "        record = max(record, fin - debut)"
+   ],
+   "check": [
+    {
+     "call": "[pic([0, 5, 10], 10), pic([1, 2, 3, 50, 51], 5), pic([], 5), pic([4, 4, 4], 1), pic([0, 20, 21, 22, 23], 4)]",
+     "expected": "[2, 3, 0, 3, 4]"
+    }
+   ]
+  },
+  {
+   "id": "algo-fenetre-08",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Dans une fenêtre de taille variable, il y a une boucle `while` dans une boucle `for`. Pourquoi le parcours reste-t-il en O(n) et non en O(n²) ?",
+   "explain": "On compte le travail total, pas le pire cas d'un seul tour multiplié par n. C'est un coût amorti. L'argument ne tient plus si l'on refait une somme complète à chaque tour.",
+   "source": "https://usaco.guide/gold/sliding-window",
+   "answer": "Le début ne recule jamais. Sur toute l'exécution, il avance au plus n fois, donc le `while` fait au plus n tours au total, tous passages du `for` confondus. Cela fait au plus 2n déplacements. Il faut aussi que chaque mise à jour du résumé soit en O(1)."
+  },
+  {
+   "id": "algo-fenetre-09",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Complète `varietes(codes, k)`. Elle renvoie, pour chaque groupe de `k` articles consécutifs, le nombre de codes différents. On suppose `k >= 1`.",
+   "explain": "Le premier élément ne sort qu'à l'arrivée de l'élément d'indice `k`. Il faut supprimer les clés tombées à 0, car `len(compte)` compte les clés, même celles dont la valeur est nulle.",
+   "source": "https://docs.python.org/fr/3/library/collections.html#collections.Counter",
+   "lang": "python",
+   "code": "def varietes(codes, k):\n    compte = {}\n    resultat = []\n    for i, code in enumerate(codes):\n        compte[code] = compte.get(code, 0) + 1\n        if i >= ___:\n            sortant = codes[___]\n            compte[sortant] -= 1\n            if compte[sortant] == ___:\n                del compte[sortant]\n        if i >= k - 1:\n            resultat.append(len(compte))\n    return resultat",
+   "blanks": [
+    [
+     "k"
+    ],
+    [
+     "i - k"
+    ],
+    [
+     "0"
+    ]
+   ],
+   "options": [
+    "k",
+    "k - 1",
+    "i - k",
+    "i - k + 1",
+    "0",
+    "1"
+   ],
+   "check": [
+    {
+     "call": "[varietes(['x', 'y', 'x', 'x', 'z'], 3), varietes(['x', 'x', 'y', 'y'], 2), varietes(['x', 'y'], 1), varietes(['x'], 3), varietes([], 2)]",
+     "expected": "[[2, 2, 2], [1, 2, 1], [1, 1], [], []]"
+    }
+   ]
+  },
+  {
+   "id": "algo-fenetre-10",
+   "type": "code",
+   "level": 1,
+   "prompt": "Une équipe veut arrêter un serveur pendant `k` minutes d'affilée, au moment où cela gêne le moins de monde. `trafic` donne le nombre de visites par minute (entiers positifs ou nuls). La liste peut contenir des centaines de milliers de valeurs.\n\nÉcris `creneau(trafic, k)` qui renvoie l'indice de la première minute du bloc de `k` minutes consécutives totalisant le moins de visites. En cas d'égalité, renvoie le bloc le plus tôt. Renvoie `-1` si `k` vaut 0 ou moins, ou si `k` dépasse le nombre de minutes (liste vide comprise).",
+   "explain": "Le bloc qui se termine à l'indice `i` commence à `i - k + 1`. La comparaison stricte garde le bloc le plus tôt. Un seul passage suffit : O(n) en temps et O(1) en mémoire si l'on évite les copies.",
+   "source": "https://usaco.guide/gold/sliding-window",
+   "starter": "def creneau(trafic, k):\n    pass\n",
+   "tests": [
+    {
+     "call": "creneau([9, 4, 2, 3, 8], 2)",
+     "expected": "2"
+    },
+    {
+     "call": "creneau([5, 1, 5, 1, 5], 2)",
+     "expected": "0"
+    },
+    {
+     "call": "creneau([], 1)",
+     "expected": "-1"
+    },
+    {
+     "call": "creneau([7, 6, 1], 1)",
+     "expected": "2"
+    },
+    {
+     "call": "creneau([2, 3], 3)",
+     "expected": "-1"
+    },
+    {
+     "call": "creneau([2, 3], 2)",
+     "expected": "0"
+    },
+    {
+     "call": "creneau([2, 3], 0)",
+     "expected": "-1"
+    },
+    {
+     "call": "creneau([0, 0, 0, 0], 3)",
+     "expected": "0"
+    },
+    {
+     "call": "creneau([4, 9, 9, 1, 2, 0], 3)",
+     "expected": "3"
+    },
+    {
+     "call": "creneau([1] * 199999 + [0], 100000)",
+     "expected": "100000"
+    }
+   ]
+  },
+  {
+   "id": "algo-fenetre-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un service de livraison garde la liste ordonnée des clients livrés, qui peut contenir des centaines de milliers d'entrées. Pour préparer une statistique, on cherche la plus longue suite de livraisons consécutives dans laquelle aucun client n'apparaît plus de `m` fois.\n\nÉcris `plus_longue_tournee(clients, m)` qui renvoie la longueur de cette suite. `clients` est une liste de chaînes, avec des doublons possibles. Une liste vide donne `0`. Si `m` vaut 0, la réponse est `0`. `m` n'est jamais négatif.",
+   "explain": "Seul le client qui vient d'entrer peut dépasser la limite : c'est donc le seul compteur à tester. Chaque livraison entre et sort au plus une fois, d'où un temps O(n), avec une mémoire proportionnelle au nombre de clients différents.",
+   "source": "https://usaco.guide/gold/sliding-window",
+   "starter": "def plus_longue_tournee(clients, m):\n    pass\n",
+   "tests": [
+    {
+     "call": "plus_longue_tournee(['ana', 'bob', 'ana', 'ana'], 1)",
+     "expected": "2"
+    },
+    {
+     "call": "plus_longue_tournee(['ana', 'bob', 'ana', 'ana', 'bob'], 2)",
+     "expected": "4"
+    },
+    {
+     "call": "plus_longue_tournee([], 3)",
+     "expected": "0"
+    },
+    {
+     "call": "plus_longue_tournee(['ana', 'bob'], 0)",
+     "expected": "0"
+    },
+    {
+     "call": "plus_longue_tournee(['ana'] * 5, 2)",
+     "expected": "2"
+    },
+    {
+     "call": "plus_longue_tournee(['ana', 'bob', 'cleo'], 1)",
+     "expected": "3"
+    },
+    {
+     "call": "plus_longue_tournee(['ana', 'bob', 'cleo', 'bob', 'dan', 'eve', 'ana'], 1)",
+     "expected": "5"
+    },
+    {
+     "call": "plus_longue_tournee(['ana', 'ana', 'bob', 'bob', 'ana', 'cleo', 'bob'], 2)",
+     "expected": "5"
+    },
+    {
+     "call": "plus_longue_tournee([str(i) for i in range(60000)], 1)",
+     "expected": "60000"
+    }
+   ]
+  }
+ ]
+}

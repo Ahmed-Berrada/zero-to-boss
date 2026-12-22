@@ -1,0 +1,386 @@
+{
+ "id": "algo-graphes",
+ "line": "algo",
+ "order": 11,
+ "title": "Graphes",
+ "status": "brouillon",
+ "summary": "Tu sauras représenter un réseau, le parcourir sans tourner en rond et choisir entre largeur et profondeur.",
+ "requires": [
+  "algo-arbres",
+  "algo-hachage"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Un graphe relie des **sommets** par des **arêtes** : villes et routes, comptes et virements. À la différence d'un arbre, il peut contenir des **cycles** (un chemin qui revient à son départ), plusieurs chemins vers un même sommet et des parties isolées. D'où un réflexe : **retenir les sommets déjà vus**."
+   },
+   {
+    "kind": "text",
+    "text": "On le stocke souvent en **liste d'adjacence** : un dictionnaire qui donne les voisins de chaque sommet. Si un lien marche dans les deux sens, on le note chez les deux sommets. Question résolue : combien de groupes de quais sont reliés entre eux ?"
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def groupes(voisins):\n    vus = set()\n    nombre = 0\n    for depart in voisins:\n        if depart in vus:\n            continue\n        nombre += 1\n        vus.add(depart)\n        pile = [depart]\n        while pile:\n            sommet = pile.pop()\n            for v in voisins[sommet]:\n                if v not in vus:\n                    vus.add(v)\n                    pile.append(v)\n    return nombre\n\nprint(groupes({\"A\": [\"B\"], \"B\": [\"A\"], \"C\": []}))  # 2",
+    "caption": "On marque un sommet dès qu'on l'ajoute, pas quand on le sort : il n'entre qu'une fois."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas : A n'est pas vu, on compte 1 et on explore : B est marqué. B est déjà vu, on le saute. C n'est pas vu, on compte 2. Chaque sommet et chaque arête sont traités un nombre fixe de fois : O(S + A), avec S sommets et A arêtes. Ces groupes sont les **composantes connexes**."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Question",
+     "Parcours"
+    ],
+    "rows": [
+     [
+      "Tout explorer, compter des groupes",
+      "largeur ou profondeur"
+     ],
+     [
+      "Trajet avec le moins d'étapes",
+      "largeur (file)"
+     ],
+     [
+      "Ordre de tâches dépendantes",
+      "tri topologique"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Une **grille** est un graphe caché : chaque case est un sommet, ses voisines sont en haut, en bas, à gauche et à droite. Inutile de construire le dictionnaire. Le **tri topologique**, lui, range des tâches pour que chacune passe après celles dont elle dépend. Il n'existe que s'il n'y a pas de cycle."
+   },
+   {
+    "kind": "key",
+    "text": "Dis d'abord : mes sommets sont…, mes arêtes sont…, je cherche… Le parcours en découle."
+   }
+  ],
+  "sources": [
+   {
+    "title": "OpenDSA - Parcours de graphes",
+    "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/GraphTraversal.html"
+   },
+   {
+    "title": "Python - collections.deque",
+    "url": "https://docs.python.org/fr/3/library/collections.html#collections.deque"
+   }
+  ]
+ },
+ "say": "Explique en une minute comment tu choisis entre parcours en largeur et en profondeur, et comment tu évites de boucler.",
+ "sayPoints": [
+  "Nommer les sommets et les arêtes",
+  "Largeur avec une file : le moins d'arêtes, si elles ont le même coût",
+  "Profondeur : exploration, cycles, dépendances",
+  "Ensemble des sommets vus, marqués à l'ajout ; coût O(S + A)"
+ ],
+ "exercises": [
+  {
+   "id": "algo-graphes-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Pourquoi faut-il retenir les sommets déjà vus dans un graphe, alors qu'on s'en passe dans un arbre parcouru depuis la racine ?",
+   "answer": "Un graphe peut avoir des cycles et plusieurs chemins vers un même sommet : sans mémoire, on boucle ou on refait le travail. Dans un arbre, un seul chemin mène de la racine à chaque nœud.",
+   "explain": "Sans cette mémoire, deux sommets reliés l'un à l'autre suffisent à créer une boucle infinie.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/GraphTraversal.html"
+  },
+  {
+   "id": "algo-graphes-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "liens = [(\"gare\", \"port\"), (\"port\", \"parc\")]\nvoisins = {}\nfor a, b in liens:\n    voisins.setdefault(a, []).append(b)\n    voisins.setdefault(b, []).append(a)\nprint(voisins[\"port\"])\nprint(len(voisins))",
+   "answer": "['gare', 'parc']\n3",
+   "explain": "Chaque lien est rangé dans les deux sens : `port` reçoit `gare` avec le premier lien et `parc` avec le second. Il y a trois sommets, donc trois clés.",
+   "source": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.4_Graphes/cours/"
+  },
+  {
+   "id": "algo-graphes-03",
+   "type": "bug",
+   "level": 0,
+   "prompt": "`nb_joignables` doit renvoyer le nombre de machines joignables depuis `depart`, **machine de départ comprise**. Quelle ligne est fautive ?",
+   "lang": "python",
+   "code": "def nb_joignables(reseau, depart):\n    vus = set()\n    pile = [depart]\n    while pile:\n        machine = pile.pop()\n        for voisine in reseau[machine]:\n            if voisine not in vus:\n                vus.add(voisine)\n                pile.append(voisine)\n    return len(vus)",
+   "answer": 2,
+   "fix": "    vus = {depart}",
+   "check": [
+    {
+     "call": "nb_joignables({'a': []}, 'a')",
+     "expected": "1"
+    },
+    {
+     "call": "nb_joignables({'a': ['b'], 'b': ['a'], 'c': []}, 'a')",
+     "expected": "2"
+    },
+    {
+     "call": "nb_joignables({'a': ['b', 'c'], 'b': ['c'], 'c': []}, 'a')",
+     "expected": "3"
+    }
+   ],
+   "explain": "Le départ n'est pas marqué. S'il est isolé, on renvoie 0 au lieu de 1. S'il est dans un cycle, il est compté par hasard, ce qui cache l'erreur.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/GraphTraversal.html"
+  },
+  {
+   "id": "algo-graphes-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Un réseau compte un million de comptes, reliés chacun à une vingtaine d'autres. Tu dois parcourir les contacts d'un compte. Quelle représentation choisis-tu, et pourquoi ?",
+   "choices": [
+    "Une liste d'adjacence, car la mémoire suit le nombre de liens",
+    "Une matrice, car lire les voisins d'un compte coûte O(1)",
+    "Une matrice, car elle prend moins de place si les liens sont rares",
+    "Une simple liste de paires, car trouver les voisins y est immédiat"
+   ],
+   "answer": 0,
+   "explain": "Il y a environ vingt millions de voisins à stocker, contre mille milliards de cases pour une matrice presque vide. La matrice se défend pour un petit graphe dense.",
+   "source": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.4_Graphes/cours/"
+  },
+  {
+   "id": "algo-graphes-05",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Le même code avec deux façons de sortir un élément. Qu'affiche-t-il ?",
+   "lang": "python",
+   "code": "carte = {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [\"D\"], \"D\": []}\n\ndef ordre(position):\n    vus = {\"A\"}\n    attente = [\"A\"]\n    sortie = \"\"\n    while attente:\n        s = attente.pop(position)\n        sortie += s\n        for v in carte[s]:\n            if v not in vus:\n                vus.add(v)\n                attente.append(v)\n    return sortie\n\nprint(ordre(0))\nprint(ordre(-1))",
+   "answer": "ABCD\nACDB",
+   "explain": "`pop(0)` prend le plus ancien : parcours en largeur. `pop(-1)` prend le dernier ajouté : on plonge dans C, puis D, avant de revenir à B.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/GraphTraversal.html"
+  },
+  {
+   "id": "algo-graphes-06",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Un champ est une grille : 1 pour une case inondée, 0 pour une case sèche. Reconstitue la fonction qui renvoie le nombre de cases de la zone inondée contenant la case `(l, c)`, ou 0 si cette case est sèche ou hors du champ. Les cases se touchent par un côté. `vus` est un ensemble vide au premier appel.",
+   "lang": "python",
+   "lines": [
+    "def zone(grille, l, c, vus):",
+    "    dedans = 0 <= l < len(grille) and 0 <= c < len(grille[0])",
+    "    if not dedans or grille[l][c] == 0 or (l, c) in vus:",
+    "        return 0",
+    "    vus.add((l, c))",
+    "    return 1 + sum(zone(grille, i, j, vus) for i, j in ((l, c + 1), (l, c - 1), (l + 1, c), (l - 1, c)))"
+   ],
+   "distractors": [
+    "    dedans = l < len(grille) and c < len(grille[0])",
+    "    vus = {(l, c)}"
+   ],
+   "check": [
+    {
+     "call": "zone([[0]], 0, 0, set())",
+     "expected": "0"
+    },
+    {
+     "call": "zone([[1, 0, 1]], 0, 0, set())",
+     "expected": "1"
+    },
+    {
+     "call": "zone([[1, 1, 0], [0, 1, 0], [1, 0, 1]], 0, 0, set())",
+     "expected": "3"
+    },
+    {
+     "call": "zone([[1, 1], [1, 1]], 1, 1, set())",
+     "expected": "4"
+    }
+   ],
+   "explain": "On vérifie les bords avant de lire la case, et on marque avant d'explorer les voisines. En Python, un indice négatif ne provoque pas d'erreur : il lit l'autre bout de la liste.",
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/GraphTraversal.html"
+  },
+  {
+   "id": "algo-graphes-07",
+   "type": "fill",
+   "level": 1,
+   "prompt": "`nb_trajets` renvoie le nombre minimal de trajets directs pour aller de `depart` à `arrivee`, ou -1 si c'est impossible. Complète.",
+   "lang": "python",
+   "code": "from collections import deque\n\ndef nb_trajets(reseau, depart, arrivee):\n    distance = {depart: 0}\n    file = deque([depart])\n    while file:\n        gare = file.___\n        if gare == arrivee:\n            return distance[gare]\n        for v in reseau[gare]:\n            if v not in ___:\n                distance[v] = ___\n                file.append(v)\n    return -1",
+   "blanks": [
+    [
+     "popleft()"
+    ],
+    [
+     "distance"
+    ],
+    [
+     "distance[gare] + 1"
+    ]
+   ],
+   "options": [
+    "file",
+    "distance[gare] + 1",
+    "pop()",
+    "popleft()",
+    "distance",
+    "distance[gare]"
+   ],
+   "check": [
+    {
+     "call": "nb_trajets({'a': []}, 'a', 'a')",
+     "expected": "0"
+    },
+    {
+     "call": "nb_trajets({'a': ['b', 'c'], 'b': ['e'], 'c': ['d'], 'd': ['e'], 'e': []}, 'a', 'e')",
+     "expected": "2"
+    },
+    {
+     "call": "nb_trajets({'a': ['b'], 'b': ['c'], 'c': ['d'], 'd': []}, 'a', 'd')",
+     "expected": "3"
+    },
+    {
+     "call": "nb_trajets({'a': ['b'], 'b': ['a'], 'z': []}, 'a', 'z')",
+     "expected": "-1"
+    }
+   ],
+   "explain": "La file traite les gares par distance croissante : la première distance trouvée est la plus courte. Le dictionnaire `distance` sert aussi de mémoire des gares vues.",
+   "source": "https://cp-algorithms.com/graph/breadth-first-search.html"
+  },
+  {
+   "id": "algo-graphes-08",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "`besoins[t]` liste les tâches à finir avant `t`. Il n'y a pas de cycle. Reconstitue la fonction qui renvoie un ordre d'exécution valable pour réaliser `tache`, sans répétition. Premier appel : `planifier(tache, besoins, [])`.",
+   "lang": "python",
+   "lines": [
+    "def planifier(tache, besoins, ordre):",
+    "    for avant in besoins[tache]:",
+    "        if avant not in ordre:",
+    "            planifier(avant, besoins, ordre)",
+    "    ordre.append(tache)",
+    "    return ordre"
+   ],
+   "distractors": [
+    "    ordre.insert(0, tache)",
+    "        if avant in ordre:"
+   ],
+   "check": [
+    {
+     "call": "planifier('a', {'a': []}, [])",
+     "expected": "['a']"
+    },
+    {
+     "call": "planifier('pub', {'pub': ['test', 'doc'], 'test': ['code'], 'doc': ['code'], 'code': []}, [])",
+     "expected": "['code', 'test', 'doc', 'pub']"
+    },
+    {
+     "call": "planifier('c', {'c': ['b'], 'b': ['a'], 'a': []}, [])",
+     "expected": "['a', 'b', 'c']"
+    }
+   ],
+   "explain": "Une tâche ne s'ajoute à l'ordre qu'après tous ses besoins : c'est un tri topologique par parcours en profondeur. `ordre` sert aussi à éviter les répétitions ; sur un gros graphe, un ensemble rendrait ce test plus rapide.",
+   "source": "https://docs.python.org/fr/3/library/graphlib.html"
+  },
+  {
+   "id": "algo-graphes-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Des tâches dépendent les unes des autres. Comment sais-tu qu'aucun ordre d'exécution n'existe ?",
+   "answer": "S'il y a un cycle. Méthode 1 : retirer sans cesse les tâches sans besoin restant ; s'il en reste à la fin, il y a un cycle. Méthode 2 : parcours en profondeur avec trois états (non vue, en cours, finie) ; retomber sur une tâche en cours prouve un cycle.",
+   "explain": "Un ordre existe exactement quand le graphe orienté n'a pas de cycle. Un simple ensemble de sommets vus ne suffit pas : retomber sur une tâche déjà terminée est normal.",
+   "source": "https://docs.python.org/fr/3/library/graphlib.html"
+  },
+  {
+   "id": "algo-graphes-10",
+   "type": "code",
+   "level": 1,
+   "prompt": "Des refuges de montagne se transmettent une nouvelle par radio. `liens` est une liste de paires `(a, b)` de deux refuges différents, désignés par un texte ou un entier : chaque lien marche dans les deux sens et peut apparaître plusieurs fois. À l'heure 0, seul le refuge `source` connaît la nouvelle. Chaque heure, tout refuge informé prévient ses voisins.\n\nÉcris `informes(liens, source, heures)`, qui renvoie le nombre de refuges informés après `heures` heures, `source` compris. `source` peut n'avoir aucun lien. `heures` est un entier positif ou nul.",
+   "starter": "def informes(liens, source, heures):\n    pass",
+   "tests": [
+    {
+     "call": "informes([('a', 'b'), ('b', 'c'), ('c', 'd')], 'a', 2)",
+     "expected": "3"
+    },
+    {
+     "call": "informes([('b', 'a'), ('c', 'a')], 'a', 1)",
+     "expected": "3"
+    },
+    {
+     "call": "informes([], 'x', 5)",
+     "expected": "1"
+    },
+    {
+     "call": "informes([('a', 'b')], 'a', 0)",
+     "expected": "1"
+    },
+    {
+     "call": "informes([('a', 'b'), ('b', 'a'), ('a', 'b')], 'b', 3)",
+     "expected": "2"
+    },
+    {
+     "call": "informes([('a', 'b'), ('b', 'c'), ('c', 'a'), ('c', 'd'), ('d', 'e')], 'a', 2)",
+     "expected": "4"
+    },
+    {
+     "call": "informes([('a', 'b'), ('y', 'z')], 'a', 10)",
+     "expected": "2"
+    },
+    {
+     "call": "informes([(1, 2), (2, 3), (3, 4), (1, 4), (4, 5), (5, 6)], 1, 2)",
+     "expected": "5"
+    },
+    {
+     "call": "informes([('a', 'b'), ('b', 'c'), ('a', 'c'), ('c', 'd'), ('a', 'x'), ('a', 'y'), ('y', 'x'), ('x', 'w')], 'a', 2)",
+     "expected": "7"
+    },
+    {
+     "call": "informes([(0, 1), (0, 2), (2, 3), (3, 4), (1, 4), (4, 5), (0, 7), (0, 6), (7, 8), (8, 9), (6, 9), (9, 10)], 0, 3)",
+     "expected": "11"
+    }
+   ],
+   "explain": "Chaque heure correspond à une couche de voisins de plus. Il faut aussi penser aux liens répétés et au refuge isolé, absent de `liens`.",
+   "source": "https://cp-algorithms.com/graph/breadth-first-search.html"
+  },
+  {
+   "id": "algo-graphes-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un robot à chenilles traverse un terrain. `altitudes` est une grille rectangulaire d'entiers. Il part de la case en haut à gauche et vise la case en bas à droite. À chaque pas, il va sur une case voisine (haut, bas, gauche, droite) si la différence d'altitude, en montée comme en descente, ne dépasse pas `pente`, un entier positif ou nul.\n\nÉcris `traversee(altitudes, pente)`, qui renvoie le nombre minimal de pas, ou -1 si le trajet est impossible. Une grille vide (`[]`) donne -1. Une seule case donne 0.",
+   "starter": "def traversee(altitudes, pente):\n    pass",
+   "tests": [
+    {
+     "call": "traversee([[1, 2], [5, 3]], 1)",
+     "expected": "2"
+    },
+    {
+     "call": "traversee([[0, 9], [9, 0]], 3)",
+     "expected": "-1"
+    },
+    {
+     "call": "traversee([], 1)",
+     "expected": "-1"
+    },
+    {
+     "call": "traversee([[4]], 0)",
+     "expected": "0"
+    },
+    {
+     "call": "traversee([[0, 9, 0, 0, 0], [0, 9, 0, 9, 0], [0, 0, 0, 9, 0]], 0)",
+     "expected": "10"
+    },
+    {
+     "call": "traversee([[0, 1, 2], [7, 7, 3], [6, 5, 4]], 1)",
+     "expected": "4"
+    },
+    {
+     "call": "traversee([[0, 0, 0, 0, 0], [0, 9, 9, 9, 0], [0, 9, 0, 0, 0], [0, 9, 0, 9, 9], [0, 0, 0, 0, 0]], 0)",
+     "expected": "8"
+    },
+    {
+     "call": "traversee([[0, 0, 0, 0, 0], [0, 9, 9, 9, 0], [0, 9, 0, 0, 0], [0, 9, 0, 9, 0], [0, 0, 0, 9, 0]], 0)",
+     "expected": "8"
+    },
+    {
+     "call": "traversee([[0, 1, 9]], 1)",
+     "expected": "-1"
+    },
+    {
+     "call": "traversee([[9, 1, 0]], 1)",
+     "expected": "-1"
+    }
+   ],
+   "explain": "Chaque case est un sommet, et la règle de pente décide des arêtes. Tous les pas coûtent autant, donc explorer par distance croissante donne le minimum. Le trajet peut remonter ou reculer.",
+   "source": "https://cp-algorithms.com/graph/breadth-first-search.html"
+  }
+ ]
+}

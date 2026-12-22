@@ -1,0 +1,426 @@
+{
+ "id": "sql-null",
+ "line": "sql",
+ "order": 2,
+ "title": "NULL",
+ "status": "brouillon",
+ "summary": "Tu sauras filtrer, comparer et remplacer des valeurs absentes sans perdre de lignes en silence.",
+ "requires": [
+  "sql-select"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "`NULL` ne veut dire ni zéro, ni texte vide. Il veut dire **inconnu**. Comparer à une inconnue donne une réponse inconnue. SQL a donc trois résultats possibles : vrai, faux et `NULL`."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Expression",
+     "Résultat"
+    ],
+    "rows": [
+     [
+      "`NULL = NULL`",
+      "`NULL`"
+     ],
+     [
+      "`NULL AND faux`",
+      "faux"
+     ],
+     [
+      "`NULL OR vrai`",
+      "vrai"
+     ],
+     [
+      "`NOT NULL`",
+      "`NULL`"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Pourquoi `NULL OR vrai` est-il vrai ? Quelle que soit la valeur cachée, le résultat serait vrai. Et `WHERE` ne garde que les lignes où la condition est **vraie** : l'inconnu est écarté comme le faux."
+   },
+   {
+    "kind": "code",
+    "lang": "sql",
+    "code": "-- inscrits : ('Ana', 17), ('Bilal', 25), ('Chloé', NULL)\nSELECT nom\nFROM inscrits\nWHERE NOT (age >= 18)\n-- Ana   : 17 >= 18 est faux,       NOT donne vrai : gardée\n-- Bilal : 25 >= 18 est vrai,       NOT donne faux : écarté\n-- Chloé : NULL >= 18 est inconnu,  NOT aussi      : écartée",
+    "caption": "On cherche les mineurs. Chloé n'apparaît ni avec cette condition, ni avec la condition inverse. Aucune erreur ne le signale."
+   },
+   {
+    "kind": "text",
+    "text": "Pour tester l'absence, écris `IS NULL` ou `IS NOT NULL`. Pour remplacer une absence, `COALESCE(a, b)` renvoie la première valeur connue. À l'inverse, `NULLIF(a, b)` renvoie `NULL` si `a` est égal à `b`."
+   },
+   {
+    "kind": "text",
+    "text": "Méfie-toi de `NOT IN` : si la liste contient un `NULL`, la condition n'est jamais vraie. La base ne peut pas affirmer que ta valeur diffère d'une inconnue."
+   },
+   {
+    "kind": "text",
+    "text": "Les calculs suivent la même logique : `5 + NULL` vaut `NULL`. Mais `SUM`, `AVG` ou `COUNT(colonne)` **ignorent** les `NULL`. Une moyenne porte donc seulement sur les valeurs connues."
+   },
+   {
+    "kind": "key",
+    "text": "Devant chaque filtre, demande-toi : que devient la ligne si cette colonne est `NULL` ?"
+   }
+  ],
+  "sources": [
+   {
+    "title": "SQLite : gestion des NULL",
+    "url": "https://www.sqlite.org/nulls.html"
+   },
+   {
+    "title": "PostgreSQL : comparaisons",
+    "url": "https://docs.postgresql.fr/current/functions-comparison.html"
+   },
+   {
+    "title": "PostgreSQL : expressions conditionnelles",
+    "url": "https://docs.postgresql.fr/current/functions-conditional.html"
+   }
+  ]
+ },
+ "say": "Explique en une minute pourquoi un filtre peut faire disparaître des lignes sans erreur quand une colonne contient NULL.",
+ "sayPoints": [
+  "NULL signifie inconnu, pas zéro ni vide",
+  "Trois résultats possibles, WHERE ne garde que le vrai",
+  "Tester avec IS NULL, remplacer avec COALESCE",
+  "Un exemple de piège : `<>` ou `NOT IN`"
+ ],
+ "exercises": [
+  {
+   "id": "sql-null-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Pourquoi `WHERE ferme_le = NULL` ne renvoie-t-il jamais de ligne ? Que faut-il écrire ?",
+   "answer": "`NULL` signifie « valeur inconnue ». Comparer à une inconnue donne `NULL`, ni vrai ni faux, même pour `NULL = NULL`. Or `WHERE` ne garde que le vrai. Il faut écrire `ferme_le IS NULL`.",
+   "explain": "Aucune erreur ne s'affiche, ce qui rend le bug discret. `IS NULL` et `IS NOT NULL` répondent toujours par vrai ou faux.",
+   "source": "https://docs.postgresql.fr/current/functions-comparison.html"
+  },
+  {
+   "id": "sql-null-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "La table `tickets` a 5 lignes, de statuts `'clos'`, `'ouvert'`, `NULL`, `'ouvert'` et `NULL`. Combien de lignes cette requête renvoie-t-elle ?",
+   "choices": [
+    "2 lignes",
+    "4 lignes",
+    "5 lignes",
+    "0 ligne"
+   ],
+   "answer": 0,
+   "code": "SELECT *\nFROM tickets\nWHERE statut <> 'clos'",
+   "lang": "sql",
+   "explain": "`NULL <> 'clos'` vaut `NULL`, pas vrai : les deux statuts inconnus sont écartés. Seuls les deux tickets ouverts restent.",
+   "source": "https://www.sqlite.org/nulls.html"
+  },
+  {
+   "id": "sql-null-03",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Affiche les demandes déjà attribuées à un agent, mais pas encore traitées (`traite_le` absent).",
+   "lang": "sql",
+   "code": "SELECT id, agent\nFROM demandes\nWHERE traite_le ___ NULL\n  AND agent ___ NULL",
+   "blanks": [
+    [
+     "IS"
+    ],
+    [
+     "IS NOT"
+    ]
+   ],
+   "options": [
+    "=",
+    "IS NOT",
+    "<>",
+    "IS"
+   ],
+   "setup": "CREATE TABLE demandes(id INTEGER PRIMARY KEY, agent TEXT, traite_le TEXT);\nINSERT INTO demandes VALUES (1,'Inès','2026-05-02'),(2,'Marc',NULL),(3,NULL,NULL),(4,'Inès',NULL),(5,NULL,'2026-05-04');",
+   "expected": [
+    [
+     2,
+     "Marc"
+    ],
+    [
+     4,
+     "Inès"
+    ]
+   ],
+   "explain": "`IS NULL` teste l'absence d'une valeur, `IS NOT NULL` sa présence. Avec `=` ou `<>`, la condition vaudrait `NULL` pour toutes les lignes et le résultat serait vide.",
+   "source": "https://www.sqlite.org/lang_expr.html#isisnot"
+  },
+  {
+   "id": "sql-null-04",
+   "type": "sql",
+   "level": 0,
+   "prompt": "Affiche tous les capteurs pour un écran de contrôle. Si le surnom est absent, affiche le texte `sans nom` à la place. Un surnom vide (`''`) n'est pas absent : laisse-le tel quel.\n\nColonnes : `id`, `libelle`. Ordre : `id` croissant.",
+   "setup": "CREATE TABLE capteurs(id INT PRIMARY KEY, surnom TEXT, piece TEXT);\nINSERT INTO capteurs VALUES (2,NULL,'toit'),(3,'',NULL),(1,'cave nord','cave'),(5,NULL,NULL),(4,'porte',NULL);",
+   "starter": "SELECT id\nFROM capteurs\n",
+   "expected": [
+    [
+     1,
+     "cave nord"
+    ],
+    [
+     2,
+     "sans nom"
+    ],
+    [
+     3,
+     ""
+    ],
+    [
+     4,
+     "porte"
+    ],
+    [
+     5,
+     "sans nom"
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE capteurs(id INT PRIMARY KEY, surnom TEXT, piece TEXT);\nINSERT INTO capteurs VALUES (7,NULL,'hall'),(3,'NULL','hall'),(5,'',NULL);",
+     "expected": [
+      [
+       3,
+       "NULL"
+      ],
+      [
+       5,
+       ""
+      ],
+      [
+       7,
+       "sans nom"
+      ]
+     ]
+    }
+   ],
+   "explain": "`COALESCE` renvoie son premier argument non `NULL`. Une chaîne vide est une valeur connue : elle est conservée. Ce remplacement change l'affichage, pas la table.",
+   "source": "https://www.sqlite.org/lang_corefunc.html#coalesce"
+  },
+  {
+   "id": "sql-null-05",
+   "type": "recall",
+   "level": 1,
+   "prompt": "À quoi servent `COALESCE` et `NULLIF` ? Donne un usage concret de chacune.",
+   "answer": "`COALESCE(a, b, ...)` renvoie la première valeur non `NULL` : utile pour une valeur par défaut à l'affichage. `NULLIF(a, b)` renvoie `NULL` si `a = b`, sinon `a` : utile pour éviter une division par zéro, `total / NULLIF(nb, 0)`.",
+   "explain": "Elles vont en sens inverse : l'une remplace `NULL`, l'autre en crée. Sur PostgreSQL, une division par zéro est une erreur ; SQLite renvoie `NULL`.",
+   "source": "https://docs.postgresql.fr/current/functions-conditional.html"
+  },
+  {
+   "id": "sql-null-06",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "`AVG` calcule une moyenne. La colonne `note` contient 10, `NULL` et 20. Que vaut `AVG(note)`, et que vaut `AVG(COALESCE(note, 0))` ?",
+   "choices": [
+    "10 et 10 : un `NULL` compte toujours comme zéro",
+    "`NULL` et 10 : un seul `NULL` contamine la moyenne",
+    "15 et 10 : `AVG` ignore `NULL`, pas le zéro ajouté",
+    "15 et 15 : `COALESCE` n'a pas d'effet dans `AVG`"
+   ],
+   "answer": 2,
+   "explain": "`AVG` divise par le nombre de valeurs connues : 30 / 2. Avec `COALESCE`, la note absente devient un vrai zéro : 30 / 3. Le bon choix dépend du sens : « pas noté » n'est pas « zéro ».",
+   "source": "https://www.sqlite.org/lang_aggfunc.html#avg"
+  },
+  {
+   "id": "sql-null-07",
+   "type": "bug",
+   "level": 1,
+   "prompt": "Cette requête doit afficher les casiers qui n'apparaissent dans aucun dépôt. Elle ne renvoie rien, alors que des casiers sont libres. Corrige la ligne fautive.",
+   "lang": "sql",
+   "code": "SELECT id, allee\nFROM casiers\nWHERE id NOT IN (\n  SELECT casier_id FROM depots\n)",
+   "answer": 4,
+   "fix": "  SELECT casier_id FROM depots WHERE casier_id IS NOT NULL",
+   "setup": "CREATE TABLE casiers(id INTEGER PRIMARY KEY, allee TEXT NOT NULL);\nINSERT INTO casiers VALUES (1,'A'),(2,'A'),(3,'B'),(4,'B');\nCREATE TABLE depots(id INTEGER PRIMARY KEY, casier_id INTEGER);\nINSERT INTO depots VALUES (1,2),(2,NULL),(3,4),(4,2);",
+   "expected": [
+    [
+     1,
+     "A"
+    ],
+    [
+     3,
+     "B"
+    ]
+   ],
+   "explain": "`1 NOT IN (2, NULL)` revient à `1 <> 2 AND 1 <> NULL`, donc à `NULL`. Un seul `NULL` dans la liste vide tout le résultat. `NOT EXISTS` évite ce piège.",
+   "source": "https://www.sqlite.org/lang_expr.html#in_op"
+  },
+  {
+   "id": "sql-null-08",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Affiche le surnom de chaque membre, sans espaces autour. S'il est absent, vide ou fait seulement d'espaces, affiche son nom.",
+   "lang": "sql",
+   "code": "SELECT id, ___(___(TRIM(surnom), ''), nom) AS affichage\nFROM membres",
+   "blanks": [
+    [
+     "COALESCE"
+    ],
+    [
+     "NULLIF"
+    ]
+   ],
+   "options": [
+    "NULLIF",
+    "LENGTH",
+    "COALESCE",
+    "UPPER"
+   ],
+   "setup": "CREATE TABLE membres(id INTEGER PRIMARY KEY, nom TEXT NOT NULL, surnom TEXT);\nINSERT INTO membres VALUES (1,'Karim','Kiko'),(2,'Lucie',NULL),(3,'Odile',''),(4,'Paul','  '),(5,'Zoé',' Zed ');",
+   "expected": [
+    [
+     1,
+     "Kiko"
+    ],
+    [
+     2,
+     "Lucie"
+    ],
+    [
+     3,
+     "Odile"
+    ],
+    [
+     4,
+     "Paul"
+    ],
+    [
+     5,
+     "Zed"
+    ]
+   ],
+   "explain": "`NULLIF` transforme d'abord le texte vide en `NULL`, puis `COALESCE` remplace ce `NULL` par le nom. Les deux formes d'absence sont ainsi traitées pareil.",
+   "source": "https://www.sqlite.org/lang_corefunc.html#nullif"
+  },
+  {
+   "id": "sql-null-09",
+   "type": "sql",
+   "level": 1,
+   "prompt": "Affiche les livraisons à suivre : toutes celles dont on ne sait pas qu'elles sont à l'état `remise`. Une livraison sans statut est donc à suivre. S'il n'y en a aucune, le résultat est vide.\n\nColonnes : `id`, `statut` (laisse un statut absent tel quel). Ordre : `id` croissant.",
+   "setup": "CREATE TABLE livraisons(id INT PRIMARY KEY, statut TEXT);\nINSERT INTO livraisons VALUES (2,'en route'),(6,NULL),(3,NULL),(7,''),(4,'perdue'),(5,'remise'),(1,'remise');",
+   "starter": "SELECT id, statut\nFROM livraisons\n",
+   "expected": [
+    [
+     2,
+     "en route"
+    ],
+    [
+     3,
+     null
+    ],
+    [
+     4,
+     "perdue"
+    ],
+    [
+     6,
+     null
+    ],
+    [
+     7,
+     ""
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE livraisons(id INT PRIMARY KEY, statut TEXT);\nINSERT INTO livraisons VALUES (4,NULL),(2,NULL),(3,'remise');",
+     "expected": [
+      [
+       2,
+       null
+      ],
+      [
+       4,
+       null
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE livraisons(id INT PRIMARY KEY, statut TEXT);\nINSERT INTO livraisons VALUES (1,'remise');",
+     "expected": []
+    }
+   ],
+   "explain": "`statut <> 'remise'` écarte les statuts inconnus : il faut les demander explicitement. PostgreSQL offre aussi `statut IS DISTINCT FROM 'remise'`.",
+   "source": "https://docs.postgresql.fr/current/functions-comparison.html"
+  },
+  {
+   "id": "sql-null-10",
+   "type": "sql",
+   "level": 2,
+   "prompt": "Chaque ligne de `controles` compare un réglage avant et après une mise à jour. Affiche les réglages qui ont changé. Passer d'une valeur à « absent », ou l'inverse, est un changement. Absent des deux côtés n'en est pas un. S'il n'y en a aucun, le résultat est vide.\n\nColonnes : `id`, `avant`, `apres`. Ordre : `apres` croissant, valeurs absentes à la fin ; à égalité, `id` croissant.",
+   "setup": "CREATE TABLE controles(id INT PRIMARY KEY, avant INTEGER, apres INTEGER);\nINSERT INTO controles VALUES (8,3,5),(2,10,12),(3,NULL,5),(1,10,10),(5,NULL,NULL),(7,NULL,0),(6,0,NULL),(4,7,NULL);",
+   "starter": "SELECT id, avant, apres\nFROM controles\n",
+   "expected": [
+    [
+     7,
+     null,
+     0
+    ],
+    [
+     3,
+     null,
+     5
+    ],
+    [
+     8,
+     3,
+     5
+    ],
+    [
+     2,
+     10,
+     12
+    ],
+    [
+     4,
+     7,
+     null
+    ],
+    [
+     6,
+     0,
+     null
+    ]
+   ],
+   "ordered": true,
+   "extra": [
+    {
+     "setup": "CREATE TABLE controles(id INT PRIMARY KEY, avant INTEGER, apres INTEGER);\nINSERT INTO controles VALUES (2,4,4),(1,NULL,NULL);",
+     "expected": []
+    },
+    {
+     "setup": "CREATE TABLE controles(id INT PRIMARY KEY, avant INTEGER, apres INTEGER);\nINSERT INTO controles VALUES (5,8,-1),(4,2,999999),(3,0,0),(1,-1,NULL),(2,NULL,-1);",
+     "expected": [
+      [
+       2,
+       null,
+       -1
+      ],
+      [
+       5,
+       8,
+       -1
+      ],
+      [
+       4,
+       2,
+       999999
+      ],
+      [
+       1,
+       -1,
+       null
+      ]
+     ]
+    }
+   ],
+   "explain": "Remplacer `NULL` par 0 ou -1 confond l'absence avec une vraie valeur. Plus court : `avant IS NOT apres` en SQLite, `avant IS DISTINCT FROM apres` en PostgreSQL. Par défaut, un tri croissant place `NULL` au début en SQLite, à la fin en PostgreSQL ; `NULLS LAST` rend ce choix explicite.",
+   "source": "https://www.sqlite.org/lang_select.html#nullslast"
+  }
+ ]
+}

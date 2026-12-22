@@ -1,0 +1,140 @@
+{
+ "id": "itw-demarche",
+ "line": "entretien",
+ "order": 4,
+ "title": "Penser à voix haute",
+ "status": "brouillon",
+ "summary": "Tu sauras mener un exercice de code en direct : clarifier, partir du simple, tester et réagir à un blocage.",
+ "requires": [
+  "algo-complexite"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Un exercice en direct ne juge pas seulement le résultat. On regarde **comment tu avances**. Si tu te tais, on ne voit ni tes bonnes idées ni l'endroit où t'aider. Parler rend ton raisonnement visible."
+   },
+   {
+    "kind": "text",
+    "text": "**Six étapes.** 1. Reformuler et poser des questions. 2. Prendre un petit exemple. 3. Annoncer une solution simple et son coût. 4. Améliorer si besoin. 5. Coder par morceaux en disant l'intention. 6. Tester à la main."
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** « Des bus passent à certaines minutes. Trouve le plus petit écart entre deux passages. »"
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "def plus_petit_ecart(passages):\n    if len(passages) < 2:\n        return None\n    tries = sorted(passages)\n    return min(b - a for a, b in zip(tries, tries[1:]))\n\nprint(plus_petit_ecart([50, 10, 22, 45]))\nprint(plus_petit_ecart([7]))\nprint(plus_petit_ecart([7, 7]))",
+    "caption": "Affiche 5, None, puis 0 : un cas ordinaire et deux cas limites."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas, à voix haute. **Clarifier** : « La liste est-elle triée ? Que renvoyer avec un seul passage ? Et si deux bus passent à la même minute ? » Réponse : non triée, `None`, un écart de 0. **Simple** : « Pour n passages, comparer toutes les paires marche, en O(n²). » **Améliorer** : « Une fois la liste triée, le plus petit écart est entre deux voisins. Le tri domine : O(n log n). » **Coder** : « Je traite d'abord les listes trop courtes, puis je trie et je compare. » **Tester** : « Trié, j'ai 10, 22, 45, 50, soit des écarts de 12, 23 et 5. »"
+   },
+   {
+    "kind": "text",
+    "text": "Dis l'**intention**, pas la syntaxe : « je trie pour ne comparer que les voisins », et non « j'écris sorted ». Tu peux demander trente secondes de silence, à condition de le dire."
+   },
+   {
+    "kind": "text",
+    "text": "**Si tu bloques**, reviens à l'exemple, dis ce qui coince et accepte l'indice."
+   },
+   {
+    "kind": "key",
+    "text": "Clarifie, propose simple, code par étapes, teste. Dis tes raisons, pas tes frappes."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Université de Washington Bothell : entretiens techniques (en anglais)",
+    "url": "https://www.uwb.edu/career-services/resources/interviews/technical-interviews"
+   },
+   {
+    "title": "OpenClassrooms : discussions techniques",
+    "url": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6171136-preparez-vous-aux-discussions-techniques"
+   },
+   {
+    "title": "Tech Interview Handbook : déroulé d'un exercice (en anglais)",
+    "url": "https://www.techinterviewhandbook.org/coding-interview-cheatsheet/"
+   }
+  ]
+ },
+ "say": "Consigne reçue : « Dans une liste de tickets de support, trouve ceux qui apparaissent plusieurs fois. » Joue la première minute de l'entretien, avant d'écrire du code.",
+ "sayPoints": [
+  "Reformuler, puis demander ce qui rend deux tickets identiques",
+  "Fixer le format de sortie et le cas de la liste vide",
+  "Dérouler un petit exemple avec un doublon",
+  "Annoncer une première solution simple et son coût"
+ ],
+ "exercises": [
+  {
+   "id": "itw-demarche-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "On te dit seulement : « Écris une fonction qui regroupe des clients par ville. » Quelles questions poses-tu avant de coder, et pourquoi ?",
+   "explain": "Une consigne courte cache des décisions. Mieux vaut les régler en une minute que réécrire la fonction à la fin.",
+   "source": "https://www.techinterviewhandbook.org/coding-interview-cheatsheet/",
+   "answer": "Je reformule d'abord en une phrase. Puis je demande la forme des données en entrée et en sortie. Que renvoyer pour une liste vide ? Que faire si la ville manque, si elle est écrite « Lyon » et « lyon », ou si un client apparaît deux fois ? L'ordre compte-t-il ? Quel volume ? Je garde les questions dont la réponse changerait mon code."
+  },
+  {
+   "id": "itw-demarche-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Tu as compris l'énoncé. Tu vois une solution correcte mais lente, et tu devines qu'il en existe une plus rapide. Que fais-tu ?",
+   "explain": "Une solution simple annoncée avec son coût prouve que tu as compris, et sert de repli. Le silence cache ton raisonnement. Taire le coût laisse croire que tu ne l'as pas vu, et coder sans plan mène souvent à une impasse.",
+   "source": "https://www.techinterviewhandbook.org/coding-interview-cheatsheet/",
+   "choices": [
+    "J'annonce la solution lente et son coût, puis je demande si je l'écris ou si je cherche mieux.",
+    "Je cherche la solution rapide en silence, car montrer une version lente donnerait une mauvaise image.",
+    "J'écris tout de suite la version lente, et je parlerai de son coût seulement si on me le demande.",
+    "Je dis que je connais la solution rapide, puis je commence à coder pour la retrouver en chemin."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "itw-demarche-03",
+   "type": "recall",
+   "level": 1,
+   "prompt": "En plein exercice, tu es bloqué depuis deux minutes et tu ne parles plus. Que dis-tu et que fais-tu ?",
+   "explain": "Un blocage est normal. Une question précise montre ce que tu as compris, alors qu'un « je ne sais pas » isolé ne donne aucune prise pour t'aider.",
+   "source": "https://www.uwb.edu/career-services/resources/interviews/technical-interviews",
+   "answer": "Je dis où j'en suis : « Je sais faire ceci, je bloque sur cela. » Je reprends un exemple minuscule et je le résous à la main. Je simplifie le problème, par exemple avec deux éléments, ou je reviens à la solution simple. Si rien ne vient, je pose une question précise. Si on me donne un indice, je le reformule et je l'utilise."
+  },
+  {
+   "id": "itw-demarche-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Tu viens d'écrire cette fonction et tu veux la tester à voix haute. Quelle entrée révèle son défaut ?",
+   "explain": "La fonction part de 0 : si tout est négatif, elle renvoie 0, une valeur absente de la liste. Il faut partir du premier relevé. Les trois autres entrées donnent le bon résultat et ne montrent rien.",
+   "source": "https://docs.python.org/fr/3/builtins/functions.html#max",
+   "lang": "python",
+   "code": "def plus_haute(releves):\n    \"\"\"Renvoie la plus haute température, liste non vide.\"\"\"\n    haute = 0\n    for t in releves:\n        if t > haute:\n            haute = t\n    return haute",
+   "choices": [
+    "`[12, 12, 5]`, car le maximum apparaît deux fois",
+    "`[21, 18, 15]`, car les valeurs sont décroissantes",
+    "`[7]`, car la liste contient une seule valeur",
+    "`[-4, -9]`, car toutes les valeurs sont négatives"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "itw-demarche-05",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Pour repérer un badge présent deux fois, tu hésites : comparer toutes les paires, ou retenir les badges déjà vus dans un ensemble. Comment annonces-tu le coût des deux et ton choix ?",
+   "explain": "Citer une notation ne suffit pas. On attend la définition de n, le temps **et** la mémoire, puis un choix lié au contexte.",
+   "source": "https://wiki.python.org/python/language/TimeComplexity.html",
+   "answer": "Je définis n, le nombre de badges. Toutes les paires : temps O(n²), mémoire supplémentaire O(1). L'ensemble : temps O(n) en moyenne, mémoire O(n). Pour 10 000 badges, cela fait environ 50 millions de comparaisons contre 10 000 recherches dans l'ensemble. Je choisis l'ensemble si la mémoire le permet, et je dis que j'échange de la mémoire contre du temps."
+  },
+  {
+   "id": "itw-demarche-06",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Il reste cinq minutes. Ton code est presque fini, mais il donne un résultat faux sur ton exemple. Comment utilises-tu ce temps ?",
+   "explain": "Une recherche méthodique vaut mieux que des modifications au hasard. Un bug annoncé et localisé donne une bien meilleure impression qu'un bug caché.",
+   "source": "https://www.techinterviewhandbook.org/coding-interview-cheatsheet/",
+   "answer": "J'annonce le constat : « Le résultat est faux, j'attendais 3 et j'ai 2. » Je ne réécris pas tout. Je prends le plus petit exemple qui échoue et je suis les variables ligne par ligne jusqu'au premier écart. Je formule une hypothèse, je corrige une seule chose et je relance. Si le temps manque, je résume : ce qui marche, la cause probable, la correction prévue et les cas à tester."
+  }
+ ]
+}

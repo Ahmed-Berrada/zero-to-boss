@@ -1,0 +1,375 @@
+{
+ "id": "py-listes-dicts",
+ "line": "python",
+ "order": 3,
+ "title": "Listes, dicts, ensembles",
+ "status": "brouillon",
+ "summary": "Tu sauras choisir la bonne collection, justifier ton choix et trier avec plusieurs critères.",
+ "requires": [
+  "py-mutabilite"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Ne choisis pas une collection par habitude. Pars de la **question que ton code va lui poser** le plus souvent."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Question",
+     "Structure",
+     "Pourquoi"
+    ],
+    "rows": [
+     [
+      "Quel est le n-ième ?",
+      "`list`",
+      "Accès direct par position"
+     ],
+     [
+      "Déjà vu ?",
+      "`set`",
+      "Test rapide, sans doublon"
+     ],
+     [
+      "Quelle valeur pour cette clé ?",
+      "`dict`",
+      "Accès rapide par clé"
+     ],
+     [
+      "Qui est le prochain ?",
+      "`deque`",
+      "Retrait rapide aux deux bouts"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "Avec une liste, `x in liste` compare les éléments un par un. Un ensemble ou un dictionnaire calcule un **hash** de la valeur et va presque droit au but. En échange, les éléments de l'ensemble et les clés du dictionnaire doivent être hachables."
+   },
+   {
+    "kind": "text",
+    "text": "Exemple résolu : trouver la zone la plus fréquentée. La question est « combien pour cette zone ? », donc un dictionnaire. Il faut ensuite un ordre, donc un tri."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "passages = [\"sud\", \"nord\", \"nord\", \"est\", \"sud\"]\n\ncompte = {}\nfor zone in passages:\n    compte[zone] = compte.get(zone, 0) + 1   # 0 si la zone est nouvelle\n# {'sud': 2, 'nord': 2, 'est': 1}\n\nclassement = sorted(compte.items(), key=lambda p: (-p[1], p[0]))\n# [('nord', 2), ('sud', 2), ('est', 1)]\n\nzone, total = classement[0]                  # dépaquetage\nprint(zone, total)                           # nord 2",
+    "caption": "La clé de tri est un couple : d'abord le total décroissant (signe moins), puis le nom croissant pour départager. Le dépaquetage accepte une étoile : `premier, *reste = classement` met la suite dans une liste."
+   },
+   {
+    "kind": "text",
+    "text": "`key` reçoit une fonction appelée sur chaque élément. `lambda p: ...` en est la forme courte. Le tri est **stable** : à clé égale, l'ordre de départ est conservé."
+   },
+   {
+    "kind": "text",
+    "text": "Attention à deux méthodes voisines. `sorted(x)` renvoie une nouvelle liste. `liste.sort()` trie sur place et renvoie `None`."
+   },
+   {
+    "kind": "text",
+    "text": "Le module `collections` évite du code répétitif : `Counter` compte, `defaultdict` crée la valeur manquante."
+   },
+   {
+    "kind": "key",
+    "text": "La structure découle de la question posée le plus souvent. Sache dire laquelle."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Structures de données",
+    "url": "https://docs.python.org/fr/3/tutorial/datastructures.html"
+   },
+   {
+    "title": "Guide du tri",
+    "url": "https://docs.python.org/fr/3/howto/sorting.html"
+   },
+   {
+    "title": "Module collections",
+    "url": "https://docs.python.org/fr/3/library/collections.html"
+   }
+  ]
+ },
+ "say": "On te demande : « pourquoi un dictionnaire ici, et pas une liste ? » Réponds en une minute avec un exemple concret de ton choix.",
+ "sayPoints": [
+  "Partir de l'opération la plus fréquente",
+  "Coût de `in` : parcours pour une liste, hash pour un ensemble ou un dictionnaire",
+  "Ce qu'on perd : clés hachables, pas d'accès par position",
+  "Un exemple concret, avec la structure écartée"
+ ],
+ "exercises": [
+  {
+   "id": "py-listes-dicts-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Donne un cas d'usage typique pour une liste, un ensemble et un dictionnaire.",
+   "answer": "Liste : une suite ordonnée, avec doublons possibles, comme les étapes d'un trajet. Ensemble : savoir vite si une valeur est présente, ou éliminer les doublons. Dictionnaire : retrouver une valeur à partir d'une clé, comme un stock par article.",
+   "explain": "Le bon réflexe est de nommer l'opération dominante : parcourir, tester la présence ou retrouver une valeur.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html"
+  },
+  {
+   "id": "py-listes-dicts-02",
+   "type": "predict",
+   "level": 0,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "stock = {\"vis\": 4, \"clou\": 7}\nstock[\"ecrou\"] = 1\nstock[\"vis\"] = 9\nprint(list(stock))\nprint(stock.get(\"boulon\", 0), len(stock))",
+   "answer": "['vis', 'clou', 'ecrou']\n0 3",
+   "explain": "Réaffecter une clé existante change sa valeur sans déplacer la clé. Un dictionnaire garde l'ordre d'insertion. `get` renvoie la valeur de secours sans créer la clé.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#dict.get"
+  },
+  {
+   "id": "py-listes-dicts-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Un portique vérifie 100 000 fois par jour si un numéro figure parmi 50 000 badges bloqués. Quelle structure choisis-tu ?",
+   "choices": [
+    "Une liste triée : `in` profite de l'ordre pour s'arrêter plus tôt",
+    "Un ensemble : `in` calcule un hash au lieu de tout parcourir",
+    "Un tuple : il est immuable, donc `in` y est en temps constant",
+    "Une deque : l'accès aux deux extrémités accélère aussi `in`"
+   ],
+   "answer": 1,
+   "explain": "`in` sur une liste, un tuple ou une deque compare les éléments un par un. L'opérateur `in` ne sait pas qu'une liste est triée : il faudrait une recherche dichotomique explicite.",
+   "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#set-types-set-frozenset"
+  },
+  {
+   "id": "py-listes-dicts-04",
+   "type": "bug",
+   "level": 1,
+   "prompt": "La fonction doit renvoyer les trois plus grandes mesures, sans modifier la liste reçue. Trouve la ligne fautive.",
+   "code": "def trois_plus_hautes(mesures):\n    triees = mesures.sort(reverse=True)\n    return triees[:3]",
+   "answer": 2,
+   "fix": "    triees = sorted(mesures, reverse=True)",
+   "lang": "python",
+   "check": [
+    {
+     "call": "trois_plus_hautes([4, 9, 1, 7])",
+     "expected": "[9, 7, 4]"
+    },
+    {
+     "call": "trois_plus_hautes([5])",
+     "expected": "[5]"
+    },
+    {
+     "call": "(lambda m: (trois_plus_hautes(m), m)[1])([2, 8, 3])",
+     "expected": "[2, 8, 3]"
+    }
+   ],
+   "explain": "`sort` trie sur place et renvoie `None` : le découpage échoue, et la liste de l'appelant a été modifiée. `sorted` renvoie une nouvelle liste.",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html#sorting-basics"
+  },
+  {
+   "id": "py-listes-dicts-05",
+   "type": "fill",
+   "level": 1,
+   "prompt": "Complète la fonction : elle sert au plus `n` personnes, dans l'ordre d'arrivée. Elle renvoie les personnes servies et la liste de celles qui attendent encore.",
+   "code": "from collections import deque\n\ndef servir(arrivees, n):\n    attente = deque(arrivees)\n    servis = []\n    while attente and len(servis) < n:\n        servis.append(attente.___())\n    return servis, ___(attente)",
+   "blanks": [
+    [
+     "popleft"
+    ],
+    [
+     "list"
+    ]
+   ],
+   "options": [
+    "pop",
+    "list",
+    "clear",
+    "popleft",
+    "len",
+    "set"
+   ],
+   "lang": "python",
+   "check": [
+    {
+     "call": "servir([\"lina\", \"omar\", \"zoe\"], 2)",
+     "expected": "(['lina', 'omar'], ['zoe'])"
+    },
+    {
+     "call": "servir([\"lina\"], 3)",
+     "expected": "(['lina'], [])"
+    },
+    {
+     "call": "servir([], 1)",
+     "expected": "([], [])"
+    },
+    {
+     "call": "servir([\"zoe\", \"omar\", \"lina\", \"adam\"], 1)",
+     "expected": "(['zoe'], ['omar', 'lina', 'adam'])"
+    }
+   ],
+   "explain": "Premier arrivé, premier servi : on retire à gauche. Une `deque` le fait en temps constant, alors que `liste.pop(0)` décale tous les éléments restants.",
+   "source": "https://docs.python.org/fr/3/library/collections.html#collections.deque.popleft"
+  },
+  {
+   "id": "py-listes-dicts-06",
+   "type": "predict",
+   "level": 1,
+   "prompt": "Qu'affiche ce programme ?",
+   "lang": "python",
+   "code": "trains = [(\"T4\", 12), (\"T1\", 5), (\"T9\", 12), (\"T2\", 5)]\npremier, *reste = sorted(trains, key=lambda t: t[1])\nprint(premier)\nprint(len(reste), reste[0][0], reste[-1][0])",
+   "answer": "('T1', 5)\n3 T2 T9",
+   "explain": "Le tri est stable : à durée égale, `T1` reste avant `T2`, et `T4` avant `T9`. L'étoile récupère tout le reste dans une liste.",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html#sort-stability-and-complex-sorts"
+  },
+  {
+   "id": "py-listes-dicts-07",
+   "type": "recall",
+   "level": 1,
+   "prompt": "À quoi servent `Counter`, `defaultdict` et `deque` ? Donne une phrase pour chacun.",
+   "answer": "`Counter` compte les occurrences d'un itérable. `defaultdict` fabrique une valeur par défaut quand une clé manque, pratique pour regrouper. `deque` ajoute et retire vite aux deux extrémités, pratique pour une file d'attente.",
+   "explain": "Piège de `defaultdict` : lire une clé absente avec `d[cle]` la crée. Avec `Counter`, une clé absente vaut 0 et n'est pas ajoutée.",
+   "source": "https://docs.python.org/fr/3/library/collections.html"
+  },
+  {
+   "id": "py-listes-dicts-08",
+   "type": "parsons",
+   "level": 1,
+   "prompt": "Remets les lignes en ordre. On reçoit un dictionnaire personne -> zone. On renvoie un dictionnaire zone -> liste des personnes.",
+   "lang": "python",
+   "lines": [
+    "def par_zone(affectations):",
+    "    zones = {}",
+    "    for personne, zone in affectations.items():",
+    "        if zone not in zones:",
+    "            zones[zone] = []",
+    "        zones[zone].append(personne)",
+    "    return zones"
+   ],
+   "distractors": [
+    "    for personne, zone in affectations:",
+    "        zones[zone] = personne",
+    "            zones[zone] = None"
+   ],
+   "check": [
+    {
+     "call": "par_zone({\"lina\": \"nord\", \"omar\": \"sud\", \"adam\": \"nord\"})",
+     "expected": "{'nord': ['lina', 'adam'], 'sud': ['omar']}"
+    },
+    {
+     "call": "par_zone({})",
+     "expected": "{}"
+    }
+   ],
+   "explain": "La liste doit exister avant le premier `append`, donc on teste la clé d'abord. Parcourir un dictionnaire sans `items()` ne donne que ses clés.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#looping-techniques"
+  },
+  {
+   "id": "py-listes-dicts-09",
+   "type": "code",
+   "level": 1,
+   "prompt": "Un entrepôt note des mouvements : une liste de couples `(article, quantite)`. La quantité est négative pour une sortie. Écris `stock_final(mouvements)`, qui renvoie un dictionnaire article -> quantité totale.\n\nUn article peut apparaître plusieurs fois. Un article dont le total vaut 0 ne figure pas dans le résultat. Un total négatif est conservé. Sans mouvement, renvoie `{}`.",
+   "starter": "def stock_final(mouvements):\n    ...",
+   "tests": [
+    {
+     "call": "stock_final([(\"vis\", 10), (\"clou\", 4), (\"vis\", -3)])",
+     "expected": "{'vis': 7, 'clou': 4}"
+    },
+    {
+     "call": "stock_final([])",
+     "expected": "{}"
+    },
+    {
+     "call": "stock_final([(\"vis\", 5), (\"vis\", -5)])",
+     "expected": "{}"
+    },
+    {
+     "call": "stock_final([(\"vis\", 5), (\"vis\", -5), (\"vis\", 2)])",
+     "expected": "{'vis': 2}"
+    },
+    {
+     "call": "stock_final([(\"clou\", -2), (\"vis\", 0)])",
+     "expected": "{'clou': -2}"
+    },
+    {
+     "call": "stock_final([(\"a\", 1), (\"b\", 1), (\"a\", 1), (\"b\", -1)])",
+     "expected": "{'a': 2}"
+    }
+   ],
+   "explain": "On cumule par article, puis on filtre à la fin : seul le total final compte, pas le signe de chaque mouvement. Supprimer des clés pendant le parcours du même dictionnaire lèverait une erreur.",
+   "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#dictionaries"
+  },
+  {
+   "id": "py-listes-dicts-10",
+   "type": "parsons",
+   "level": 2,
+   "prompt": "Remets les lignes en ordre. On compare deux dictionnaires poste -> montant. L'écart vaut le réel moins le prévu, et peut être négatif. On renvoie des couples `(écart, poste)` pour les postes présents des deux côtés, du plus grand écart au plus petit. À écart égal, les postes sont dans l'ordre alphabétique.",
+   "lang": "python",
+   "lines": [
+    "def ecarts(prevu, reel):",
+    "    resultat = []",
+    "    for poste, montant in prevu.items():",
+    "        if poste in reel:",
+    "            resultat.append((reel[poste] - montant, poste))",
+    "    resultat.sort(key=lambda e: (-e[0], e[1]))",
+    "    return resultat"
+   ],
+   "distractors": [
+    "    resultat.sort(reverse=True)",
+    "    resultat = resultat.sort(key=lambda e: (-e[0], e[1]))",
+    "        if poste in reel.values():"
+   ],
+   "check": [
+    {
+     "call": "ecarts({\"loyer\": 10, \"essence\": 5, \"divers\": 2, \"repas\": 4}, {\"loyer\": 11, \"essence\": 9, \"divers\": 6, \"taxes\": 3})",
+     "expected": "[(4, 'divers'), (4, 'essence'), (1, 'loyer')]"
+    },
+    {
+     "call": "ecarts({}, {\"loyer\": 3})",
+     "expected": "[]"
+    },
+    {
+     "call": "ecarts({\"loyer\": 10, \"repas\": 8}, {\"repas\": 5, \"loyer\": 10})",
+     "expected": "[(0, 'loyer'), (-3, 'repas')]"
+    }
+   ],
+   "explain": "Un critère décroissant et un critère croissant demandent une clé composée. `reverse=True` inverserait aussi l'ordre alphabétique des ex æquo.",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html#key-functions"
+  },
+  {
+   "id": "py-listes-dicts-11",
+   "type": "code",
+   "level": 2,
+   "prompt": "Un journal de connexion est une liste de couples `(jour, utilisateur)`. Écris `habitues(journal, seuil)`, qui renvoie la liste des utilisateurs connectés pendant au moins `seuil` jours différents.\n\nTrie du plus grand nombre de jours au plus petit. À égalité, utilise l'ordre alphabétique. Plusieurs connexions le même jour comptent pour un seul jour. Le journal n'est pas forcément trié. `seuil` vaut au moins 1. Un journal vide donne `[]`.",
+   "starter": "def habitues(journal, seuil):\n    ...",
+   "tests": [
+    {
+     "call": "habitues([(\"lun\", \"zoe\"), (\"mar\", \"zoe\"), (\"lun\", \"adam\")], 2)",
+     "expected": "['zoe']"
+    },
+    {
+     "call": "habitues([], 1)",
+     "expected": "[]"
+    },
+    {
+     "call": "habitues([(\"lun\", \"zoe\"), (\"lun\", \"zoe\"), (\"lun\", \"adam\")], 2)",
+     "expected": "[]"
+    },
+    {
+     "call": "habitues([(\"lun\", \"zoe\"), (\"lun\", \"adam\"), (\"mar\", \"zoe\"), (\"mar\", \"adam\")], 1)",
+     "expected": "['adam', 'zoe']"
+    },
+    {
+     "call": "habitues([(\"lun\", \"adam\"), (\"lun\", \"zoe\"), (\"mar\", \"zoe\"), (\"mer\", \"omar\"), (\"jeu\", \"omar\"), (\"ven\", \"omar\")], 1)",
+     "expected": "['omar', 'zoe', 'adam']"
+    },
+    {
+     "call": "habitues([(\"lun\", \"adam\")], 3)",
+     "expected": "[]"
+    },
+    {
+     "call": "habitues([(\"lun\", \"zoe\"), (\"lun\", \"zoe\"), (\"lun\", \"zoe\"), (\"lun\", \"adam\"), (\"mar\", \"adam\")], 1)",
+     "expected": "['adam', 'zoe']"
+    },
+    {
+     "call": "habitues([(\"lun\", \"zoe\"), (\"mar\", \"zoe\"), (\"lun\", \"zoe\"), (\"mar\", \"adam\")], 3)",
+     "expected": "[]"
+    }
+   ],
+   "explain": "La question est « combien de jours différents pour cet utilisateur ? ». Un simple compteur de lignes compterait deux fois un même jour, et comparer seulement au jour précédent ne suffit pas si le journal n'est pas trié.",
+   "source": "https://docs.python.org/fr/3/howto/sorting.html#key-functions"
+  }
+ ]
+}

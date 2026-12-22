@@ -1,0 +1,400 @@
+{
+ "id": "sql-cte",
+ "line": "sql",
+ "order": 6,
+ "title": "Sous-requêtes et CTE",
+ "status": "brouillon",
+ "summary": "Tu sauras découper une question en étapes nommées et choisir entre CTE, sous-requête et sous-requête corrélée.",
+ "requires": [
+  "sql-jointures",
+  "sql-agregats"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Certaines questions demandent un résultat intermédiaire. « Qui a le meilleur total ? » : il faut d'abord les totaux, puis leur maximum. Une seule passe d'agrégation ne suffit pas."
+   },
+   {
+    "kind": "text",
+    "text": "Une **sous-requête** est une requête placée dans une autre. Une **CTE** (`WITH nom AS (...)`) fait la même chose, mais lui donne un nom, visible dans toute la requête. On lit de haut en bas, et on peut réutiliser l'étape."
+   },
+   {
+    "kind": "table",
+    "head": [
+     "Forme",
+     "Quand la choisir"
+    ],
+    "rows": [
+     [
+      "Sous-requête simple",
+      "Une seule valeur ou une courte liste, utilisée une fois"
+     ],
+     [
+      "CTE",
+      "Plusieurs étapes, ou une étape relue plusieurs fois"
+     ],
+     [
+      "Sous-requête corrélée",
+      "La condition dépend de la ligne en cours"
+     ],
+     [
+      "CTE récursive",
+      "Une suite ou une arborescence"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "**Exemple.** Une table `partie` : Ana marque 5 puis 7 points, Bo 6, Cy 12. Qui a le meilleur total ?"
+   },
+   {
+    "kind": "code",
+    "lang": "sql",
+    "code": "WITH total AS (\n  SELECT joueur, SUM(points) AS points\n  FROM partie\n  GROUP BY joueur\n)\nSELECT joueur, points\nFROM total\nWHERE points = (SELECT MAX(points) FROM total);",
+    "caption": "`total` sert deux fois : comme table, et pour trouver le maximum."
+   },
+   {
+    "kind": "text",
+    "text": "Étape 1 : `total` contient Ana 12, Bo 6, Cy 12. Étape 2 : la sous-requête renvoie 12. Étape 3 : on garde Ana **et** Cy. Un `ORDER BY ... LIMIT 1` aurait perdu l'une des deux."
+   },
+   {
+    "kind": "text",
+    "text": "Une sous-requête **corrélée** cite une colonne de la requête extérieure. Dans l'idée, elle est recalculée pour chaque ligne. C'est clair pour tester une existence avec `EXISTS`, mais parfois coûteux sur une grande table."
+   },
+   {
+    "kind": "text",
+    "text": "**Est-ce plus rapide ?** Une CTE sert d'abord à la lisibilité. Selon le moteur et sa version, elle est fondue dans la requête ou calculée à part. On mesure avant d'affirmer."
+   },
+   {
+    "kind": "text",
+    "text": "**Piège.** Joindre deux tables « enfants » au même parent multiplie les lignes entre elles : les sommes gonflent. Agrège chaque enfant dans sa CTE, puis joins."
+   },
+   {
+    "kind": "key",
+    "text": "Dis chaque étape à voix haute : « une ligne par quoi ? ». Si la réponse change, c'est une nouvelle CTE."
+   }
+  ],
+  "sources": [
+   {
+    "title": "SQLite - Clause WITH",
+    "url": "https://www.sqlite.org/lang_with.html"
+   },
+   {
+    "title": "SQLite - Sous-requêtes corrélées",
+    "url": "https://www.sqlite.org/lang_expr.html#correlated_subqueries"
+   },
+   {
+    "title": "PostgreSQL (fr) - Requêtes WITH",
+    "url": "https://docs.postgresql.fr/current/queries-with.html"
+   }
+  ]
+ },
+ "say": "En une minute, explique quand tu choisis une CTE plutôt qu'une sous-requête, et ce qu'est une sous-requête corrélée.",
+ "sayPoints": [
+  "Une CTE nomme une étape et se relit de haut en bas",
+  "Une sous-requête simple suffit pour une valeur utilisée une fois",
+  "Une sous-requête corrélée dépend de la ligne extérieure",
+  "Une CTE n'est pas plus rapide par principe"
+ ],
+ "exercises": [
+  {
+   "id": "sql-cte-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Qu'est-ce qu'une CTE, et qu'apporte-t-elle par rapport à une sous-requête écrite sur place ?",
+   "answer": "C'est un résultat intermédiaire nommé avec `WITH`, valable pour une seule requête. Elle rend les étapes lisibles et peut être citée plusieurs fois.",
+   "explain": "Elle n'est pas stockée comme une table et disparaît à la fin de la requête. Son premier intérêt est la clarté, pas la vitesse.",
+   "source": "https://www.sqlite.org/lang_with.html#ordinary_common_table_expressions"
+  },
+  {
+   "id": "sql-cte-02",
+   "type": "fill",
+   "level": 0,
+   "prompt": "Affiche les lignes de bus dont le total de voyageurs dépasse la moyenne des totaux.",
+   "lang": "sql",
+   "code": "___ par_ligne AS (\n  SELECT ligne, SUM(voyageurs) AS total\n  FROM comptage\n  GROUP BY ligne\n)\nSELECT ligne, total\nFROM ___\nWHERE total > (SELECT ___(total) FROM par_ligne);",
+   "blanks": [
+    [
+     "WITH"
+    ],
+    [
+     "par_ligne"
+    ],
+    [
+     "AVG"
+    ]
+   ],
+   "options": [
+    "comptage",
+    "WITH",
+    "MAX",
+    "par_ligne",
+    "AVG",
+    "FROM"
+   ],
+   "setup": "CREATE TABLE comptage (ligne TEXT, voyageurs INTEGER);\nINSERT INTO comptage VALUES ('L1', 40), ('L1', 35), ('L2', 20), ('L3', 90), ('L3', 15), ('L4', 12);",
+   "expected": [
+    [
+     "L1",
+     75
+    ],
+    [
+     "L3",
+     105
+    ]
+   ],
+   "explain": "La colonne `total` n'existe que dans l'étape nommée, pas dans la table d'origine. On compare ensuite chaque total à une seule valeur, leur moyenne.",
+   "source": "https://www.sqlite.org/lang_with.html#ordinary_common_table_expressions"
+  },
+  {
+   "id": "sql-cte-03",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Tu veux chaque atelier qui a eu au moins une alerte, affiché une seule fois. Certains ateliers ont dix alertes. Quelle écriture convient directement ?",
+   "choices": [
+    "Une jointure interne entre `atelier` et `alerte`, sans rien d'autre",
+    "Un filtre `WHERE EXISTS` avec une sous-requête sur `alerte`",
+    "Une jointure externe gauche de `atelier` vers `alerte`",
+    "Une sous-requête sur `alerte` placée dans le `SELECT`"
+   ],
+   "answer": 1,
+   "explain": "`EXISTS` répond oui ou non pour chaque atelier, donc ne le répète pas. Une jointure produit une ligne par alerte et demande ensuite un dédoublonnage.",
+   "source": "https://www.sqlite.org/lang_expr.html#the_exists_operator"
+  },
+  {
+   "id": "sql-cte-04",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "La table `salle` contient les identifiants 1, 2 et 3. La colonne `reservation.salle_id` contient 1 et NULL. Que renvoie cette requête ?",
+   "choices": [
+    "Les salles 2 et 3, qui n'ont pas de réservation",
+    "Les trois salles, car NULL annule le filtre",
+    "Une erreur, car la liste contient un NULL",
+    "Aucune salle, car le test n'est jamais vrai"
+   ],
+   "answer": 3,
+   "explain": "`2 NOT IN (1, NULL)` revient à demander `2 <> NULL`, qui est inconnu. `NOT EXISTS`, ou un filtre `IS NOT NULL` dans la sous-requête, évite ce piège.",
+   "source": "https://www.sqlite.org/lang_expr.html#the_in_and_not_in_operators",
+   "code": "SELECT id\nFROM salle\nWHERE id NOT IN (SELECT salle_id FROM reservation);",
+   "lang": "sql"
+  },
+  {
+   "id": "sql-cte-05",
+   "type": "bug",
+   "level": 1,
+   "prompt": "On veut les serveurs dont le débit dépasse la moyenne de leur propre salle. Aucun serveur de la salle Bleue ne ressort, alors que l'un d'eux devrait. Quelle ligne est fautive ?",
+   "lang": "sql",
+   "code": "SELECT s.nom, s.debit\nFROM serveur AS s\nWHERE s.debit > (\n  SELECT AVG(x.debit)\n  FROM serveur AS x\n  WHERE x.salle = x.salle\n);",
+   "answer": 6,
+   "fix": "  WHERE x.salle = s.salle",
+   "setup": "CREATE TABLE serveur (nom TEXT, salle TEXT, debit INTEGER);\nINSERT INTO serveur VALUES ('s1', 'Bleue', 10), ('s2', 'Bleue', 20), ('s3', 'Verte', 80), ('s4', 'Verte', 100), ('s5', 'Verte', 60);",
+   "expected": [
+    [
+     "s2",
+     20
+    ],
+    [
+     "s4",
+     100
+    ]
+   ],
+   "explain": "La condition comparait la salle à elle-même : elle était toujours vraie, donc la moyenne portait sur toutes les salles. Le lien avec la ligne extérieure rend la sous-requête corrélée.",
+   "source": "https://www.sqlite.org/lang_expr.html#correlated_subqueries"
+  },
+  {
+   "id": "sql-cte-06",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Quelle est la différence entre une sous-requête simple et une sous-requête corrélée ? Pourquoi la seconde peut-elle être lente ?",
+   "answer": "La simple ne dépend pas de la requête extérieure et peut être calculée une seule fois. La corrélée utilise une colonne de la ligne en cours : elle peut être réévaluée pour chaque ligne.",
+   "explain": "Sur une grande table, ces répétitions coûtent cher sans index adapté. Certains moteurs savent la transformer en jointure, donc on vérifie le plan.",
+   "source": "https://www.sqlite.org/lang_expr.html#correlated_subqueries"
+  },
+  {
+   "id": "sql-cte-07",
+   "type": "sql",
+   "level": 1,
+   "prompt": "Un camion peut faire plusieurs livraisons le même jour. Pour chaque camion, affiche `camion`, `moyenne` (nombre moyen de colis par jour travaillé, arrondi à 1 décimale) et `record` (le plus grand total de colis en un jour). Un jour travaillé a au moins une ligne dans la table. Ordre libre.",
+   "setup": "CREATE TABLE livraison (camion TEXT NOT NULL, jour TEXT NOT NULL, colis INTEGER NOT NULL);\nINSERT INTO livraison VALUES ('T1', '2026-04-01', 10), ('T1', '2026-04-01', 20), ('T1', '2026-04-02', 5), ('T2', '2026-04-01', 8), ('T2', '2026-04-03', 8), ('T2', '2026-04-03', 8);",
+   "starter": "SELECT ",
+   "expected": [
+    [
+     "T1",
+     17.5,
+     30
+    ],
+    [
+     "T2",
+     12.0,
+     16
+    ]
+   ],
+   "ordered": false,
+   "extra": [
+    {
+     "setup": "CREATE TABLE livraison (camion TEXT NOT NULL, jour TEXT NOT NULL, colis INTEGER NOT NULL);\nINSERT INTO livraison VALUES ('X', '2026-01-01', 0), ('X', '2026-01-02', 7), ('X', '2026-01-02', 4), ('X', '2026-01-05', 9);",
+     "expected": [
+      [
+       "X",
+       6.7,
+       11
+      ]
+     ]
+    }
+   ],
+   "explain": "Il faut deux niveaux : un total par camion et par jour, puis une moyenne et un maximum de ces totaux. `AVG(colis)` donnerait une moyenne par livraison.",
+   "source": "https://www.sqlite.org/lang_with.html#ordinary_common_table_expressions"
+  },
+  {
+   "id": "sql-cte-08",
+   "type": "sql",
+   "level": 1,
+   "prompt": "Des clubs de randonnée empruntent du matériel. Affiche le `nom` des clubs qui ont déjà emprunté une `tente`, mais jamais de `rechaud`. Un club peut emprunter plusieurs fois le même article : il apparaît une seule fois. `club_id` est NULL pour un emprunt fait par un particulier. Deux clubs peuvent porter le même nom : affiche alors une ligne pour chacun. Ordre libre.",
+   "setup": "CREATE TABLE club (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE emprunt (id INTEGER PRIMARY KEY, club_id INTEGER, article TEXT NOT NULL);\nINSERT INTO club VALUES (1, 'Les Crêtes'), (2, 'Grand Air'), (3, 'Mousse'), (4, 'Sentier');\nINSERT INTO emprunt VALUES (1, 1, 'tente'), (2, 1, 'tente'), (3, 2, 'tente'), (4, 2, 'rechaud'), (5, 3, 'corde'), (6, NULL, 'rechaud'), (7, NULL, 'tente');",
+   "starter": "SELECT ",
+   "expected": [
+    [
+     "Les Crêtes"
+    ]
+   ],
+   "ordered": false,
+   "extra": [
+    {
+     "setup": "CREATE TABLE club (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE emprunt (id INTEGER PRIMARY KEY, club_id INTEGER, article TEXT NOT NULL);\nINSERT INTO club VALUES (1, 'Mousse'), (2, 'Mousse'), (3, 'Sentier');\nINSERT INTO emprunt VALUES (1, 1, 'tente'), (2, 2, 'corde'), (3, 2, 'tente'), (4, 2, 'tente'), (5, 3, 'rechaud'), (6, NULL, 'rechaud');",
+     "expected": [
+      [
+       "Mousse"
+      ],
+      [
+       "Mousse"
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE club (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE emprunt (id INTEGER PRIMARY KEY, club_id INTEGER, article TEXT NOT NULL);\nINSERT INTO club VALUES (1, 'Grand Air'), (2, 'Mousse'), (3, 'Mousse');\nINSERT INTO emprunt VALUES (1, 1, 'rechaud'), (2, 1, 'tente'), (3, 2, 'tente'), (4, 3, 'tente'), (5, 3, 'rechaud');",
+     "expected": [
+      [
+       "Mousse"
+      ]
+     ]
+    }
+   ],
+   "explain": "Deux questions par club : une ligne `tente` existe-t-elle, et aucune ligne `rechaud` n'existe-t-elle ? `EXISTS` ne multiplie pas les lignes, contrairement à une jointure. `NOT EXISTS` ne craint pas les NULL, contrairement à `NOT IN`.",
+   "source": "https://www.sqlite.org/lang_expr.html#the_exists_operator"
+  },
+  {
+   "id": "sql-cte-09",
+   "type": "fill",
+   "level": 2,
+   "prompt": "Affiche tous les jours du 27 février au 2 mars 2026 inclus, avec le nombre de relevés, même quand il vaut 0.",
+   "lang": "sql",
+   "code": "WITH RECURSIVE jours(j) AS (\n  SELECT '2026-02-27'\n  ___\n  SELECT date(j, '+1 day')\n  FROM ___\n  WHERE j ___ '2026-03-02'\n)\nSELECT jours.j, COUNT(releve.capteur) AS nb\nFROM jours\nLEFT JOIN releve ON releve.jour = jours.j\nGROUP BY jours.j;",
+   "blanks": [
+    [
+     "UNION ALL"
+    ],
+    [
+     "jours"
+    ],
+    [
+     "<"
+    ]
+   ],
+   "options": [
+    "<=",
+    "jours",
+    "INTERSECT",
+    "UNION ALL",
+    "releve",
+    "<"
+   ],
+   "setup": "CREATE TABLE releve (capteur TEXT, jour TEXT);\nINSERT INTO releve VALUES ('c1', '2026-02-27'), ('c2', '2026-02-27'), ('c1', '2026-03-01');",
+   "expected": [
+    [
+     "2026-02-27",
+     2
+    ],
+    [
+     "2026-02-28",
+     0
+    ],
+    [
+     "2026-03-01",
+     1
+    ],
+    [
+     "2026-03-02",
+     0
+    ]
+   ],
+   "explain": "La seconde partie relit la CTE elle-même et ajoute un jour. Le test porte sur le jour déjà produit : avec `<=`, on obtiendrait un jour de trop. PostgreSQL exige le mot `RECURSIVE` et des types identiques dans les deux parties.",
+   "source": "https://www.sqlite.org/lang_with.html#recursive_common_table_expressions"
+  },
+  {
+   "id": "sql-cte-10",
+   "type": "sql",
+   "level": 2,
+   "prompt": "Pour chaque projet, affiche `nom`, `total_depenses` et `total_heures`. Un projet peut avoir plusieurs dépenses et plusieurs saisies de temps. Mets 0 quand il n'y en a pas, ou quand toutes les valeurs sont NULL. Un NULL isolé est ignoré. Deux projets peuvent porter le même nom : affiche alors une ligne pour chacun. Ordre libre.",
+   "setup": "CREATE TABLE projet (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE depense (projet_id INTEGER, montant INTEGER);\nCREATE TABLE temps (projet_id INTEGER, heures INTEGER);\nINSERT INTO projet VALUES (1, 'Pont'), (2, 'Serre'), (3, 'Quai');\nINSERT INTO depense VALUES (1, 100), (1, 50), (2, 30);\nINSERT INTO temps VALUES (1, 4), (1, 6), (1, 4), (3, NULL);",
+   "starter": "SELECT ",
+   "expected": [
+    [
+     "Pont",
+     150,
+     14
+    ],
+    [
+     "Serre",
+     30,
+     0
+    ],
+    [
+     "Quai",
+     0,
+     0
+    ]
+   ],
+   "ordered": false,
+   "extra": [
+    {
+     "setup": "CREATE TABLE projet (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE depense (projet_id INTEGER, montant INTEGER);\nCREATE TABLE temps (projet_id INTEGER, heures INTEGER);\nINSERT INTO projet VALUES (1, 'A'), (2, 'B');\nINSERT INTO depense VALUES (1, 10), (1, 10), (2, NULL);\nINSERT INTO temps VALUES (1, 3), (1, 3), (2, 5), (2, NULL);",
+     "expected": [
+      [
+       "A",
+       20,
+       6
+      ],
+      [
+       "B",
+       0,
+       5
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE projet (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE depense (projet_id INTEGER, montant INTEGER);\nCREATE TABLE temps (projet_id INTEGER, heures INTEGER);\nINSERT INTO projet VALUES (1, 'Pont'), (2, 'Pont'), (3, 'Quai');\nINSERT INTO depense VALUES (1, 40), (2, 25), (2, 25);\nINSERT INTO temps VALUES (1, 2), (2, 7), (3, 1), (3, 8);",
+     "expected": [
+      [
+       "Pont",
+       40,
+       2
+      ],
+      [
+       "Pont",
+       50,
+       7
+      ],
+      [
+       "Quai",
+       0,
+       9
+      ]
+     ]
+    }
+   ],
+   "explain": "Joindre les deux tables d'un coup associe chaque dépense à chaque saisie de temps et gonfle les sommes. On ramène d'abord chaque table à une ligne par projet. `DISTINCT` ne répare rien : il efface de vraies valeurs égales.",
+   "source": "https://www.sqlite.org/lang_with.html#ordinary_common_table_expressions"
+  }
+ ]
+}

@@ -1,0 +1,219 @@
+{
+ "id": "socle-ml",
+ "line": "socle",
+ "order": 6,
+ "title": "Bases du ML",
+ "status": "brouillon",
+ "summary": "Tu sauras évaluer un modèle honnêtement, choisir une mesure adaptée au besoin et repérer un score trop beau pour être vrai.",
+ "requires": [
+  "py-listes-dicts"
+ ],
+ "lesson": {
+  "blocks": [
+   {
+    "kind": "text",
+    "text": "Un modèle apprend une règle à partir d'exemples. Son but n'est pas de réussir sur ces exemples, mais sur des **données nouvelles**. Presque toutes les questions d'entretien junior viennent de là."
+   },
+   {
+    "kind": "text",
+    "text": "**Surapprentissage.** Le modèle retient les détails du jeu d'entraînement, bruit compris. Il brille en entraînement et déçoit ailleurs. S'il est mauvais partout, c'est le sous-apprentissage : il est souvent trop simple, ou ses données l'aident peu."
+   },
+   {
+    "kind": "text",
+    "text": "**Séparer les données.** On apprend sur une partie, on règle sur une autre, on mesure à la fin sur une dernière. Si les données sont peu nombreuses, la validation croisée fait tourner le rôle de validation entre plusieurs morceaux."
+   },
+   {
+    "kind": "text",
+    "text": "**Mesurer.** La justesse (accuracy, part de réponses correctes) trompe quand une classe est rare. La **précision** demande : parmi mes alertes, combien sont vraies ? Le **rappel** demande : parmi les vrais cas, combien ai-je trouvés ? Le F1 les résume."
+   },
+   {
+    "kind": "code",
+    "lang": "python",
+    "code": "# 1000 pompes, 50 en panne. Le modèle lève 40 alertes, dont 30 justes.\nalertes_justes = 30\nfausses_alertes = 40 - 30\npannes_ratees = 50 - 30\ncorrects = 1000 - fausses_alertes - pannes_ratees\n\nprint(corrects / 1000)          # justesse : 0.97\nprint(alertes_justes / 40)      # précision : 0.75\nprint(alertes_justes / 50)      # rappel : 0.6\nprint((1000 - 50) / 1000)       # ne jamais alerter : 0.95",
+    "caption": "97 % semble excellent, mais une règle qui ne détecte rien atteint déjà 95 %."
+   },
+   {
+    "kind": "text",
+    "text": "Pas à pas. **1.** On compte les deux erreurs : 10 fausses alertes, 20 pannes ratées. **2.** La justesse les noie dans 1000 cas. **3.** Le rappel montre le vrai problème : 4 pannes sur 10 passent. **4.** Est-ce grave ? Cela dépend du coût d'une panne, pas du modèle."
+   },
+   {
+    "kind": "text",
+    "text": "**Fuite de données.** Une information absente au moment de prédire s'est glissée dans l'apprentissage. Le score devient magnifique, puis s'effondre en production."
+   },
+   {
+    "kind": "key",
+    "text": "Compare toujours à une règle simple, sur des données jamais vues, avec une mesure liée au coût des erreurs."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Surapprentissage (cours en français)",
+    "url": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting?hl=fr"
+   },
+   {
+    "title": "Justesse, précision et rappel (cours en français)",
+    "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=fr"
+   },
+   {
+    "title": "scikit-learn : pièges courants (en anglais)",
+    "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+   }
+  ]
+ },
+ "say": "On te demande un modèle qui repère les transactions suspectes, rares. Explique en une minute comment tu sais s'il est bon.",
+ "sayPoints": [
+  "La justesse trompe quand la classe est rare : comparer à une règle simple",
+  "Précision et rappel, reliés au coût d'une fausse alerte et d'un cas raté",
+  "Un jeu de test jamais utilisé pour les réglages, plus récent si les données évoluent",
+  "Vérifier l'absence de fuite, puis suivre les résultats en production"
+ ],
+ "exercises": [
+  {
+   "id": "socle-ml-01",
+   "type": "recall",
+   "level": 0,
+   "prompt": "Quelle différence fais-tu entre apprentissage supervisé et non supervisé ? Donne un exemple de chaque.",
+   "explain": "La question à poser : ai-je la bonne réponse pour chaque exemple passé ?",
+   "source": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml?hl=fr",
+   "answer": "En supervisé, chaque exemple a une réponse connue, et le modèle apprend à la prédire. Prédire une catégorie est une classification ; prédire un nombre est une régression. Exemple : estimer la durée d'un trajet. En non supervisé, il n'y a pas de réponse connue : on cherche une structure, par exemple des groupes de clients aux habitudes proches."
+  },
+  {
+   "id": "socle-ml-02",
+   "type": "mcq",
+   "level": 0,
+   "prompt": "Un modèle a 99 % de bonnes réponses sur l'entraînement et 71 % sur la validation. Les classes sont équilibrées. Que se passe-t-il, et que fais-tu d'abord ?",
+   "explain": "Le grand écart entre les deux scores est le signe du surapprentissage. Un modèle plus simple ou plus de données variées réduit cet écart.",
+   "source": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting?hl=fr",
+   "choices": [
+    "Il surapprend : je le simplifie ou le régularise, et je cherche plus de données.",
+    "Il sous-apprend : je prends un modèle plus riche, entraîné plus longtemps.",
+    "La validation est trop dure : j'en retire les exemples les plus mal classés.",
+    "Rien d'anormal : seul le score d'entraînement montre ce que le modèle a appris."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "socle-ml-03",
+   "type": "recall",
+   "level": 1,
+   "prompt": "Pourquoi garder un jeu de test séparé, alors que tu as déjà un jeu de validation ?",
+   "explain": "À force de choisir ce qui marche le mieux sur la validation, on finit par s'y adapter. Le test doit donc servir à la fin, le moins souvent possible.",
+   "source": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets?hl=fr",
+   "answer": "La validation me sert à comparer des modèles et à choisir les réglages. Comme je choisis le meilleur score, ce score devient trop optimiste. Le test n'a influencé aucun choix : il donne une estimation honnête sur des données nouvelles. Si je l'utilise pour régler encore, il perd ce rôle."
+  },
+  {
+   "id": "socle-ml-04",
+   "type": "fill",
+   "level": 1,
+   "prompt": "`reel` et `predit` sont deux listes de booléens : la vérité et l'alerte du modèle. `bilan` renvoie la précision, puis le rappel. Complète le calcul des deux types d'erreurs. On suppose qu'il y a au moins une alerte et un vrai cas.",
+   "explain": "`fp` compte les fausses alertes : prédit vrai, réel faux. `fn` compte les cas ratés : réel vrai, prédit faux. La précision souffre des premières, le rappel des seconds.",
+   "source": "https://developers.google.com/machine-learning/crash-course/classification/thresholding?hl=fr",
+   "lang": "python",
+   "code": "def bilan(reel, predit):\n    vp = sum(r and p for r, p in zip(reel, predit))\n    fp = sum(___ for r, p in zip(reel, predit))\n    fn = sum(___ for r, p in zip(reel, predit))\n    return vp / (vp + fp), vp / (vp + fn)",
+   "blanks": [
+    [
+     "p and not r"
+    ],
+    [
+     "r and not p"
+    ]
+   ],
+   "options": [
+    "r and not p",
+    "r == p",
+    "p and not r",
+    "not r and not p"
+   ],
+   "check": [
+    {
+     "call": "bilan([True, True, True, True, False, False], [True, False, False, False, True, False])",
+     "expected": "(0.5, 0.25)"
+    },
+    {
+     "call": "bilan([True, False, False, False, False], [True, True, True, True, False])",
+     "expected": "(0.25, 1.0)"
+    },
+    {
+     "call": "bilan([True, False], [True, False])",
+     "expected": "(1.0, 1.0)"
+    }
+   ]
+  },
+  {
+   "id": "socle-ml-05",
+   "type": "mcq",
+   "level": 1,
+   "prompt": "Tu as 800 dossiers décrits par 12 colonnes. Il faut prédire oui ou non, et expliquer chaque décision à un conseiller. Par quoi commences-tu ?",
+   "explain": "Peu de données, un tableau et un besoin d'explication : un modèle simple est un bon départ, et sert de point de comparaison. Une régression linéaire peut sortir une valeur sous 0 ou au-dessus de 1, difficile à lire comme une probabilité. Un regroupement ignore les réponses connues.",
+   "source": "https://developers.google.com/machine-learning/crash-course/logistic-regression?hl=fr",
+   "choices": [
+    "Un réseau de neurones profond, car il trouve seul les bonnes variables, même sur peu de dossiers.",
+    "Un regroupement en deux groupes, que l'on renomme ensuite « oui » et « non ».",
+    "Une régression linéaire, car ses poids se lisent et que « oui » vaut plus que « non ».",
+    "Une régression logistique, simple à lire, comparée à la règle « toujours la classe fréquente »."
+   ],
+   "answer": 3
+  },
+  {
+   "id": "socle-ml-06",
+   "type": "bug",
+   "level": 1,
+   "prompt": "`preparer` centre les mesures avant l'apprentissage. Le score obtenu ensuite sur le test risque d'être trop optimiste. Trouve la ligne fautive et corrige-la.",
+   "explain": "La moyenne était calculée avec les données de test : le modèle en recevait donc une information. Toute préparation s'apprend sur l'entraînement seul, puis s'applique au test.",
+   "source": "https://scikit-learn.org/stable/common_pitfalls.html",
+   "lang": "python",
+   "code": "def preparer(mesures, coupe):\n    train = mesures[:coupe]\n    test = mesures[coupe:]\n    moyenne = sum(mesures) / len(mesures)\n    return [x - moyenne for x in train], [x - moyenne for x in test]",
+   "answer": 4,
+   "fix": "    moyenne = sum(train) / len(train)",
+   "check": [
+    {
+     "call": "preparer([2, 4, 6, 20], 3)",
+     "expected": "([-2.0, 0.0, 2.0], [16.0])"
+    },
+    {
+     "call": "preparer([1, 3, 10, 10], 2)",
+     "expected": "([-1.0, 1.0], [8.0, 8.0])"
+    }
+   ]
+  },
+  {
+   "id": "socle-ml-07",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Un réseau d'eau a 100 fuites. Le modèle A en trouve 60, avec 6 fausses alertes. Le modèle B en trouve 95, avec 140 fausses alertes. Une fuite ratée coûte 2 000 €, une visite inutile 50 €. Lequel choisis-tu ?",
+   "explain": "A : 40 × 2 000 + 6 × 50 = 80 300 €. B : 5 × 2 000 + 140 × 50 = 17 000 €. Quand rater un cas coûte cher, on accepte plus de fausses alertes.",
+   "source": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=fr",
+   "choices": [
+    "A : sa précision dépasse 90 %, donc les équipes peuvent lui faire confiance.",
+    "B : ses erreurs coûtent environ 17 000 €, contre environ 80 000 € pour A.",
+    "A : il fait 46 erreurs au total, alors que B en fait 145, trois fois plus.",
+    "Aucun des deux : seul celui qui a le meilleur F1 peut aller en production."
+   ],
+   "answer": 1
+  },
+  {
+   "id": "socle-ml-08",
+   "type": "mcq",
+   "level": 2,
+   "prompt": "Tu prédis l'affluence du lendemain dans des stations de vélos, à partir de deux ans d'historique. Avec une séparation au hasard, le score est excellent. En production, il est mauvais. Que changes-tu d'abord ?",
+   "explain": "Au hasard, le modèle voit le lundi et le mercredi pour deviner le mardi. En vrai, il ne connaît que le passé. L'évaluation doit imiter l'usage réel.",
+   "source": "https://scikit-learn.org/stable/modules/cross_validation.html",
+   "choices": [
+    "Le nombre de morceaux : je mélange les jours, puis je passe de 5 à 20 morceaux de validation.",
+    "Le modèle : j'en prends un plus complexe, car l'affluence réelle varie trop.",
+    "La séparation : j'entraîne sur les jours passés et je teste sur les jours suivants.",
+    "La taille du test : je la réduis, pour laisser plus de jours à l'entraînement."
+   ],
+   "answer": 2
+  },
+  {
+   "id": "socle-ml-09",
+   "type": "recall",
+   "level": 2,
+   "prompt": "Ton modèle a 98 % de réussite en validation et 70 % après un mois en production. Cite trois causes possibles et dis comment tu enquêtes.",
+   "explain": "Un écart de ce type vient souvent des données plutôt que de l'algorithme. On commence par comparer ce que le modèle recevait avant et ce qu'il reçoit maintenant.",
+   "source": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring?hl=fr",
+   "answer": "Première cause : une fuite de données, par exemple une colonne remplie après l'événement à prédire. Deuxième : les données ont changé, avec de nouveaux usages ou une autre saison. Troisième : la préparation diffère entre l'entraînement et la production. Je vérifie quand chaque variable est connue, je compare les distributions, je rejoue des cas réels dans les deux chaînes, puis je refais une évaluation séparée par date."
+  }
+ ]
+}
