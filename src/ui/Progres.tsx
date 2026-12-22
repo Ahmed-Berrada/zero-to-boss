@@ -25,7 +25,7 @@ export function Progres() {
     if (!f) return
     const text = await f.text()
     if (!parseState(text)) return setMessage('Ce fichier n’est pas une sauvegarde valide. Ta progression n’a pas changé.')
-    if (s.attempts.length && !confirm('Remplacer ta progression actuelle par ce fichier ?')) return
+    if ((s.attempts.length || s.bosses.length || s.notes.length || Object.keys(s.lessons).length) && !confirm('Remplacer ta progression actuelle par ce fichier ?')) return
     importText(text)
     setMessage('Progression importée.')
   }

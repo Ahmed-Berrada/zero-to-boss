@@ -17,7 +17,7 @@ export interface Attempt {
   /** Right on the first run, without trial and error. */
   clean: boolean
 }
-export interface BossTry { id: string; day: Day; solved: boolean; alone: boolean; minutes: number; plan: string; cause: Cause | null }
+export interface BossTry { id: string; day: Day; solved: boolean; alone: boolean; minutes: number; plan: string; cause: Cause | null; /** Opened, then dropped: seen, but no practice. */ cancelled?: boolean }
 export interface Note { id: string; front: string; back: string; day: Day }
 
 export interface State {
@@ -28,6 +28,8 @@ export interface State {
   lessons: Record<string, Day>
   /** Days on which a whole session was finished. */
   sessions: Day[]
+  /** Subject of the last finished session. */
+  lastSkill?: string
   bosses: BossTry[]
   notes: Note[]
   causes: { skill: string; cause: Cause; day: Day }[]
@@ -55,8 +57,8 @@ export const answerNote = (s: State, id: string, ok: boolean, today: Day): State
 export const readLesson = (s: State, skill: string, today: Day): State =>
   s.lessons[skill] ? s : { ...s, lessons: { ...s.lessons, [skill]: today } }
 
-export const finishSession = (s: State, today: Day): State =>
-  s.sessions.includes(today) ? s : { ...s, sessions: [...s.sessions, today] }
+export const finishSession = (s: State, today: Day, skill: string): State =>
+  ({ ...s, lastSkill: skill, sessions: s.sessions.includes(today) ? s.sessions : [...s.sessions, today] })
 
 export const recordCause = (s: State, skill: string, cause: Cause, today: Day): State =>
   ({ ...s, causes: [...s.causes, { skill, cause, day: today }] })
@@ -79,7 +81,7 @@ export const recordBoss = (s: State, b: BossTry): State => ({ ...s, bosses: [...
 
 /** A day counts only when something was produced: a lone flashcard does not. */
 export const activeDays = (s: State): Set<Day> =>
-  new Set([...s.attempts.filter((a) => a.production).map((a) => a.day), ...s.bosses.map((b) => b.day)])
+  new Set([...s.attempts.filter((a) => a.production).map((a) => a.day), ...s.bosses.filter((b) => !b.cancelled).map((b) => b.day)])
 
 export const weekProgress = (s: State, today: Day) => {
   const active = activeDays(s)
@@ -107,13 +109,13 @@ export function station(s: State, skill: Skill): Station {
   const total = skill.exercises.length
   if (!mine.length && !s.lessons[skill.id]) return { status: 'nouvelle', done, total }
 
-  // Held: the latest production succeeded at once, long after the previous practice.
-  const production = mine.filter((a) => a.production)
+  // Held: a production right at once, 21 days or more after the last practice of any kind.
   let held = false
-  for (const [i, a] of production.entries()) {
-    const prev = production[i - 1]
-    if (!a.ok) held = false
-    else if (a.clean && prev && daysBetween(prev.day, a.day) >= HELD_AFTER_DAYS) held = true
+  for (const [i, a] of mine.entries()) {
+    if (!a.production) continue
+    const before = mine.slice(0, i).findLast((x) => x.day < a.day)
+    if (!a.clean) held = false
+    else if (before && daysBetween(before.day, a.day) >= HELD_AFTER_DAYS) held = true
   }
   return { status: held ? 'tenue' : done === total ? 'acquise' : 'en-cours', done, total }
 }
@@ -140,6 +142,7 @@ export function parseState(text: string): State | null {
     isObj(v.reviews) && Object.values(v.reviews).every((r) => isObj(r) && typeof r.streak === 'number' && isDay(r.last) && isDay(r.due)) &&
     isObj(v.lessons) && Object.values(v.lessons).every(isDay) &&
     Array.isArray(v.sessions) && v.sessions.every(isDay) &&
+    (v.lastSkill === undefined || typeof v.lastSkill === 'string') &&
     listOf(v.bosses, (b) => typeof b.id === 'string' && isDay(b.day) && typeof b.solved === 'boolean' && typeof b.alone === 'boolean' && typeof b.minutes === 'number' && typeof b.plan === 'string') &&
     listOf(v.notes, (n) => typeof n.id === 'string' && /^note-\d+$/.test(n.id) && typeof n.front === 'string' && typeof n.back === 'string' && isDay(n.day)) &&
     listOf(v.causes, (c) => typeof c.skill === 'string' && typeof c.cause === 'string' && c.cause in CAUSES && isDay(c.day))

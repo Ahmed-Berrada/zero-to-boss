@@ -25,7 +25,7 @@ export default function Editor({ value, lang, onChange, onRun }: {
         indentUnit.of('    '),
         lang === 'python' ? python() : sql({ dialect: SQLite }),
         EditorView.lineWrapping,
-        EditorView.contentAttributes.of({ 'aria-label': 'Ton code', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),
+        EditorView.contentAttributes.of({ 'aria-label': 'Ton code', 'aria-describedby': 'editor-help', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),
         EditorView.updateListener.of((u) => { if (u.docChanged) handlers.current.onChange(u.state.doc.toString()) }),
       ],
     })

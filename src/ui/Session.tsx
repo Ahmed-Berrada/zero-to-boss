@@ -5,11 +5,11 @@ import { buildSession, type Device, type Step } from '../session/build'
 import { toDay } from '../state/day'
 import { addNote, answer, answerNote, CAUSES, finishSession, readLesson, recordCause, station, type Cause } from '../state/model'
 import { getState, update } from '../state/store'
-import { External, host, LessonBlocks, lineStyle, LineBadge, Rich } from './bits'
+import { External, FocusHeading, host, LessonBlocks, lineStyle, LineBadge, Rich } from './bits'
 import { ExerciseView, FreeRecall } from './exercises'
 import { WeekTicket } from './WeekTicket'
 
-const device = (): Device => (matchMedia('(pointer: coarse)').matches && innerWidth < 800 ? 'phone' : 'desktop')
+export const device = (): Device => (matchMedia('(pointer: coarse)').matches && innerWidth < 800 ? 'phone' : 'desktop')
 const today = () => toDay(new Date())
 
 type Item = Step & { retry?: boolean }
@@ -27,7 +27,7 @@ export function Session({ skillId, onExit }: { skillId?: string; onExit: () => v
   useEffect(() => { top.current?.scrollIntoView(); top.current?.focus({ preventScroll: true }) }, [at])
 
   const next = () => {
-    if (at + 1 === items.length) update((s) => finishSession(s, today()))
+    if (at + 1 === items.length) update((s) => finishSession(s, today(), main!.skill.id))
     setResult(null)
     setAt(at + 1)
   }
@@ -39,7 +39,7 @@ export function Session({ skillId, onExit }: { skillId?: string; onExit: () => v
     if (item.kind !== 'exercise' && item.kind !== 'review') return
     if (item.retry) return // a second try in the same session proves little: it is not recorded
     update((s) => answer(s, item.ex, item.skill.id, ok, today(), clean))
-    setTally((t) => ({ right: t.right + (ok ? 1 : 0), total: t.total + 1 }))
+    setTally((t) => ({ right: t.right + (ok && clean ? 1 : 0), total: t.total + 1 }))
     if (!ok) {
       setFailed((f) => [...f, item.skill.id])
       // Missed exercises come back just before the spoken part.
@@ -53,7 +53,7 @@ export function Session({ skillId, onExit }: { skillId?: string; onExit: () => v
   return (
     <div className="session" style={lineStyle(line)}>
       <header className="session-head">
-        <button className="close" onClick={onExit} aria-label="Quitter la séance (tes réponses sont enregistrées)">✕</button>
+        <button className="close" onClick={onExit} aria-label="Quitter la séance (tes réponses validées sont enregistrées)">✕</button>
         <div className="track" role="progressbar" aria-label="Avancée de la séance" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={at}>
           {items.map((_, i) => <span key={i} className="stop" data-state={i < at ? 'past' : i === at ? 'here' : undefined} />)}
         </div>
@@ -130,9 +130,9 @@ function Say({ skill, askCause, onNext }: { skill: Skill; askCause: boolean; onN
       <p>Explique à voix haute, comme devant quelqu’un. Rien n’est enregistré.</p>
       {!done && (left === null
         ? <div className="actions"><button className="primary" onClick={() => setLeft(60)}>Parler une minute</button></div>
-        : <><p className="clock" role="timer" aria-live="off">{left} s</p><div className="actions"><button className="primary" onClick={() => setDone(true)}>J’ai fini</button></div></>)}
+        : <><p className="clock" role="timer" aria-live="off">{left} s</p><div className="actions"><button autoFocus className="primary" onClick={() => setDone(true)}>J’ai fini</button></div></>)}
       {done && <>
-        <h3 role="status">As-tu parlé de tout ça ?</h3>
+        <FocusHeading>As-tu parlé de tout ça ?</FocusHeading>
         <ul className="checks">{skill.sayPoints.map((p) => <li key={p}><label><input type="checkbox" /> <span><Rich text={p} /></span></label></li>)}</ul>
         {askCause && <fieldset className="choices"><legend>Tu as raté au moins un exercice. Pourquoi, surtout ?</legend>
           {(Object.keys(CAUSES) as Cause[]).map((c) => <label key={c} className="choice"><input type="radio" name="cause" checked={cause === c} onChange={() => setCause(c)} /><span>{CAUSES[c]}</span></label>)}

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { skillById, skills } from '../content/load'
 import { LINE_IDS, LINES, type LineId } from '../content/types'
-import { suggestSkill } from '../session/build'
+import { buildSession, suggestSkill } from '../session/build'
 import { toDay } from '../state/day'
-import { activeDays, dueReviews, station } from '../state/model'
+import { activeDays, station } from '../state/model'
 import { useAppState } from '../state/store'
 import { lineStyle, LineBadge } from './bits'
+import { device } from './Session'
 import { WeekTicket } from './WeekTicket'
 
 export const STATUS = { nouvelle: 'pas encore visitée', 'en-cours': 'en cours', acquise: 'tout réussi', tenue: 'tenue après 21 jours' } as const
@@ -13,8 +14,8 @@ export const STATUS = { nouvelle: 'pas encore visitée', 'en-cours': 'en cours',
 export function Plan() {
   const s = useAppState()
   const today = toDay(new Date())
-  const next = suggestSkill(s, skills)
-  const due = Math.min(3, dueReviews(s, today).length)
+  const next = suggestSkill(s, skills, today, device())
+  const due = buildSession(s, skills, today, device(), next.id).filter((x) => x.kind === 'review' || x.kind === 'note').length
   const [line, setLine] = useState<LineId>(next.line)
   const lines = LINE_IDS.filter((l) => skills.some((k) => k.line === l))
   const already = activeDays(s).has(today)

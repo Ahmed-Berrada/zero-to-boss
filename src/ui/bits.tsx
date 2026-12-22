@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { LINES, type Block, type LineId, type Row } from '../content/types'
 
 export const lineStyle = (line: LineId) => ({ '--line': `var(--line-${line})`, '--on-line': `var(--on-line-${line})` }) as CSSProperties
@@ -17,6 +17,13 @@ export function Rich({ text }: { text: string }): ReactNode {
     p.startsWith('**') && p.length > 4 ? <strong key={i}>{p.slice(2, -2)}</strong>
     : p.startsWith('`') && p.length > 2 ? <code key={i}>{p.slice(1, -1)}</code>
     : <Fragment key={i}>{p}</Fragment>)
+}
+
+/** Replaces a button that has just gone: takes the focus so keyboard and screen reader users keep their place. */
+export function FocusHeading({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLHeadingElement>(null)
+  useEffect(() => ref.current?.focus({ preventScroll: true }), [])
+  return <h3 ref={ref} tabIndex={-1}>{children}</h3>
 }
 
 export const Paragraphs = ({ text }: { text: string }) =>

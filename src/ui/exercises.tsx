@@ -1,10 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Bug, CodeEx, Exercise, Fill, Mcq, Parsons, Predict, Recall, SqlEx } from '../content/types'
 import { loadSolution } from '../content/load'
 import { fillCode, sameOutput } from '../content/validate'
-import { readTables, runPython, runSql, RunTimeout, warm, type SqlRun } from '../run/runner'
+import { cancel, readTables, RunCancelled, RunCrash, runPython, runSql, RunTimeout, warm, type SqlRun } from '../run/runner'
 import type { RunResult } from '../run/harness'
-import { Code, Paragraphs, Rich, Rows } from './bits'
+import { Code, FocusHeading, Paragraphs, Rich, Rows } from './bits'
 
 const Editor = lazy(() => import('./Editor'))
 
@@ -50,7 +50,7 @@ export function FreeRecall({ prompt, answer, onDone, locked }: { prompt: string;
       </label>
       {!shown && <div className="actions"><button className="primary" disabled={!text.trim()}>Comparer</button>
         <button type="button" className="secondary" onClick={() => { setShown(true); onDone(false) }}>Je ne sais pas</button></div>}
-      {shown && <div className="model-answer" role="status"><h3>Réponse modèle</h3><Paragraphs text={answer} /></div>}
+      {shown && <div className="model-answer"><FocusHeading>Réponse modèle</FocusHeading><Paragraphs text={answer} /></div>}
       {shown && !locked && <div className="actions">
         <button type="button" className="primary" onClick={() => onDone(true)}>J’avais l’essentiel</button>
         <button type="button" className="secondary" onClick={() => onDone(false)}>À revoir</button>
@@ -74,7 +74,7 @@ function McqView({ ex, onDone, locked, seed }: Props<Mcq>) {
         {order.map((i) => (
           <label key={i} className="choice" data-state={locked && i === ex.answer ? 'right' : locked && i === picked ? 'wrong' : undefined}>
             <input type="radio" name={ex.id} checked={picked === i} onChange={() => setPicked(i)} />
-            <span><Rich text={ex.choices[i]!} /></span>
+            <span><Rich text={ex.choices[i]!} />{locked && (i === ex.answer || i === picked) && <strong className="verdict">{i === ex.answer ? 'Bonne réponse' : 'Ton choix'}</strong>}</span>
           </label>
         ))}
       </fieldset>
@@ -126,6 +126,18 @@ function ParsonsView({ ex, onDone, locked, seed }: Props<Parsons>) {
   const bank = useMemo(() => shuffle([...ex.lines, ...ex.distractors], seed), [ex, seed])
   const [chosen, setChosen] = useState<number[]>([])
   const code = chosen.map((i) => bank[i]!)
+  const root = useRef<HTMLDivElement>(null)
+  const focusNext = useRef<{ list: string; at: number } | null>(null)
+  // The pressed button disappears: move focus to its neighbour, or to the check button.
+  useEffect(() => {
+    const f = focusNext.current
+    if (!f) return
+    focusNext.current = null
+    const items = root.current!.querySelectorAll<HTMLElement>(`${f.list} .strip`)
+    ;(items[Math.min(f.at, items.length - 1)] ?? root.current!.querySelector<HTMLElement>('.bank .strip, .primary:enabled'))?.focus()
+  }, [chosen])
+  const add = (i: number, at: number) => { focusNext.current = { list: '.bank', at }; setChosen((c) => [...c, i]) }
+  const remove = (at: number) => { focusNext.current = { list: '.assembly', at }; setChosen((c) => c.filter((_, i) => i !== at)) }
   const move = (at: number, by: number) => setChosen((c) => {
     const to = at + by
     if (to < 0 || to >= c.length) return c
@@ -133,14 +145,14 @@ function ParsonsView({ ex, onDone, locked, seed }: Props<Parsons>) {
     return next
   })
   return (
-    <div>
+    <div ref={root}>
       <h2 className="prompt"><Rich text={ex.prompt} /></h2>
       <p className="hint">Touche les lignes dans l’ordre. {ex.distractors.length > 1 ? 'Certaines sont en trop.' : 'Une ligne est en trop.'}</p>
       <ol className="assembly" aria-label="Ton programme">
         {code.length === 0 && <li className="empty">Ton programme se construit ici.</li>}
         {code.map((l, at) => (
           <li key={chosen[at]}>
-            <button type="button" className="strip" disabled={locked} onClick={() => setChosen((c) => c.filter((_, i) => i !== at))} aria-label={`Retirer : ${l.trim()}`}><code>{l}</code></button>
+            <button type="button" className="strip" disabled={locked} onClick={() => remove(at)} aria-label={`Retirer : ${l.trim()}`}><code>{l}</code></button>
             {!locked && <span className="nudge">
               <button type="button" disabled={at === 0} onClick={() => move(at, -1)} aria-label={`Monter : ${l.trim()}`}>▲</button>
               <button type="button" disabled={at === code.length - 1} onClick={() => move(at, 1)} aria-label={`Descendre : ${l.trim()}`}>▼</button>
@@ -149,7 +161,7 @@ function ParsonsView({ ex, onDone, locked, seed }: Props<Parsons>) {
         ))}
       </ol>
       {!locked && <div className="bank" role="group" aria-label="Lignes disponibles">
-        {bank.map((l, i) => !chosen.includes(i) && <button key={i} type="button" className="strip" onClick={() => setChosen((c) => [...c, i])}><code>{l}</code></button>)}
+        {bank.map((_, i) => i).filter((i) => !chosen.includes(i)).map((i, at) => <button key={i} type="button" className="strip" onClick={() => add(i, at)}><code>{bank[i]}</code></button>)}
       </div>}
       {locked && code.join('\n') !== ex.lines.join('\n') && <div className="model-answer"><h3>Programme attendu</h3><Code>{ex.lines.join('\n')}</Code></div>}
       {!locked && <div className="actions"><button className="primary" disabled={!code.length} onClick={() => onDone(code.join('\n') === ex.lines.join('\n'))}>Vérifier</button>
@@ -186,16 +198,68 @@ function FillView({ ex, onDone, locked, seed }: Props<Fill>) {
 
 type Busy = 'loading' | 'ready' | 'running' | 'unavailable'
 
+/** Loads a language, runs one job at a time, and drops the result of a job the learner has left. */
 function useRuntime(lang: 'python' | 'sql') {
   const [busy, setBusy] = useState<Busy>('loading')
-  const alive = useRef(true)
+  const [message, setMessage] = useState('')
+  const alive = useRef(false)
+  const job = useRef(0)
+  const running = useRef(false)
+
   const load = () => {
     setBusy('loading')
-    warm(lang).then(() => alive.current && setBusy('ready'), () => alive.current && setBusy('unavailable'))
+    warm(lang).then(() => alive.current && setBusy('ready'), (e) => { if (alive.current && !(e instanceof RunCancelled)) setBusy('unavailable') })
   }
-  useEffect(() => { alive.current = true; load(); return () => { alive.current = false } }, [lang])
-  return { busy, setBusy, load }
+  const stop = () => { job.current++; if (running.current) { running.current = false; cancel(lang) } }
+  useEffect(() => { alive.current = true; load(); return () => { alive.current = false; stop() } }, [lang])
+
+  async function start<T>(work: () => Promise<T>, onResult: (r: T | null) => void) {
+    const mine = ++job.current
+    running.current = true
+    setBusy('running'); setMessage('')
+    try {
+      const r = await work()
+      if (job.current !== mine) return
+      running.current = false
+      setBusy('ready'); onResult(r)
+    } catch (e) {
+      if (job.current !== mine) return
+      running.current = false
+      setMessage(e instanceof RunTimeout ? 'Arrêté après 8 secondes. Cherche une boucle ou une récursion qui ne se termine pas.'
+        : e instanceof RunCrash ? `Ton code a fait tomber Python : ${e.message}. Il redémarre.` : 'L’exécution a échoué. Relance.')
+      onResult(null); load()
+    }
+  }
+  return { busy, message, load, start, stop }
 }
+
+const draftKey = (id: string) => `draft:${id}`
+const readDraft = (id: string) => { try { return localStorage.getItem(draftKey(id)) } catch { return null } }
+
+/** Code being written survives leaving the session. */
+function useDraft(id: string, starter: string) {
+  const [initial] = useState(() => readDraft(id) ?? starter)
+  const [text, setText] = useState(initial)
+  const write = (v: string) => { setText(v); try { localStorage.setItem(draftKey(id), v) } catch { /* private mode */ } }
+  const clear = () => { try { localStorage.removeItem(draftKey(id)) } catch { /* private mode */ } }
+  return { initial, text, write, clear }
+}
+
+class EditorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    return this.state.failed
+      ? <div role="alert"><p className="error">L’éditeur n’a pas pu se charger. Vérifie ta connexion, puis recharge la page : tes réponses validées sont enregistrées.</p>
+        <button type="button" className="secondary" onClick={() => location.reload()}>Recharger la page</button></div>
+      : this.props.children
+  }
+}
+
+const EditorBox = (p: { value: string; lang: 'python' | 'sql'; onChange: (v: string) => void; onRun: () => void }) => (
+  <EditorBoundary><Suspense fallback={<p className="quiet">Chargement de l’éditeur…</p>}><Editor {...p} /></Suspense>
+    <p className="hint" id="editor-help">Ctrl + Entrée lance le code. Échap puis Tab sort de l’éditeur.</p></EditorBoundary>
+)
 
 function RunBar({ busy, load, run, giveUp, label, lang }: { busy: Busy; load: () => void; run: () => void; giveUp: () => void; label: string; lang: string }) {
   return (
@@ -209,8 +273,6 @@ function RunBar({ busy, load, run, giveUp, label, lang }: { busy: Busy; load: ()
   )
 }
 
-const TIMEOUT = 'Arrêté après 8 secondes. Cherche une boucle qui ne se termine pas.'
-
 function Solution({ skillId, exId }: { skillId: string; exId: string }) {
   const [code, setCode] = useState<string | null>(null)
   useEffect(() => { void loadSolution(skillId, exId).then(setCode, () => setCode('')) }, [skillId, exId])
@@ -219,25 +281,16 @@ function Solution({ skillId, exId }: { skillId: string; exId: string }) {
 }
 
 function CodeView({ ex, skillId, onDone, locked }: Props<CodeEx>) {
-  const [code, setCode] = useState(ex.starter)
+  const draft = useDraft(ex.id, ex.starter)
   const [result, setResult] = useState<RunResult | null>(null)
-  const [message, setMessage] = useState('')
   const runs = useRef(0)
-  const { busy, setBusy, load } = useRuntime('python')
+  const { busy, message, load, start, stop } = useRuntime('python')
   const visible = Math.ceil(ex.tests.length / 3)
-
-  const run = async () => {
+  const end = (ok: boolean, clean?: boolean) => { stop(); draft.clear(); onDone(ok, clean) }
+  const run = () => {
     if (busy !== 'ready' || locked) return
-    setBusy('running'); setMessage(''); runs.current++
-    try {
-      const r = await runPython(code, ex.tests)
-      setResult(r); setBusy('ready')
-      if (r.ok) onDone(true, runs.current === 1)
-    } catch (e) {
-      setResult(null)
-      setMessage(e instanceof RunTimeout ? TIMEOUT : 'L’exécution a échoué. Relance.')
-      load()
-    }
+    runs.current++
+    void start(() => runPython(draft.text, ex.tests), (r) => { setResult(r); if (r?.ok) end(true, runs.current === 1) })
   }
   const hiddenFailed = result?.tests.slice(visible).filter((t) => !t.ok).length ?? 0
   return (
@@ -247,55 +300,54 @@ function CodeView({ ex, skillId, onDone, locked }: Props<CodeEx>) {
         const r = result?.tests[i]
         return <li key={i} data-state={r ? (r.ok ? 'right' : 'wrong') : undefined}><code>{t.call}</code> donne <code>{t.expected}</code>{r && (r.ok ? <span className="ok-text"> réussi</span> : <span className="bad-text"> obtenu : <code>{r.got}</code></span>)}</li>
       })}</ul></div>
-      <Suspense fallback={<p className="quiet">Chargement de l’éditeur…</p>}><Editor value={ex.starter} lang="python" onChange={setCode} onRun={run} /></Suspense>
+      <EditorBox value={draft.initial} lang="python" onChange={draft.write} onRun={run} />
       <div role="status" className="run-output">
         {message && <p className="error">{message}</p>}
         {result?.error && <p className="error"><code>{result.error}</code></p>}
         {result && !result.error && !result.ok && <p className="error">{hiddenFailed > 0 ? `${hiddenFailed} test${hiddenFailed > 1 ? 's cachés échouent' : ' caché échoue'}. Pense aux cas limites de l’énoncé.` : 'Un exemple ne donne pas le bon résultat.'}</p>}
         {result?.stdout && <><h3>Affiché par ton code</h3><Code>{result.stdout}</Code></>}
       </div>
-      {locked ? <Solution skillId={skillId} exId={ex.id} /> : <RunBar busy={busy} load={load} run={run} giveUp={() => onDone(false)} label="Lancer les tests" lang="Python" />}
+      {locked ? <Solution skillId={skillId} exId={ex.id} /> : <RunBar busy={busy} load={load} run={run} giveUp={() => end(false)} label="Lancer les tests" lang="Python" />}
     </div>
   )
 }
 
 function SqlView({ ex, skillId, onDone, locked }: Props<SqlEx>) {
-  const [query, setQuery] = useState(ex.starter)
+  const draft = useDraft(ex.id, ex.starter)
   const [result, setResult] = useState<SqlRun | null>(null)
-  const [message, setMessage] = useState('')
   const [tables, setTables] = useState<Awaited<ReturnType<typeof readTables>>>([])
   const runs = useRef(0)
-  const { busy, setBusy, load } = useRuntime('sql')
-  useEffect(() => { let on = true; readTables(ex.setup).then((t) => on && setTables(t), () => {}); return () => { on = false } }, [ex])
-
-  const run = async () => {
+  const { busy, message, load, start, stop } = useRuntime('sql')
+  const canRead = busy === 'ready' && !tables.length
+  useEffect(() => {
+    if (!canRead) return
+    let on = true
+    readTables(ex.setup).then((x) => on && setTables(x), () => {})
+    return () => { on = false }
+  }, [ex, canRead])
+  const end = (ok: boolean, clean?: boolean) => { stop(); draft.clear(); onDone(ok, clean) }
+  const run = () => {
     if (busy !== 'ready' || locked) return
-    setBusy('running'); setMessage(''); runs.current++
-    try {
-      const r = await runSql(query, [{ setup: ex.setup, expected: ex.expected }, ...ex.extra], ex.ordered)
-      setResult(r); setBusy('ready')
-      if (r.ok) onDone(true, runs.current === 1)
-    } catch (e) {
-      setResult(null)
-      setMessage(e instanceof RunTimeout ? TIMEOUT : 'L’exécution a échoué. Relance.')
-      load()
-    }
+    runs.current++
+    void start(() => runSql(draft.text, [{ setup: ex.setup, expected: ex.expected }, ...ex.extra], ex.ordered),
+      (r) => { setResult(r); if (r?.ok) end(true, runs.current === 1) })
   }
   return (
     <div>
       <h2 className="prompt"><Rich text={ex.prompt} /></h2>
       <div className="tables">{tables.map((t) => <Rows key={t.name} caption={t.name} columns={t.columns} rows={t.rows} />)}</div>
-      <Suspense fallback={<p className="quiet">Chargement de l’éditeur…</p>}><Editor value={ex.starter} lang="sql" onChange={setQuery} onRun={run} /></Suspense>
+      <EditorBox value={draft.initial} lang="sql" onChange={draft.write} onRun={run} />
       <div role="status" className="run-output">
         {message && <p className="error">{message}</p>}
         {result?.error && <p className="error"><code>{result.error}</code></p>}
+        {result && result.statements > 1 && <p className="error">Seule ta première requête est évaluée. Garde uniquement ta réponse.</p>}
         {result && !result.error && <>
           {!result.ok && <p className="error">{result.cases[0] ? 'Juste sur ces tables, faux sur d’autres données. Pense aux NULL et aux doublons.' : 'Ce n’est pas encore le résultat attendu.'}</p>}
           <Rows caption="Ton résultat" columns={result.columns} rows={result.rows} />
           {!result.cases[0] && <Rows caption="Résultat attendu" columns={[]} rows={ex.expected} />}
         </>}
       </div>
-      {locked ? <Solution skillId={skillId} exId={ex.id} /> : <RunBar busy={busy} load={load} run={run} giveUp={() => onDone(false)} label="Exécuter la requête" lang="SQL" />}
+      {locked ? <Solution skillId={skillId} exId={ex.id} /> : <RunBar busy={busy} load={load} run={run} giveUp={() => end(false)} label="Exécuter la requête" lang="SQL" />}
     </div>
   )
 }

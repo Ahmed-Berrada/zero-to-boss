@@ -20,6 +20,10 @@ self.onmessage = async (ev: MessageEvent) => {
       self.postMessage({ type: 'failed', message: String(e) })
     }
   } else {
-    self.postMessage({ type: 'result', id: m.id, value: JSON.parse(run(m.code, JSON.stringify(m.tests))) })
+    try {
+      self.postMessage({ type: 'result', id: m.id, value: JSON.parse(run(m.code, JSON.stringify(m.tests))) })
+    } catch (e) {
+      self.postMessage({ type: 'crash', id: m.id, message: String(e).split('\n')[0]!.slice(0, 200) })
+    }
   }
 }

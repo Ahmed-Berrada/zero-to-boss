@@ -4,7 +4,7 @@ import type { BossProblem } from '../content/types'
 import { toDay } from '../state/day'
 import { CAUSES, recordBoss, solvedAlone, type Cause } from '../state/model'
 import { update, useAppState } from '../state/store'
-import { External } from './bits'
+import { External, FocusHeading } from './bits'
 import { NoteForm } from './Session'
 
 interface Run { id: string; startedAt: number; plan: string }
@@ -43,7 +43,11 @@ export function BossPage() {
       <NoteForm />
       <div className="actions"><button className="secondary" onClick={() => { setFinished(null); setDrawn(null) }}>Choisir un autre boss</button></div></main>
   }
-  if (run && current) return <Running key={run.id} run={run} problem={current} onPlan={(plan) => save({ ...run, plan })} onCancel={() => save(null)}
+  if (run && current) return <Running key={run.id} run={run} problem={current} onPlan={(plan) => save({ ...run, plan })} onCancel={() => {
+      if (!confirm('Abandonner ce boss ? Le chrono et ton plan seront perdus, et le problème ne comptera plus comme inédit.')) return
+      update((x) => recordBoss(x, { id: run.id, day: toDay(new Date()), solved: false, alone: false, minutes: 0, plan: '', cause: null, cancelled: true }))
+      save(null); setDrawn(null)
+    }}
     onEnd={(solved, alone, cause) => {
       const minutes = Math.round((Date.now() - run.startedAt) / 60_000)
       update((x) => recordBoss(x, { id: run.id, day: toDay(new Date()), solved, alone, minutes, plan: run.plan, cause }))
@@ -62,7 +66,7 @@ export function BossPage() {
       {!drawn && <div className="actions"><button className="primary" disabled={!pool.length} onClick={draw}>Tirer un problème</button></div>}
       {!drawn && <p className="quiet">{pool.length === 0 ? 'Aucun problème à ce niveau. Choisis-en un autre.' : unseen.length ? `${unseen.length} problème${unseen.length > 1 ? 's' : ''} jamais vu${unseen.length > 1 ? 's' : ''} à ce niveau.` : 'Tu les as tous vus à ce niveau : le prochain ne comptera pas comme inédit.'}</p>}
       {drawn && <section className="plate-card">
-        <h2>{drawn.title}</h2><p>{drawn.site}, {drawn.minutes} minutes. Le chrono démarre à l’ouverture.</p>
+        <FocusHeading key={drawn.id}>{drawn.title}</FocusHeading><p>{drawn.site}, {drawn.minutes} minutes. Le chrono démarre à l’ouverture.</p>
         <div className="actions"><a className="primary" href={drawn.url} target="_blank" rel="noreferrer" onClick={() => save({ id: drawn.id, startedAt: Date.now(), plan: '' })}>Ouvrir et lancer le chrono</a>
           <button className="secondary" onClick={draw}>En tirer un autre</button></div>
       </section>}
@@ -91,8 +95,9 @@ function Running({ run, problem, onPlan, onEnd, onCancel }: { run: Run; problem:
       <p className="sr" role="status">{phase < 0 ? 'Temps écoulé.' : `Phase : ${PHASES[phase]!.name}`}</p>
       <ol className="phases">{PHASES.map((p, i) => <li key={p.name} data-state={phase < 0 || i < phase ? 'past' : i === phase ? 'here' : undefined}>{p.name}</li>)}</ol>
       <label className="field">Ton plan et la complexité visée, avant de coder<textarea rows={4} defaultValue={run.plan} onChange={(e) => onPlan(e.target.value)} /></label>
-      {!ending ? <div className="actions"><button className="primary" onClick={() => setEnding(true)}>J’ai terminé</button><button className="secondary" onClick={onCancel}>Annuler sans enregistrer</button></div>
+      {!ending ? <div className="actions"><button className="primary" onClick={() => setEnding(true)}>J’ai terminé</button><button className="secondary" onClick={onCancel}>Abandonner</button></div>
         : <section>
+          <FocusHeading>Ton résultat</FocusHeading>
           {yesNo('solved', 'Tous les tests du site passent ?', solved, setSolved)}
           {yesNo('alone', 'Sans IA, sans indice et sans solution ?', alone, setAlone)}
           {solved === false && <fieldset className="choices"><legend>Qu’est-ce qui a bloqué, surtout ?</legend>{(Object.keys(CAUSES) as Cause[]).map((c) => <label key={c} className="choice"><input type="radio" name="cause" checked={cause === c} onChange={() => setCause(c)} /><span>{CAUSES[c]}</span></label>)}</fieldset>}

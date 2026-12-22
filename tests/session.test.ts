@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildSession, suggestSkill } from '../src/session/build'
+import { readFileSync } from 'node:fs'
+import type { LineId } from '../src/content/types'
+import { buildSession, suggestSkill, type Device } from '../src/session/build'
 import { addDays } from '../src/state/day'
-import { addNote, answer, emptyState, readLesson } from '../src/state/model'
+import { addNote, answer, answerNote, emptyState, finishSession, readLesson, station, weekProgress, type State } from '../src/state/model'
 import { skill } from './fixtures'
 
 const T = '2027-01-06'
@@ -41,10 +43,59 @@ describe('buildSession', () => {
 describe('suggestSkill', () => {
   it('changes line from one session to the next', () => {
     const s = answer(emptyState(), a.exercises[0]!, a.id, true, T)
-    expect(suggestSkill(s, all).id).toBe('sql-a')
+    expect(suggestSkill(s, all, T, 'desktop').id).toBe('sql-a')
   })
   it('works with a single line', () => {
     const s = answer(emptyState(), a.exercises[0]!, a.id, true, T)
-    expect(suggestSkill(s, [a, b]).id).toBe('py-a')
+    expect(suggestSkill(s, [a, b], T, 'desktop').id).toBe('py-a')
+  })
+})
+
+describe('reviews on a phone', () => {
+  it('leaves typed code for the computer and gives its place to another review', () => {
+    let s = readLesson(emptyState(), a.id, T)
+    s = answer(answer(s, a.exercises[5]!, a.id, false, T), a.exercises[0]!, a.id, false, T)
+    const reviews = (d: Device) => buildSession(s, all, addDays(T, 1), d, a.id).flatMap((x) => (x.kind === 'review' ? [x.ex.type] : []))
+    expect(reviews('phone')).toEqual(['recall'])
+    expect(reviews('desktop')).toEqual(['recall', 'code'])
+  })
+})
+
+describe('months of use, on the real curriculum', () => {
+  type Row = [string, LineId, number, string, string[]]
+  const rows: Row[] = JSON.parse(readFileSync('docs/research/curriculum.json', 'utf8'))
+  const real = rows.map(([id, line, order, , requires]) => {
+    const k = skill(id, line, order, requires)
+    return line === 'entretien' ? { ...k, exercises: k.exercises.slice(0, 2) } : k
+  })
+
+  function simulate(days: number, device: Device, successRate: number) {
+    let s: State = emptyState()
+    let n = 0
+    const chosen: string[] = []
+    let day = T
+    for (let i = 0; i < days; i++, day = addDays(day, 1)) {
+      const steps = buildSession(s, real, day, device)
+      const say = steps.at(-1)!
+      chosen.push(say.kind === 'say' ? say.skill.id : '?')
+      for (const x of steps) {
+        const ok = (n++ * 37) % 100 < successRate
+        if (x.kind === 'lesson') s = readLesson(s, x.skill.id, day)
+        else if (x.kind === 'note') s = answerNote(s, x.note.id, ok, day)
+        else if (x.kind !== 'say') s = answer(s, x.ex, x.skill.id, ok, day)
+      }
+      s = finishSession(s, day, chosen.at(-1)!)
+      expect(weekProgress(s, day).find((d) => d.today)!.done, `jour ${i} composté`).toBe(true)
+    }
+    return { s, chosen }
+  }
+
+  it.each([['desktop', 100], ['desktop', 80], ['phone', 100], ['phone', 80]] as const)('%s at %i%% never gets stuck', (device, rate) => {
+    const { s, chosen } = simulate(300, device, rate)
+    const lineOf = (id: string) => real.find((k) => k.id === id)!.line
+    chosen.slice(1).forEach((id, i) => expect(lineOf(id) === 'entretien' && lineOf(chosen[i]!) === 'entretien', `jour ${i}`).toBe(false))
+    expect(new Set(chosen).size, 'stations vues').toBe(real.length)
+    expect(new Set(chosen.slice(0, 60)).size, 'stations vues en 60 jours').toBeGreaterThanOrEqual(12)
+    expect(real.filter((k) => station(s, k).status === 'tenue').length, 'stations tenues').toBeGreaterThanOrEqual(rate === 100 ? 25 : 12)
   })
 })

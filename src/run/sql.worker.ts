@@ -19,15 +19,17 @@ self.onmessage = async (ev: MessageEvent) => {
       db.exec(setup)
       const columns: string[] = []
       const rows: Row[] = []
+      const statements: string[] = []
       db.exec({
         sql: m.query,
         rowMode: 'array',
         columnNames: columns,
+        saveSql: statements,
         callback: (r: unknown) => (rows.push(r as Row) >= MAX_ROWS ? false : undefined),
       })
-      return { columns, rows, error: null }
+      return { columns, rows, error: null, statements: statements.filter((x) => x.trim()).length }
     } catch (e) {
-      return { columns: [], rows: [], error: e instanceof Error ? e.message : String(e) }
+      return { columns: [], rows: [], statements: 0, error: e instanceof Error ? e.message : String(e) }
     } finally {
       db.close()
     }

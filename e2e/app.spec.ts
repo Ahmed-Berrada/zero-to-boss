@@ -6,6 +6,9 @@ const errors: string[] = []
 test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', (e) => errors.push(String(e))); page.on('dialog', (d) => d.accept()) })
 test.afterEach(() => { expect(errors).toEqual([]) })
 
+/** A phone never asks for typed code. */
+const computerOnly = () => test.skip(test.info().project.name === 'telephone', 'code à taper : ordinateur seulement')
+
 /** Skips straight to a given exercise by marking everything else as done. */
 async function open(page: Page, skillId: string, exId: string) {
   const skill = skillOf(skillId)
@@ -39,6 +42,7 @@ for (const id of ['algo-complexite', 'py-mutabilite', 'sql-select', 'socle-git',
 const firstOf = (type: string) => skills.flatMap((s) => s.exercises.map((e) => ({ s, e }))).find((x) => x.e.type === type)!
 
 test('une boucle infinie est arrêtée, puis le code repart', async ({ page }) => {
+  computerOnly()
   test.slow()
   const { s, e } = firstOf('code')
   await open(page, s.id, e.id)
@@ -51,6 +55,7 @@ test('une boucle infinie est arrêtée, puis le code repart', async ({ page }) =
 })
 
 test('une erreur Python indique sa ligne', async ({ page }) => {
+  computerOnly()
   const { s, e } = firstOf('code')
   await open(page, s.id, e.id)
   await setCode(page, 'x = 1\nx = = 2')
@@ -59,6 +64,7 @@ test('une erreur Python indique sa ligne', async ({ page }) => {
 })
 
 test('une requête SQL invalide affiche l’erreur et ne casse rien', async ({ page }) => {
+  computerOnly()
   const { s, e } = firstOf('sql')
   await open(page, s.id, e.id)
   await setCode(page, 'SELEC 1')
@@ -107,9 +113,8 @@ test('un boss survit au rechargement et compte s’il est inédit et sans IA', a
 
 test('fonctionne hors ligne après une première visite', async ({ page, context }) => {
   await page.goto('/')
-  await page.evaluate(async () => { await navigator.serviceWorker.ready })
-  await page.reload()
-  await expect(page.getByRole('heading', { name: 'Le plan' })).toBeVisible()
+  // One visit is enough, once the page has handed its files to the service worker.
+  await expect.poll(() => page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).length))).reduce((a, b) => a + b, 0))).toBeGreaterThanOrEqual(5)
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Le plan' })).toBeVisible()
@@ -128,4 +133,80 @@ test('aucun débordement horizontal, aucune requête vers un tiers', async ({ pa
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), p).toBeLessThanOrEqual(0)
   }
   expect(outside).toEqual([])
+})
+
+const solution = (skillId: string, exId: string): string => JSON.parse(readFileSync(`content/solutions/${skillId}.json`, 'utf8'))[exId]
+const run = (page: Page) => page.getByRole('button', { name: 'Lancer les tests' }).click({ timeout: 30_000 })
+
+test('abandonner pendant l’exécution ne compte qu’un échec, et le résultat tardif est ignoré', async ({ page }) => {
+  computerOnly()
+  const { s, e } = firstOf('code')
+  await open(page, s.id, e.id)
+  await setCode(page, `import time\ntime.sleep(2)\n${solution(s.id, e.id)}`)
+  await run(page)
+  await page.getByRole('button', { name: 'Voir une solution' }).click()
+  await expect(page.locator('.feedback')).toHaveAttribute('data-state', 'wrong')
+  await page.waitForTimeout(3000)
+  await expect(page.locator('.feedback')).toHaveAttribute('data-state', 'wrong')
+})
+
+test('un code qui fait tomber Python donne la vraie cause, puis tout repart', async ({ page }) => {
+  computerOnly()
+  test.slow()
+  const { s, e } = firstOf('code')
+  await open(page, s.id, e.id)
+  await setCode(page, 'import os\nos._exit(1)')
+  await run(page)
+  await expect(page.locator('.run-output .error')).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('.run-output')).not.toContainText('boucle')
+  await setCode(page, 'import json\njson.dumps = None')
+  await run(page)
+  await expect(page.locator('.run-output .error')).toBeVisible({ timeout: 30_000 })
+  await setCode(page, solution(s.id, e.id))
+  await run(page)
+  await expect(page.locator('.feedback')).toHaveAttribute('data-state', 'right', { timeout: 30_000 })
+})
+
+test('le code en cours survit à un rechargement', async ({ page }) => {
+  computerOnly()
+  const { s, e } = firstOf('code')
+  await open(page, s.id, e.id)
+  await setCode(page, 'brouillon = 1')
+  await page.reload()
+  await expect(page.locator('.cm-content')).toContainText('brouillon = 1')
+})
+
+test('deux onglets ne s’effacent pas', async ({ page, context }) => {
+  await page.goto('/')
+  const other = await context.newPage()
+  for (const [p, id] of [[other, 'algo-complexite'], [page, 'py-mutabilite']] as const) {
+    await p.goto(`/#/seance/${id}`)
+    await p.getByRole('button', { name: 'M’exercer' }).click()
+    await p.waitForTimeout(300)
+  }
+  await page.goto('/')
+  await page.reload()
+  for (const id of ['algo-complexite', 'py-mutabilite']) await expect(page.locator(`a[href="#/station/${id}"] .sr`)).toContainText('en cours')
+})
+
+test('les tables SQL reviennent après une coupure', async ({ page, context }) => {
+  computerOnly()
+  const { s, e } = firstOf('sql')
+  await open(page, s.id, e.id)
+  await page.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k) })
+  await context.route(/sqlite3.*\.wasm/, (r) => r.abort())
+  await page.reload()
+  await page.getByRole('button', { name: 'Recharger SQL' }).waitFor({ timeout: 20_000 })
+  await context.unroute(/sqlite3.*\.wasm/)
+  await page.getByRole('button', { name: 'Recharger SQL' }).click()
+  await expect(page.locator('.tables table').first()).toBeVisible({ timeout: 20_000 })
+})
+
+test('tient sur un écran de 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const p of ['', 'boss', 'savoir', 'progres', ...skills.map((s) => `station/${s.id}`)]) {
+    await page.goto(`/#/${p}`)
+    await page.getByRole('heading', { level: 1 }).waitFor()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), p).toBeLessThanOrEqual(0)
+  }
 })

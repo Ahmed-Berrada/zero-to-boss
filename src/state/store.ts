@@ -5,6 +5,7 @@ const DB = 'zero-to-boss'
 let state: State = emptyState()
 let db: IDBDatabase | null = null
 let saveError = false
+const tabs = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(DB)
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((l) => l())
 
@@ -21,6 +22,11 @@ export async function loadStore(): Promise<void> {
       if (parsed) state = parsed
       else await req(db.transaction('kv', 'readwrite').objectStore('kv').put(saved, 'unreadable-backup'))
     }
+    // Another tab saved: read again, or the next answer here would erase its work.
+    if (tabs) tabs.onmessage = async () => {
+      const fresh = parseState(JSON.stringify(await req(db!.transaction('kv').objectStore('kv').get('state'))))
+      if (fresh) { state = fresh; notify() }
+    }
     void navigator.storage?.persist?.()
   } catch { saveError = true }
 }
@@ -29,7 +35,7 @@ function save() {
   if (!db) { saveError = true; return }
   const tx = db.transaction('kv', 'readwrite')
   tx.objectStore('kv').put(state, 'state')
-  tx.oncomplete = () => { if (saveError) { saveError = false; notify() } }
+  tx.oncomplete = () => { tabs?.postMessage('saved'); if (saveError) { saveError = false; notify() } }
   tx.onerror = tx.onabort = () => { saveError = true; notify() }
 }
 

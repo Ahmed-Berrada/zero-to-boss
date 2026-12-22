@@ -7,6 +7,9 @@ export interface RunResult { ok: boolean; stdout: string; error: string | null; 
 export const PY_HARNESS = `
 import json, io, sys, contextlib, traceback
 
+# Kept aside: the learner's code shares this interpreter and may replace them.
+_ztb_dumps, _ztb_loads, _ztb_limit = json.dumps, json.loads, sys.getrecursionlimit()
+
 def _ztb_run(code, tests_json, max_steps=0):
     ns = {"__name__": "__main__"}
     out = io.StringIO()
@@ -25,7 +28,11 @@ def _ztb_run(code, tests_json, max_steps=0):
             if f.filename == "<code>":
                 line = f.lineno
         where = f" (ligne {line})" if line else ""
-        return f"{type(e).__name__}: {e.msg if isinstance(e, SyntaxError) else e}{where}"
+        try:
+            text = str(e.msg if isinstance(e, SyntaxError) else e)
+        except BaseException:
+            text = "message illisible"
+        return f"{type(e).__name__}: {text}{where}"[:600]
     if max_steps:
         sys.settrace(tracer)
     try:
@@ -35,7 +42,7 @@ def _ztb_run(code, tests_json, max_steps=0):
             except BaseException as e:
                 res["error"] = describe(e)
             else:
-                for t in json.loads(tests_json):
+                for t in _ztb_loads(tests_json):
                     expected = eval(t["expected"], {})
                     row = {"call": t["call"], "expected": repr(expected), "got": "", "ok": False}
                     try:
@@ -47,8 +54,9 @@ def _ztb_run(code, tests_json, max_steps=0):
                     res["tests"].append(row)
     finally:
         sys.settrace(None)
+        sys.setrecursionlimit(_ztb_limit)
     res["stdout"] = out.getvalue()[:4000]
-    return json.dumps(res)
+    return _ztb_dumps(res)
 `
 
 export function finish(raw: Omit<RunResult, 'ok'>): RunResult {

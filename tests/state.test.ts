@@ -46,6 +46,20 @@ describe('progress', () => {
     expect(station(s, k).status).toBe('tenue')
     expect(station(answer(s, parsons!, k.id, false, addDays(T, 42)), k).status).toBe('en-cours')
   })
+  it('does not mark a station held when it was practised the day before, or after several runs', () => {
+    let s = answer(emptyState(), parsons!, k.id, true, T)
+    s = answer(s, recall!, k.id, true, addDays(T, 20))
+    expect(station(answer(s, parsons!, k.id, true, addDays(T, 21)), k).status).toBe('en-cours')
+    expect(station(answer(s, parsons!, k.id, true, addDays(T, 60), false), k).status).toBe('en-cours')
+    expect(station(answer(s, parsons!, k.id, true, addDays(T, 60)), k).status).toBe('tenue')
+  })
+  it('remembers a dropped boss as seen, without counting the day', () => {
+    const b = { id: 'b1', day: T, solved: false, alone: false, minutes: 0, plan: '', cause: null, cancelled: true }
+    const s = recordBoss(emptyState(), b)
+    expect(activeDays(s).size).toBe(0)
+    expect(solvedAlone(recordBoss(s, { ...b, solved: true, alone: true, cancelled: false }))).toBe(0)
+    expect(parseState(JSON.stringify(s))).toEqual(s)
+  })
   it('counts a boss once, unseen, solved and without AI', () => {
     const b = { id: 'b1', day: T, solved: true, alone: true, minutes: 30, plan: '', cause: null }
     let s = recordBoss(emptyState(), { ...b, solved: false })
@@ -64,7 +78,7 @@ describe('progress', () => {
 
 describe('import', () => {
   it('round-trips a real state', () => {
-    const s = finishSession(addNote(answer(emptyState(), recall!, k.id, false, T), 'q', 'r', T), T)
+    const s = finishSession(addNote(answer(emptyState(), recall!, k.id, false, T), 'q', 'r', T), T, k.id)
     expect(parseState(JSON.stringify(s))).toEqual(s)
   })
   it.each(['', 'null', '[]', '{}', '{"version":2}', '{"version":1,"attempts":[{}]}', JSON.stringify({ ...emptyState(), reviews: { a: { due: 'demain' } } })])('refuses %s', (t) => {

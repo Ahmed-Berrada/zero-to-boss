@@ -1,7 +1,7 @@
-import { MAX_REVIEWS } from '../config'
+import { HELD_AFTER_DAYS, MAX_REVIEWS } from '../config'
 import { PRODUCTION, type Exercise, type Skill } from '../content/types'
-import type { Day } from '../state/day'
-import { dueReviews, station, type Note, type State } from '../state/model'
+import { daysBetween, type Day } from '../state/day'
+import { dueReviews, type Note, type State } from '../state/model'
 
 export type Step =
   | { kind: 'review'; ex: Exercise; skill: Skill }
@@ -30,29 +30,46 @@ function pick(s: State, pool: Exercise[], n: number): Exercise[] {
     .map((x) => x.ex)
 }
 
-/** Finish what is started, but do not stay twice in a row on the same line. */
-export function suggestSkill(s: State, skills: Skill[]): Skill {
-  const lastSkill = s.attempts.at(-1)?.skill
-  const lastLine = skills.find((k) => k.id === lastSkill)?.line
-  const status = new Map(skills.map((k) => [k.id, station(s, k).status]))
-  const lastSeen = (k: Skill) => s.attempts.findLastIndex((a) => a.skill === k.id)
+const feasible = (ex: Exercise, device: Device) => device === 'desktop' || !TYPING.has(ex.type)
+
+/**
+ * Finish what is started, without staying on the same line. One session in three goes back to a
+ * finished station that has not been practised for a while: keeping the basics is half the point.
+ */
+export function suggestSkill(s: State, skills: Skill[], today: Day, device: Device): Skill {
+  const lineOf = new Map(skills.map((k) => [k.id, k.line]))
+  const passed = new Set(s.attempts.filter((a) => a.ok).map((a) => a.ex))
+  const last = new Map<string, number>()
+  const perLine = new Map<string, number>()
+  s.attempts.forEach((a, i) => {
+    last.set(a.skill, i)
+    const l = lineOf.get(a.skill)
+    if (l) perLine.set(l, (perLine.get(l) ?? 0) + 1)
+  })
+  const isNew = (id: string) => !last.has(id) && !s.lessons[id]
+  const upkeep = s.sessions.length % 3 === 2
+
   const score = (k: Skill): number => {
-    const st = status.get(k.id)
-    const ready = k.requires.every((r) => (status.get(r) ?? 'acquise') !== 'nouvelle')
-    if (st === 'en-cours') return 0
-    if (st === 'nouvelle' && ready) return 1
-    return st === 'nouvelle' ? 2 : 3
+    if (isNew(k.id)) return k.requires.every((r) => !lineOf.has(r) || !isNew(r)) ? 1 : 2
+    if (k.exercises.some((e) => !passed.has(e.id) && feasible(e, device))) return 0
+    const at = last.get(k.id)
+    return upkeep && at !== undefined && daysBetween(s.attempts[at]!.day, today) >= HELD_AFTER_DAYS ? -1 : 3
   }
+  const scores = new Map(skills.map((k) => [k.id, score(k)]))
   const lines = [...new Set(skills.map((k) => k.line))]
-  const started = (k: Skill) => s.attempts.filter((a) => skills.find((x) => x.id === a.skill)?.line === k.line).length
-  const order = (a: Skill, b: Skill) =>
-    score(a) - score(b) || started(a) - started(b) || lastSeen(a) - lastSeen(b) || lines.indexOf(a.line) - lines.indexOf(b.line) || a.order - b.order
-  const others = skills.filter((k) => k.line !== lastLine)
-  return (others.length ? others : skills).toSorted(order)[0]!
+  const compare = (a: Skill, b: Skill) => {
+    const sa = scores.get(a.id)!
+    const known = sa === 1 || sa === 2 ? 0 : (last.get(a.id) ?? -1) - (last.get(b.id) ?? -1)
+    return sa - scores.get(b.id)! || known || (perLine.get(a.line) ?? 0) - (perLine.get(b.line) ?? 0)
+      || lines.indexOf(a.line) - lines.indexOf(b.line) || a.order - b.order
+  }
+  const recent = [s.lastSkill, s.attempts.at(-1)?.skill].map((id) => lineOf.get(id ?? ''))
+  const others = skills.filter((k) => !recent.includes(k.line))
+  return (others.length ? others : skills).toSorted(compare)[0]!
 }
 
 export function buildSession(s: State, skills: Skill[], today: Day, device: Device, skillId?: string): Step[] {
-  const chosen = skills.find((k) => k.id === skillId) ?? suggestSkill(s, skills)
+  const chosen = skills.find((k) => k.id === skillId) ?? suggestSkill(s, skills, today, device)
   const byEx = new Map(skills.flatMap((k) => k.exercises.map((ex) => [ex.id, { ex, skill: k }] as const)))
   const steps: Step[] = []
 
@@ -61,21 +78,29 @@ export function buildSession(s: State, skills: Skill[], today: Day, device: Devi
     const note = s.notes.find((n) => n.id === id)
     const found = byEx.get(id)
     if (note) steps.push({ kind: 'note', note })
-    else if (found) steps.push({ kind: 'review', ...found })
+    // On a phone, code to type stays due until the next session at a computer.
+    else if (found && feasible(found.ex, device)) steps.push({ kind: 'review', ...found })
   }
 
-  if (!s.lessons[chosen.id]) steps.push({ kind: 'lesson', skill: chosen })
-
   const used = new Set(steps.flatMap((x) => (x.kind === 'review' ? [x.ex.id] : [])))
-  const pool = chosen.exercises.filter((e) => !used.has(e.id))
-  const reading = pick(s, pool.filter((e) => !PRODUCTION.has(e.type)), 2)
-  const all = pool.filter((e) => PRODUCTION.has(e.type))
-  const guided = pick(s, all.filter((e) => !TYPING.has(e.type)), device === 'phone' ? 2 : 1)
-  const typed = device === 'phone' && guided.length ? [] : pick(s, all.filter((e) => TYPING.has(e.type)), 2 - guided.length)
-  let production = [...guided, ...typed]
-  if (!production.length) production = pick(s, skills.filter((k) => k.line !== 'entretien' && k.id !== chosen.id && s.lessons[k.id]).flatMap((k) => k.exercises).filter((e) => PRODUCTION.has(e.type) && !used.has(e.id) && (device === 'desktop' || !TYPING.has(e.type))), 1)
+  const free = (k: Skill) => k.exercises.filter((e) => !used.has(e.id) && feasible(e, device))
+  const produced = (e: Exercise) => PRODUCTION.has(e.type)
+  const pool = free(chosen)
+  const reading = pick(s, pool.filter((e) => !produced(e)), 2)
+  const guided = pick(s, pool.filter((e) => produced(e) && !TYPING.has(e.type)), device === 'phone' ? 2 : 1)
+  const typed = pick(s, pool.filter((e) => TYPING.has(e.type)), 2 - guided.length)
+  const own = [...guided, ...typed]
 
-  for (const ex of [...reading, ...production]) steps.push({ kind: 'exercise', ex, skill: byEx.get(ex.id)!.skill })
-  steps.push({ kind: 'say', skill: chosen })
+  // A station without code borrows one production: every session has some.
+  let borrowed: Exercise[] = []
+  if (!own.length) {
+    const others = skills.filter((k) => k.id !== chosen.id)
+    borrowed = pick(s, others.filter((k) => s.lessons[k.id]).flatMap(free).filter(produced), 1)
+    if (!borrowed.length) borrowed = pick(s, others.filter((k) => !k.requires.length).flatMap(free).filter((e) => produced(e) && !TYPING.has(e.type)), 1)
+  }
+
+  const exercise = (ex: Exercise): Step => ({ kind: 'exercise', ...byEx.get(ex.id)! })
+  if (!s.lessons[chosen.id]) steps.push({ kind: 'lesson', skill: chosen })
+  steps.push(...reading.map(exercise), ...own.map(exercise), ...borrowed.map(exercise), { kind: 'say', skill: chosen })
   return steps
 }
