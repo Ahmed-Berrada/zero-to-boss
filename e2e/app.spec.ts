@@ -37,7 +37,9 @@ for (const id of process.env.ALL ? skills.map((s) => s.id) : ['algo-complexite',
     if (seen.some((t) => ['parsons', 'fill', 'code', 'sql'].includes(t))) await expect(page.getByText('1 jour sur 5')).toBeVisible()
     await page.getByRole('button', { name: 'Revenir au parcours' }).click()
     await page.reload()
-    await expect(page.locator(`a[href="#/etape/${id}"] .sr`)).toContainText('en cours')
+    await expect(page.locator('.path li')).not.toHaveCount(0)
+    await page.goto(`/#/etape/${id}`)
+    await expect(page.getByText('étape en cours')).toBeVisible()
   })
 
 const firstOf = (type: string) => skills.flatMap((s) => s.exercises.map((e) => ({ s, e }))).find((x) => x.e.type === type)!
@@ -187,7 +189,10 @@ test('deux onglets ne s’effacent pas', async ({ page, context }) => {
   }
   await page.goto('/')
   await page.reload()
-  for (const id of ['algo-complexite', 'py-mutabilite']) await expect(page.locator(`a[href="#/etape/${id}"] .sr`)).toContainText('en cours')
+  for (const id of ['algo-complexite', 'py-mutabilite']) {
+    await page.goto(`/#/etape/${id}`)
+    await expect(page.getByText('étape en cours')).toBeVisible()
+  }
 })
 
 test.describe('sans service worker', () => {
@@ -203,6 +208,15 @@ test.describe('sans service worker', () => {
     await page.getByRole('button', { name: 'Recharger SQL' }).click()
     await expect(page.locator('.tables table').first()).toBeVisible({ timeout: 20_000 })
   })
+})
+
+test('chaque matière montre son parcours', async ({ page }) => {
+  await page.goto('/')
+  for (const [name, line] of [['Python', 'python'], ['SQL', 'sql'], ['Socle tech', 'socle'], ['Entretien', 'entretien'], ['Algorithmes', 'algo']] as const) {
+    await page.getByRole('button', { name }).click()
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
+    await expect(page.locator('.path li')).toHaveCount(skills.filter((s) => s.line === line).length)
+  }
 })
 
 test('tient sur un écran de 320 px', async ({ page }) => {

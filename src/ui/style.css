@@ -176,6 +176,7 @@ figcaption { color: var(--soft); font-size: .9375rem; margin-top: .5rem; }
 .code code { font-size: 1em; font-stretch: inherit; }
 :is(p, li, span, td, th, h2) > code { background: var(--sunken); border-radius: .375rem; padding: .1em .35em; overflow-wrap: anywhere; }
 .table-scroll { overflow-x: auto; }
+:is(td, th) > code { overflow-wrap: normal; }
 table { border-collapse: separate; border-spacing: 0; background: var(--sheet); font-variant-numeric: tabular-nums; border: 2px solid var(--rule); border-radius: .75rem; overflow: hidden; }
 caption { text-align: left; font-weight: 800; padding-bottom: .375rem; }
 th, td { text-align: left; padding: .4375rem .875rem; font-size: .9375rem; }
