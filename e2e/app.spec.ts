@@ -35,6 +35,7 @@ for (const id of process.env.ALL ? skills.map((s) => s.id) : ['algo-complexite',
     const seen = await playSession(page, id)
     expect(seen[0]).toBe('lesson')
     await expect(page.getByRole('heading', { name: 'Séance terminée' })).toBeVisible()
+    expect(await page.evaluate(() => scrollY)).toBe(0)
     if (seen.some((t) => ['parsons', 'fill', 'code', 'sql'].includes(t))) await expect(page.getByText('1 jour sur 5')).toBeVisible()
     await page.getByRole('button', { name: 'Revenir au parcours' }).click()
     await page.reload()
@@ -218,6 +219,33 @@ test('chaque matière montre son parcours', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
     await expect(page.locator('.path li')).toHaveCount(skills.filter((s) => s.line === line).length)
   }
+})
+
+test('sans animation si le système le demande', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const body = page.locator('.start [data-part=body]')
+  const before = await body.getAttribute('transform')
+  await page.mouse.move(10, 10)
+  await page.waitForTimeout(700)
+  expect(await body.getAttribute('transform')).toBe(before)
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+})
+
+test('la mascotte réagit, puis se repose hors de vue', async ({ page }) => {
+  await page.goto('/')
+  const mascot = page.locator('.start .mascot')
+  await page.waitForTimeout(1500)
+  await mascot.click()
+  await expect.poll(() => mascot.locator('[data-part=face]').getAttribute('opacity')).toBe('0')
+  await expect.poll(() => mascot.locator('[data-part=face]').getAttribute('opacity')).toBe('1')
+  await page.setViewportSize({ width: 400, height: 500 })
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  await page.waitForTimeout(1500)
+  const still = () => mascot.locator('[data-part=body]').getAttribute('transform')
+  const a = await still()
+  await page.waitForTimeout(500)
+  expect(await still()).toBe(a)
 })
 
 test('tient sur un écran de 320 px', async ({ page }) => {

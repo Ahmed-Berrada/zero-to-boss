@@ -59,14 +59,14 @@ export function Home() {
             const p = progressOf(s, k)
             const x = WIND[i % WIND.length]!
             return (
-              <li key={k.id} data-status={p.status} data-next={k.id === next.id || undefined} style={{ '--x': x, '--part': `${(100 * p.done) / p.total}%` } as React.CSSProperties}>
+              <li key={k.id} data-status={p.status} data-next={k.id === next.id || undefined} style={{ '--i': Math.min(i, 7), '--x': x, '--part': `${(100 * p.done) / p.total}%` } as React.CSSProperties}>
                 {k.id === next.id && <span className="here" aria-hidden="true">C’est ici</span>}
-                <a href={`#/etape/${k.id}`}>
+                <a href={`#/etape/${k.id}`} onClick={(e) => { (e.currentTarget.querySelector('.node') as HTMLElement).style.viewTransitionName = 'step' }}>
                   <span className="ring" aria-hidden="true"><span className="node">{p.status === 'tenue' ? <CrownIcon /> : p.status === 'acquise' ? <CheckIcon /> : i + 1}</span></span>
                   <span className="name">{k.title}</span>
                   <span className="sr">, {STATUS[p.status]}, {p.done} exercices réussis sur {p.total}{k.id === next.id && ', prochaine séance'}</span>
                 </a>
-                {Math.abs(x) === 1.6 && <Mascot className={x > 0 ? 'beside left' : 'beside right'} mood={x > 0 ? 'idle' : 'happy'} crown={crown} />}
+                {Math.abs(x) === 1.6 && <Mascot kind={x > 0 ? 'un' : 'zero'} className={x > 0 ? 'beside left' : 'beside right'} mood={x > 0 ? 'idle' : 'happy'} crown={crown} />}
               </li>
             )
           })}

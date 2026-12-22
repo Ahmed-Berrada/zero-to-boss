@@ -67,8 +67,8 @@ export function BossPage() {
       </div>
       {!drawn && <div className="actions"><button className="primary" disabled={!pool.length} onClick={draw}>Tirer un problème</button></div>}
       {!drawn && <p className="quiet">{pool.length === 0 ? 'Aucun problème à ce niveau. Choisis-en un autre.' : unseen.length ? `${unseen.length} problème${unseen.length > 1 ? 's' : ''} jamais vu${unseen.length > 1 ? 's' : ''} à ce niveau.` : 'Tu les as tous vus à ce niveau : le prochain ne comptera pas comme inédit.'}</p>}
-      {drawn && <section className="card">
-        <FocusHeading key={drawn.id}>{drawn.title}</FocusHeading><p>{drawn.site}, {drawn.minutes} minutes. Le chrono démarre à l’ouverture.</p>
+      {drawn && <section className="card drawn" key={drawn.id}>
+        <FocusHeading>{drawn.title}</FocusHeading><p>{drawn.site}, {drawn.minutes} minutes. Le chrono démarre à l’ouverture.</p>
         <div className="actions"><a className="primary" href={drawn.url} target="_blank" rel="noreferrer" onClick={() => save({ id: drawn.id, startedAt: Date.now(), plan: '' })}>Ouvrir et lancer le chrono</a>
           <button className="secondary" onClick={draw}>En tirer un autre</button></div>
       </section>}

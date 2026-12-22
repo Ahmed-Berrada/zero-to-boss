@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { APP_NAME } from '../config'
 import { useSaveError } from '../state/store'
 import { BossPage } from './Boss'
@@ -15,7 +16,13 @@ function useRoute(): string[] {
   const read = () => location.hash.replace(/^#\/?/, '').split('/')
   const [route, setRoute] = useState(read)
   useEffect(() => {
-    const on = () => { setRoute(read()); scrollTo(0, 0) }
+    const show = () => { flushSync(() => setRoute(read())); scrollTo(0, 0) }
+    const on = () => {
+      if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return show()
+      const t = document.startViewTransition(show)
+      // A newer navigation, or a hidden tab, skips the animation: the page still changes.
+      t.ready.catch(() => {}); t.finished.catch(() => {})
+    }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   }, [])

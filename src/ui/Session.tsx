@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { skills } from '../content/load'
 import type { LineId, Skill } from '../content/types'
 import { buildSession, type Device, type Step } from '../session/build'
@@ -7,7 +7,7 @@ import { addNote, answer, answerNote, CAUSES, finishSession, readLesson, recordC
 import { getState, update } from '../state/store'
 import { External, FocusHeading, host, LessonBlocks, LineBadge, Rich } from './bits'
 import { ExerciseView, FreeRecall } from './exercises'
-import { Mascot, Says } from './Mascot'
+import { Burst, Mascot, Says } from './Mascot'
 import { Week } from './Week'
 
 export const device = (): Device => (matchMedia('(pointer: coarse)').matches && innerWidth < 800 ? 'phone' : 'desktop')
@@ -88,7 +88,7 @@ function Feedback({ ok, id, explain, source, comesBack, onNext }: { ok: boolean;
   useEffect(() => button.current?.focus({ preventScroll: true }), [])
   return (
     <aside className="feedback" data-state={ok ? 'right' : 'wrong'}>
-      <Mascot mood={ok ? 'cheer' : 'think'} />
+      <span className="reaction">{ok && <Burst />}<Mascot mood={ok ? 'happy' : 'think'} /></span>
       <div role="status">
         <h2>{ok ? 'C’est juste' : 'À revoir'}</h2>
         {explain && <p><Rich text={explain} /></p>}
@@ -148,9 +148,10 @@ function Say({ skill, askCause, onNext }: { skill: Skill; askCause: boolean; onN
 
 function Finished({ skill, tally, onExit }: { skill: Skill; tally: { right: number; total: number }; onExit: () => void }) {
   const st = progressOf(getState(), skill)
+  useLayoutEffect(() => scrollTo(0, 0), [])
   return (
     <main className="finished">
-      <Mascot mood="cheer" crown={solvedAlone(getState()) > 0} />
+      <span className="reaction"><Burst count={36} /><Mascot kind="un" mood="happy" /><Mascot mood="cheer" crown={solvedAlone(getState()) > 0} hole /></span>
       <h1>Séance terminée</h1>
       <Week fresh />
       <p className="lead">{tally.right} exercice{tally.right > 1 ? 's' : ''} sur {tally.total} réussi{tally.right > 1 ? 's' : ''} du premier essai. Étape {skill.title} : {st.done} sur {st.total}.</p>
