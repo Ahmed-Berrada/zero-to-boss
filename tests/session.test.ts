@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { LineId } from '../src/content/types'
 import { buildSession, suggestSkill, type Device } from '../src/session/build'
 import { addDays } from '../src/state/day'
-import { addNote, answer, answerNote, emptyState, finishSession, readLesson, station, weekProgress, type State } from '../src/state/model'
+import { addNote, answer, answerNote, emptyState, finishSession, readLesson, progressOf, weekProgress, type State } from '../src/state/model'
 import { skill } from './fixtures'
 
 const T = '2027-01-06'
@@ -85,7 +85,7 @@ describe('months of use, on the real curriculum', () => {
         else if (x.kind !== 'say') s = answer(s, x.ex, x.skill.id, ok, day)
       }
       s = finishSession(s, day, chosen.at(-1)!)
-      expect(weekProgress(s, day).find((d) => d.today)!.done, `jour ${i} composté`).toBe(true)
+      expect(weekProgress(s, day).find((d) => d.today)!.done, `jour ${i} validé`).toBe(true)
     }
     return { s, chosen }
   }
@@ -94,8 +94,10 @@ describe('months of use, on the real curriculum', () => {
     const { s, chosen } = simulate(300, device, rate)
     const lineOf = (id: string) => real.find((k) => k.id === id)!.line
     chosen.slice(1).forEach((id, i) => expect(lineOf(id) === 'entretien' && lineOf(chosen[i]!) === 'entretien', `jour ${i}`).toBe(false))
-    expect(new Set(chosen).size, 'stations vues').toBe(real.length)
-    expect(new Set(chosen.slice(0, 60)).size, 'stations vues en 60 jours').toBeGreaterThanOrEqual(12)
-    expect(real.filter((k) => station(s, k).status === 'tenue').length, 'stations tenues').toBeGreaterThanOrEqual(rate === 100 ? 25 : 12)
+    const algo = chosen.slice(0, 26).filter((id) => lineOf(id) === 'algo').length
+    expect(algo, 'algo une séance sur deux').toBeGreaterThanOrEqual(11)
+    expect(new Set(chosen).size, 'étapes vues').toBe(real.length)
+    expect(new Set(chosen.slice(0, 60)).size, 'étapes vues en 60 jours').toBeGreaterThanOrEqual(12)
+    expect(real.filter((k) => progressOf(s, k).status === 'tenue').length, 'étapes tenues').toBeGreaterThanOrEqual(rate === 100 ? 25 : 10)
   })
 })

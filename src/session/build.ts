@@ -33,8 +33,8 @@ function pick(s: State, pool: Exercise[], n: number): Exercise[] {
 const feasible = (ex: Exercise, device: Device) => device === 'desktop' || !TYPING.has(ex.type)
 
 /**
- * Finish what is started, without staying on the same line. One session in three goes back to a
- * finished station that has not been practised for a while: keeping the basics is half the point.
+ * Finish what is started, without staying on the same subject. One session in three goes back to a
+ * finished skill that has not been practised for a while: keeping the basics is half the point.
  */
 export function suggestSkill(s: State, skills: Skill[], today: Day, device: Device): Skill {
   const lineOf = new Map(skills.map((k) => [k.id, k.line]))
@@ -64,6 +64,9 @@ export function suggestSkill(s: State, skills: Skill[], today: Day, device: Devi
       || lines.indexOf(a.line) - lines.indexOf(b.line) || a.order - b.order
   }
   const recent = [s.lastSkill, s.attempts.at(-1)?.skill].map((id) => lineOf.get(id ?? ''))
+  // Algorithms serve every kind of interview: they get every other session.
+  const algo = skills.filter((k) => k.line === 'algo' && scores.get(k.id)! < 3)
+  if (algo.length && !recent.includes('algo')) return algo.toSorted(compare)[0]!
   const others = skills.filter((k) => !recent.includes(k.line))
   return (others.length ? others : skills).toSorted(compare)[0]!
 }
@@ -91,7 +94,7 @@ export function buildSession(s: State, skills: Skill[], today: Day, device: Devi
   const typed = pick(s, pool.filter((e) => TYPING.has(e.type)), 2 - guided.length)
   const own = [...guided, ...typed]
 
-  // A station without code borrows one production: every session has some.
+  // A skill without code borrows one production: every session has some.
   let borrowed: Exercise[] = []
   if (!own.length) {
     const others = skills.filter((k) => k.id !== chosen.id)
