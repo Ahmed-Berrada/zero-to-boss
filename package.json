@@ -1,0 +1,36 @@
+{
+  "name": "zero-to-boss",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Ahmed BERRADA",
+  "scripts": {
+    "assets": "node scripts/copy-pyodide.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:srs": "vitest run --config vitest.srs.config.ts",
+    "e2e": "playwright test --trace off"
+  },
+  "dependencies": {
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-sql": "6.10.0",
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+    "codemirror": "6.0.2",
+    "pyodide": "314.0.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}
