@@ -71,7 +71,7 @@ class Runtime {
         if (e.data.id !== id) return
         stop()
         if (e.data.type === 'result') resolve(e.data.value as T)
-        else { this.kill(new RunCancelled()); reject(new RunCrash(e.data.message)) }
+        else this.kill(new RunCrash(e.data.message)) // rejects this run through slot.abort
       }
       slot.worker.addEventListener('message', onMessage)
       slot.worker.postMessage({ type: 'run', id, ...message })

@@ -19,6 +19,7 @@ async function open(page: Page, skillId: string, exId: string) {
     attempts: skill.exercises.map((e) => ({ ex: e.id, skill: skillId, day, ok: e.id !== exId, production: false, clean: true })),
   }
   await importState(page, JSON.stringify(state))
+  await expect(page.getByText('Progression importée.')).toBeVisible() // a session is built once, when it opens
   await page.goto(`/#/seance/${skillId}`)
 }
 
@@ -161,7 +162,7 @@ test('un code qui fait tomber Python donne la vraie cause, puis tout repart', as
   await setCode(page, 'import os\nos._exit(1)')
   await run(page)
   await expect(page.locator('.run-output .error')).toBeVisible({ timeout: 15_000 })
-  await expect(page.locator('.run-output')).not.toContainText('boucle')
+  await expect(page.locator('.run-output')).toContainText('fait tomber Python')
   await setCode(page, 'import json\njson.dumps = None')
   await run(page)
   await expect(page.locator('.run-output .error')).toBeVisible({ timeout: 30_000 })
