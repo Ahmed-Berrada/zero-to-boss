@@ -206,7 +206,7 @@ summary { cursor: pointer; font-weight: 600; }
 .code-line input { position: absolute; opacity: 0; }
 .num { color: var(--soft); font: .8125rem var(--mono); width: 1.25rem; text-align: right; }
 .strip { max-width: 100%; text-align: left; background: var(--tile); border: 2px solid var(--rule); border-radius: 4px; padding: .5rem .75rem; min-height: 2.75rem; overflow-x: auto; }
-.strip code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.strip code { display: block; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
 .assembly { list-style: none; background: var(--code); border: 1px solid var(--rule); border-left: 8px solid var(--line); border-radius: 4px; padding: .625rem; min-height: 6rem; display: grid; gap: .375rem; align-content: start; }
 .assembly li { display: flex; gap: .375rem; min-width: 0; }
 .assembly .strip { flex: 1; min-width: 0; }

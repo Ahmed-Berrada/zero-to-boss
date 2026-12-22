@@ -43,7 +43,7 @@ export async function solve(page: Page, ex: Exercise, skill: Skill) {
     case 'parsons':
       for (const l of ex.lines) {
         const bank = page.locator('.bank .strip')
-        const texts = await bank.evaluateAll((els) => els.map((e) => e.textContent))
+        const texts = await bank.evaluateAll((els) => els.map((e) => e.querySelector('code')!.dataset.line))
         await bank.nth(texts.indexOf(l)).click()
       }
       break

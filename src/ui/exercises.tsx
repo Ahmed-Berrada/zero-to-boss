@@ -101,6 +101,12 @@ function PredictView({ ex, onDone, locked }: Props<Predict>) {
   )
 }
 
+/** Indentation as padding, so a line that wraps on a phone keeps it. */
+function StripCode({ line }: { line: string }) {
+  const text = line.trimStart()
+  return <code data-line={line} style={{ paddingLeft: `${line.length - text.length + 2}ch` }}>{text}</code>
+}
+
 function BugView({ ex, onDone, locked }: Props<Bug>) {
   const [picked, setPicked] = useState<number | null>(null)
   return (
@@ -152,7 +158,7 @@ function ParsonsView({ ex, onDone, locked, seed }: Props<Parsons>) {
         {code.length === 0 && <li className="empty">Ton programme se construit ici.</li>}
         {code.map((l, at) => (
           <li key={chosen[at]}>
-            <button type="button" className="strip" disabled={locked} onClick={() => remove(at)} aria-label={`Retirer : ${l.trim()}`}><code>{l}</code></button>
+            <button type="button" className="strip" disabled={locked} onClick={() => remove(at)} aria-label={`Retirer : ${l.trim()}`}><StripCode line={l} /></button>
             {!locked && <span className="nudge">
               <button type="button" disabled={at === 0} onClick={() => move(at, -1)} aria-label={`Monter : ${l.trim()}`}>▲</button>
               <button type="button" disabled={at === code.length - 1} onClick={() => move(at, 1)} aria-label={`Descendre : ${l.trim()}`}>▼</button>
@@ -161,7 +167,7 @@ function ParsonsView({ ex, onDone, locked, seed }: Props<Parsons>) {
         ))}
       </ol>
       {!locked && <div className="bank" role="group" aria-label="Lignes disponibles">
-        {bank.map((_, i) => i).filter((i) => !chosen.includes(i)).map((i, at) => <button key={i} type="button" className="strip" onClick={() => add(i, at)}><code>{bank[i]}</code></button>)}
+        {bank.map((_, i) => i).filter((i) => !chosen.includes(i)).map((i, at) => <button key={i} type="button" className="strip" onClick={() => add(i, at)}><StripCode line={bank[i]!} /></button>)}
       </div>}
       {locked && code.join('\n') !== ex.lines.join('\n') && <div className="model-answer"><h3>Programme attendu</h3><Code>{ex.lines.join('\n')}</Code></div>}
       {!locked && <div className="actions"><button className="primary" disabled={!code.length} onClick={() => onDone(code.join('\n') === ex.lines.join('\n'))}>Vérifier</button>
