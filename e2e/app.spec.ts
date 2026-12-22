@@ -190,17 +190,19 @@ test('deux onglets ne s’effacent pas', async ({ page, context }) => {
   for (const id of ['algo-complexite', 'py-mutabilite']) await expect(page.locator(`a[href="#/station/${id}"] .sr`)).toContainText('en cours')
 })
 
-test('les tables SQL reviennent après une coupure', async ({ page, context }) => {
-  computerOnly()
-  const { s, e } = firstOf('sql')
-  await open(page, s.id, e.id)
-  await page.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k) })
-  await context.route(/sqlite3.*\.wasm/, (r) => r.abort())
-  await page.reload()
-  await page.getByRole('button', { name: 'Recharger SQL' }).waitFor({ timeout: 20_000 })
-  await context.unroute(/sqlite3.*\.wasm/)
-  await page.getByRole('button', { name: 'Recharger SQL' }).click()
-  await expect(page.locator('.tables table').first()).toBeVisible({ timeout: 20_000 })
+test.describe('sans service worker', () => {
+  // It would answer from its cache, or fetch past the simulated outage.
+  test.use({ serviceWorkers: 'block' })
+  test('les tables SQL reviennent après une coupure', async ({ page, context }) => {
+    computerOnly()
+    const { s, e } = firstOf('sql')
+    await context.route(/sqlite3.*\.wasm/, (r) => r.abort())
+    await open(page, s.id, e.id)
+    await page.getByRole('button', { name: 'Recharger SQL' }).waitFor({ timeout: 20_000 })
+    await context.unroute(/sqlite3.*\.wasm/)
+    await page.getByRole('button', { name: 'Recharger SQL' }).click()
+    await expect(page.locator('.tables table').first()).toBeVisible({ timeout: 20_000 })
+  })
 })
 
 test('tient sur un écran de 320 px', async ({ page }) => {
