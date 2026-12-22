@@ -68,11 +68,11 @@ export interface BossProblem {
 }
 
 export const LINES: Record<LineId, { name: string; code: string }> = {
-  algo: { name: 'Algorithmes', code: 'A' },
-  python: { name: 'Python', code: 'P' },
-  sql: { name: 'SQL', code: 'S' },
-  socle: { name: 'Socle tech', code: 'T' },
-  entretien: { name: 'Entretien', code: 'E' },
+  algo: { name: 'Algorithmes', code: '{ }' },
+  python: { name: 'Python', code: 'py' },
+  sql: { name: 'SQL', code: 'sql' },
+  socle: { name: 'Socle tech', code: '>_' },
+  entretien: { name: 'Entretien', code: '“ ”' },
 }
 export const LINE_IDS = Object.keys(LINES) as LineId[]
 

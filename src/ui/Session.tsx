@@ -3,11 +3,12 @@ import { skills } from '../content/load'
 import type { LineId, Skill } from '../content/types'
 import { buildSession, type Device, type Step } from '../session/build'
 import { toDay } from '../state/day'
-import { addNote, answer, answerNote, CAUSES, finishSession, readLesson, recordCause, station, type Cause } from '../state/model'
+import { addNote, answer, answerNote, CAUSES, finishSession, readLesson, recordCause, progressOf, solvedAlone, type Cause } from '../state/model'
 import { getState, update } from '../state/store'
-import { External, FocusHeading, host, LessonBlocks, lineStyle, LineBadge, Rich } from './bits'
+import { External, FocusHeading, host, LessonBlocks, LineBadge, Rich } from './bits'
 import { ExerciseView, FreeRecall } from './exercises'
-import { WeekTicket } from './WeekTicket'
+import { Mascot, Says } from './Mascot'
+import { Week } from './Week'
 
 export const device = (): Device => (matchMedia('(pointer: coarse)').matches && innerWidth < 800 ? 'phone' : 'desktop')
 const today = () => toDay(new Date())
@@ -51,11 +52,11 @@ export function Session({ skillId, onExit }: { skillId?: string; onExit: () => v
 
   const line: LineId = item.kind === 'note' ? main!.skill.line : item.skill.line
   return (
-    <div className="session" style={lineStyle(line)}>
+    <div className="session">
       <header className="session-head">
         <button className="close" onClick={onExit} aria-label="Quitter la séance (tes réponses validées sont enregistrées)">✕</button>
         <div className="track" role="progressbar" aria-label="Avancée de la séance" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={at}>
-          {items.map((_, i) => <span key={i} className="stop" data-state={i < at ? 'past' : i === at ? 'here' : undefined} />)}
+          <span style={{ width: `${(100 * at) / items.length}%` }} />
         </div>
       </header>
       <main className="session-body" ref={top} tabIndex={-1}>
@@ -74,7 +75,7 @@ export function Session({ skillId, onExit }: { skillId?: string; onExit: () => v
           <ExerciseView key={at} ex={item.ex} skillId={item.skill.id} seed={at + getState().sessions.length * 31 + 7} onDone={settle} locked={result !== null} />}
       </main>
       {result !== null && (
-        <Feedback ok={result} onNext={next}
+        <Feedback ok={result} onNext={next} id={'ex' in item ? item.ex.id : ''}
           explain={'ex' in item ? item.ex.explain : ''} source={'ex' in item ? item.ex.source : ''}
           comesBack={!result && !item.retry && 'ex' in item} />
       )}
@@ -82,15 +83,17 @@ export function Session({ skillId, onExit }: { skillId?: string; onExit: () => v
   )
 }
 
-function Feedback({ ok, explain, source, comesBack, onNext }: { ok: boolean; explain: string; source: string; comesBack: boolean; onNext: () => void }) {
+function Feedback({ ok, id, explain, source, comesBack, onNext }: { ok: boolean; id: string; explain: string; source: string; comesBack: boolean; onNext: () => void }) {
   const button = useRef<HTMLButtonElement>(null)
   useEffect(() => button.current?.focus({ preventScroll: true }), [])
   return (
     <aside className="feedback" data-state={ok ? 'right' : 'wrong'}>
+      <Mascot mood={ok ? 'cheer' : 'think'} />
       <div role="status">
         <h2>{ok ? 'C’est juste' : 'À revoir'}</h2>
         {explain && <p><Rich text={explain} /></p>}
         <p className="quiet">{source && <External href={source}>Source : {host(source)}</External>}{comesBack && ' Tu le retrouveras avant la fin de la séance, puis demain.'}</p>
+        {id && <p className="quiet">Une erreur dans l’exercice ? Note son numéro : <code>{id}</code></p>}
       </div>
       <button ref={button} className="primary" onClick={onNext}>Continuer</button>
     </aside>
@@ -127,7 +130,7 @@ function Say({ skill, askCause, onNext }: { skill: Skill; askCause: boolean; onN
   return (
     <div>
       <h2 className="prompt"><Rich text={skill.say} /></h2>
-      <p>Explique à voix haute, comme devant quelqu’un. Rien n’est enregistré.</p>
+      <Says mood="listen">Explique à voix haute, comme devant quelqu’un. Rien n’est enregistré.</Says>
       {!done && (left === null
         ? <div className="actions"><button className="primary" onClick={() => setLeft(60)}>Parler une minute</button></div>
         : <><p className="clock" role="timer" aria-live="off">{left} s</p><div className="actions"><button autoFocus className="primary" onClick={() => setDone(true)}>J’ai fini</button></div></>)}
@@ -144,14 +147,15 @@ function Say({ skill, askCause, onNext }: { skill: Skill; askCause: boolean; onN
 }
 
 function Finished({ skill, tally, onExit }: { skill: Skill; tally: { right: number; total: number }; onExit: () => void }) {
-  const st = station(getState(), skill)
+  const st = progressOf(getState(), skill)
   return (
-    <main className="finished" style={lineStyle(skill.line)}>
+    <main className="finished">
+      <Mascot mood="cheer" crown={solvedAlone(getState()) > 0} />
       <h1>Séance terminée</h1>
-      <WeekTicket punch />
-      <p className="lead">{tally.right} exercice{tally.right > 1 ? 's' : ''} sur {tally.total} réussi{tally.right > 1 ? 's' : ''} du premier essai. Station {skill.title} : {st.done} sur {st.total}.</p>
+      <Week fresh />
+      <p className="lead">{tally.right} exercice{tally.right > 1 ? 's' : ''} sur {tally.total} réussi{tally.right > 1 ? 's' : ''} du premier essai. Étape {skill.title} : {st.done} sur {st.total}.</p>
       <NoteForm />
-      <div className="actions"><button className="primary" onClick={onExit}>Revenir au plan</button></div>
+      <div className="actions"><button className="primary" onClick={onExit}>Revenir au parcours</button></div>
     </main>
   )
 }

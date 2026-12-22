@@ -2,15 +2,15 @@ import { useState } from 'react'
 import { skills } from '../content/load'
 import { LINE_IDS, LINES } from '../content/types'
 import { toDay } from '../state/day'
-import { CAUSES, emptyState, parseState, solvedAlone, station, type Cause } from '../state/model'
+import { CAUSES, emptyState, parseState, solvedAlone, progressOf, type Cause } from '../state/model'
 import { exportText, importText, update, useAppState } from '../state/store'
-import { lineStyle, LineBadge } from './bits'
-import { WeekTicket } from './WeekTicket'
+import { LineBadge } from './bits'
+import { Week } from './Week'
 
 export function Progres() {
   const s = useAppState()
   const [message, setMessage] = useState('')
-  const stations = skills.map((k) => ({ k, st: station(s, k) }))
+  const steps = skills.map((k) => ({ k, st: progressOf(s, k) }))
   const causes = [...s.causes.map((c) => c.cause), ...s.bosses.flatMap((b) => (b.cause ? [b.cause] : []))]
   const counts = (Object.keys(CAUSES) as Cause[]).map((c) => ({ c, n: causes.filter((x) => x === c).length })).filter((x) => x.n).sort((a, b) => b.n - a.n)
 
@@ -33,14 +33,14 @@ export function Progres() {
   return (
     <main className="page">
       <h1>Progrès</h1>
-      <p className="lead"><strong>{solvedAlone(s)}</strong> problème{solvedAlone(s) > 1 ? 's' : ''} inédit{solvedAlone(s) > 1 ? 's' : ''} résolu{solvedAlone(s) > 1 ? 's' : ''} sans IA, et <strong>{stations.filter((x) => x.st.status === 'tenue').length}</strong> station{stations.filter((x) => x.st.status === 'tenue').length > 1 ? 's' : ''} tenue{stations.filter((x) => x.st.status === 'tenue').length > 1 ? 's' : ''} après 21 jours.</p>
-      <WeekTicket />
-      <section><h2>Par ligne</h2><ul className="bars">{LINE_IDS.map((l) => {
-        const mine = stations.filter((x) => x.k.line === l)
+      <p className="lead"><strong>{solvedAlone(s)}</strong> problème{solvedAlone(s) > 1 ? 's' : ''} inédit{solvedAlone(s) > 1 ? 's' : ''} résolu{solvedAlone(s) > 1 ? 's' : ''} sans IA, et <strong>{steps.filter((x) => x.st.status === 'tenue').length}</strong> étape{steps.filter((x) => x.st.status === 'tenue').length > 1 ? 's' : ''} tenue{steps.filter((x) => x.st.status === 'tenue').length > 1 ? 's' : ''} après 21 jours.</p>
+      <Week />
+      <section><h2>Par matière</h2><ul className="bars">{LINE_IDS.map((l) => {
+        const mine = steps.filter((x) => x.k.line === l)
         if (!mine.length) return null
         const done = mine.reduce((n, x) => n + x.st.done, 0)
         const total = mine.reduce((n, x) => n + x.st.total, 0)
-        return <li key={l} style={lineStyle(l)}><LineBadge line={l} small /><span>{LINES[l].name}</span><span className="bar" aria-hidden="true"><span style={{ width: `${(100 * done) / total}%` }} /></span><span>{done} sur {total}</span></li>
+        return <li key={l}><LineBadge line={l} small /><span>{LINES[l].name}</span><span className="bar" aria-hidden="true"><span style={{ width: `${(100 * done) / total}%` }} /></span><span>{done} sur {total}</span></li>
       })}</ul></section>
       <section><h2>Ce qui te bloque</h2>{counts.length === 0 ? <p>Rien pour l’instant. Après un exercice raté, tu choisiras la cause et elle apparaîtra ici.</p>
         : <ul className="bars causes">{counts.map(({ c, n }) => <li key={c}><span>{CAUSES[c]}</span><span className="bar" aria-hidden="true"><span style={{ width: `${(100 * n) / counts[0]!.n}%` }} /></span><span>{n}</span></li>)}</ul>}</section>

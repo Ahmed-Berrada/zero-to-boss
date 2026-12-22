@@ -27,7 +27,7 @@ async function importState(page: Page, text: string) {
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(text) })
 }
 
-// ALL=1 plays every station.
+// ALL=1 plays every step.
 for (const id of process.env.ALL ? skills.map((s) => s.id) : ['algo-complexite', 'py-mutabilite', 'sql-select', 'socle-git', 'itw-star'])
   test(`séance complète : ${id}`, async ({ page }) => {
     test.slow()
@@ -35,9 +35,9 @@ for (const id of process.env.ALL ? skills.map((s) => s.id) : ['algo-complexite',
     expect(seen[0]).toBe('lesson')
     await expect(page.getByRole('heading', { name: 'Séance terminée' })).toBeVisible()
     if (seen.some((t) => ['parsons', 'fill', 'code', 'sql'].includes(t))) await expect(page.getByText('1 jour sur 5')).toBeVisible()
-    await page.getByRole('button', { name: 'Revenir au plan' }).click()
+    await page.getByRole('button', { name: 'Revenir au parcours' }).click()
     await page.reload()
-    await expect(page.locator(`a[href="#/station/${id}"] .sr`)).toContainText('en cours')
+    await expect(page.locator(`a[href="#/etape/${id}"] .sr`)).toContainText('en cours')
   })
 
 const firstOf = (type: string) => skills.flatMap((s) => s.exercises.map((e) => ({ s, e }))).find((x) => x.e.type === type)!
@@ -78,7 +78,7 @@ test('fermer en pleine séance conserve les réponses et la révision', async ({
   await page.getByRole('button', { name: 'M’exercer' }).click()
   await page.getByRole('button', { name: 'Je ne sais pas' }).click()
   await expect(page.locator('.feedback')).toHaveAttribute('data-state', 'wrong')
-  await page.goto('/#/station/algo-complexite')
+  await page.goto('/#/etape/algo-complexite')
   await page.reload()
   await expect(page.getByText('à revoir')).toHaveCount(1)
 })
@@ -93,7 +93,7 @@ test('export puis import, et refus d’un fichier invalide', async ({ page }) =>
   await page.getByRole('button', { name: 'Tout effacer' }).click()
   await importState(page, saved)
   await expect(page.getByText('Progression importée.')).toBeVisible()
-  await page.goto('/#/station/algo-complexite')
+  await page.goto('/#/etape/algo-complexite')
   await expect(page.getByText('à revoir')).toHaveCount(1)
 })
 
@@ -118,14 +118,14 @@ test('fonctionne hors ligne après une première visite', async ({ page, context
   await expect.poll(() => page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).length))).reduce((a, b) => a + b, 0))).toBeGreaterThanOrEqual(5)
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Le plan' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Algorithmes' })).toBeVisible()
 })
 
 test('aucun débordement horizontal, aucune requête vers un tiers', async ({ page }) => {
   const outside: string[] = []
   page.on('request', (r) => { if (!r.url().startsWith('http://localhost:4173') && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) outside.push(r.url()) })
   for (const s of skills) {
-    await page.goto(`/#/station/${s.id}`)
+    await page.goto(`/#/etape/${s.id}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.title)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), s.id).toBeLessThanOrEqual(0)
   }
@@ -187,7 +187,7 @@ test('deux onglets ne s’effacent pas', async ({ page, context }) => {
   }
   await page.goto('/')
   await page.reload()
-  for (const id of ['algo-complexite', 'py-mutabilite']) await expect(page.locator(`a[href="#/station/${id}"] .sr`)).toContainText('en cours')
+  for (const id of ['algo-complexite', 'py-mutabilite']) await expect(page.locator(`a[href="#/etape/${id}"] .sr`)).toContainText('en cours')
 })
 
 test.describe('sans service worker', () => {
@@ -207,7 +207,7 @@ test.describe('sans service worker', () => {
 
 test('tient sur un écran de 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  for (const p of ['', 'boss', 'savoir', 'progres', ...skills.map((s) => `station/${s.id}`)]) {
+  for (const p of ['', 'boss', 'savoir', 'progres', ...skills.map((s) => `etape/${s.id}`)]) {
     await page.goto(`/#/${p}`)
     await page.getByRole('heading', { level: 1 }).waitFor()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), p).toBeLessThanOrEqual(0)

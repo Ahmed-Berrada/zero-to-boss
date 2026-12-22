@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, daysBetween, toDay, weekOf } from '../src/state/day'
-import { activeDays, addNote, answer, dueReviews, emptyState, finishSession, parseState, recordBoss, removeNote, solvedAlone, station, weekProgress } from '../src/state/model'
+import { activeDays, addNote, answer, dueReviews, emptyState, finishSession, parseState, recordBoss, removeNote, solvedAlone, progressOf, weekProgress } from '../src/state/model'
 import { sameOutput } from '../src/content/validate'
 import { sameRows } from '../src/run/harness'
 import { skill } from './fixtures'
@@ -38,20 +38,20 @@ describe('progress', () => {
     expect(dueReviews(s, T)).toEqual([])
     expect(dueReviews(s, addDays(T, 1))).toEqual([recall!.id])
   })
-  it('marks a station held after 21 days, and drops it on failure', () => {
+  it('marks a skill held after 21 days, and drops it on failure', () => {
     let s = answer(emptyState(), parsons!, k.id, true, T)
     s = answer(s, parsons!, k.id, true, addDays(T, 20))
-    expect(station(s, k).status).toBe('en-cours')
+    expect(progressOf(s, k).status).toBe('en-cours')
     s = answer(s, parsons!, k.id, true, addDays(T, 41))
-    expect(station(s, k).status).toBe('tenue')
-    expect(station(answer(s, parsons!, k.id, false, addDays(T, 42)), k).status).toBe('en-cours')
+    expect(progressOf(s, k).status).toBe('tenue')
+    expect(progressOf(answer(s, parsons!, k.id, false, addDays(T, 42)), k).status).toBe('en-cours')
   })
-  it('does not mark a station held when it was practised the day before, or after several runs', () => {
+  it('does not mark a skill held when it was practised the day before, or after several runs', () => {
     let s = answer(emptyState(), parsons!, k.id, true, T)
     s = answer(s, recall!, k.id, true, addDays(T, 20))
-    expect(station(answer(s, parsons!, k.id, true, addDays(T, 21)), k).status).toBe('en-cours')
-    expect(station(answer(s, parsons!, k.id, true, addDays(T, 60), false), k).status).toBe('en-cours')
-    expect(station(answer(s, parsons!, k.id, true, addDays(T, 60)), k).status).toBe('tenue')
+    expect(progressOf(answer(s, parsons!, k.id, true, addDays(T, 21)), k).status).toBe('en-cours')
+    expect(progressOf(answer(s, parsons!, k.id, true, addDays(T, 60), false), k).status).toBe('en-cours')
+    expect(progressOf(answer(s, parsons!, k.id, true, addDays(T, 60)), k).status).toBe('tenue')
   })
   it('remembers a dropped boss as seen, without counting the day', () => {
     const b = { id: 'b1', day: T, solved: false, alone: false, minutes: 0, plan: '', cause: null, cancelled: true }

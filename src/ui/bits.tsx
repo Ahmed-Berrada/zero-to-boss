@@ -1,11 +1,16 @@
-import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import { LINES, type Block, type LineId, type Row } from '../content/types'
 
-export const lineStyle = (line: LineId) => ({ '--line': `var(--line-${line})`, '--on-line': `var(--on-line-${line})` }) as CSSProperties
+const icon = (d: string) => () => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
+export const CheckIcon = icon('M5 12.5l4.5 4.5L19 7.5')
+export const CrownIcon = icon('M4 18V7l4.5 4L12 5l3.5 6L20 7v11z')
+export const PathIcon = icon('M6 20h8a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h8')
+export const BookIcon = icon('M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zm0 0V19')
+export const ChartIcon = icon('M5 20v-7M12 20V4M19 20v-11')
 
 export function LineBadge({ line, small }: { line: LineId; small?: boolean }) {
   return (
-    <span className={small ? 'badge badge-small' : 'badge'} style={lineStyle(line)} aria-label={`Ligne ${LINES[line].name}`} role="img">
+    <span className={small ? 'badge badge-small' : 'badge'} aria-hidden="true">
       {LINES[line].code}
     </span>
   )

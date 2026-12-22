@@ -1,24 +1,24 @@
 import { skillById } from '../content/load'
-import { station } from '../state/model'
+import { progressOf } from '../state/model'
 import { useAppState } from '../state/store'
-import { External, LessonBlocks, lineStyle, LineBadge, Rich } from './bits'
-import { STATUS } from './Plan'
+import { External, LessonBlocks, LineBadge, Rich } from './bits'
+import { STATUS } from './Home'
 
 const TYPES = { recall: 'Rappel libre', mcq: 'Choix', predict: 'Prédire la sortie', bug: 'Trouver le bug', parsons: 'Remettre en ordre', fill: 'Compléter', code: 'Écrire du Python', sql: 'Écrire une requête' } as const
 
-export function StationPage({ id }: { id: string }) {
+export function SkillPage({ id }: { id: string }) {
   const s = useAppState()
   const k = skillById.get(id)
-  if (!k) return <main className="page"><h1>Station introuvable</h1><p><a href="#/">Revenir au plan</a></p></main>
-  const st = station(s, k)
+  if (!k) return <main className="page"><h1>Étape introuvable</h1><p><a href="#/">Revenir au parcours</a></p></main>
+  const st = progressOf(s, k)
   const requires = k.requires.map((r) => skillById.get(r)).filter((x) => !!x)
   return (
-    <main className="page station" style={lineStyle(k.line)}>
+    <main className="page">
       <header className="plate"><LineBadge line={k.line} /><h1>{k.title}</h1></header>
       <p className="lead"><Rich text={k.summary} /></p>
-      <p><strong>{st.done} exercices réussis sur {st.total}</strong>, station {STATUS[st.status]}.
+      <p><strong>{st.done} exercices réussis sur {st.total}</strong>, étape {STATUS[st.status]}.
         {k.status === 'brouillon' && ' Ce contenu n’a pas encore été relu par une personne.'}</p>
-      {requires.length > 0 && <p>Plus facile après {requires.map((r, i) => <span key={r.id}>{i > 0 && ', '}<a href={`#/station/${r.id}`}>{r.title}</a></span>)}.</p>}
+      {requires.length > 0 && <p>Plus facile après {requires.map((r, i) => <span key={r.id}>{i > 0 && ', '}<a href={`#/etape/${r.id}`}>{r.title}</a></span>)}.</p>}
       <div className="actions"><a className="primary" href={`#/seance/${k.id}`}>S’exercer ici</a></div>
       <article className="lesson"><h2>La leçon</h2><LessonBlocks blocks={k.lesson.blocks} /></article>
       <section><h2>Les exercices</h2>

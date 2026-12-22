@@ -5,6 +5,7 @@ import { toDay } from '../state/day'
 import { CAUSES, recordBoss, solvedAlone, type Cause } from '../state/model'
 import { update, useAppState } from '../state/store'
 import { External, FocusHeading } from './bits'
+import { Mascot, Says } from './Mascot'
 import { NoteForm } from './Session'
 
 interface Run { id: string; startedAt: number; plan: string }
@@ -39,7 +40,8 @@ export function BossPage() {
   if (finished) {
     const k = skillById.get(finished.skill)
     return <main className="page"><h1>Boss enregistré</h1>
-      {k && <p>Ce problème travaillait la station <a href={`#/station/${k.id}`}>{k.title}</a>.</p>}
+      <Says mood={s.bosses.at(-1)?.solved ? 'cheer' : 'think'} crown={solvedAlone(s) > 0}>{s.bosses.at(-1)?.solved ? 'Bien joué. Garde l’idée clé en note.' : 'Note ce qui t’a manqué, tu le reverras.'}</Says>
+      {k && <p>Ce problème travaillait l’étape <a href={`#/etape/${k.id}`}>{k.title}</a>.</p>}
       <NoteForm />
       <div className="actions"><button className="secondary" onClick={() => { setFinished(null); setDrawn(null) }}>Choisir un autre boss</button></div></main>
   }
@@ -56,7 +58,7 @@ export function BossPage() {
 
   return (
     <main className="page">
-      <h1>Boss de la semaine</h1>
+      <div className="hero"><h1>Boss de la semaine</h1><Mascot crown={solvedAlone(s) > 0} /></div>
       <p className="lead">Un problème jamais vu, sur un site externe, en conditions d’examen : sans IA, sans indice, avec un chrono.</p>
       <p><strong>{solvedAlone(s)} problème{solvedAlone(s) > 1 ? 's' : ''} inédit{solvedAlone(s) > 1 ? 's' : ''} résolu{solvedAlone(s) > 1 ? 's' : ''} sans IA.</strong> Il compte si tous les tests du site passent.</p>
       <div className="pickers">
@@ -65,7 +67,7 @@ export function BossPage() {
       </div>
       {!drawn && <div className="actions"><button className="primary" disabled={!pool.length} onClick={draw}>Tirer un problème</button></div>}
       {!drawn && <p className="quiet">{pool.length === 0 ? 'Aucun problème à ce niveau. Choisis-en un autre.' : unseen.length ? `${unseen.length} problème${unseen.length > 1 ? 's' : ''} jamais vu${unseen.length > 1 ? 's' : ''} à ce niveau.` : 'Tu les as tous vus à ce niveau : le prochain ne comptera pas comme inédit.'}</p>}
-      {drawn && <section className="plate-card">
+      {drawn && <section className="card">
         <FocusHeading key={drawn.id}>{drawn.title}</FocusHeading><p>{drawn.site}, {drawn.minutes} minutes. Le chrono démarre à l’ouverture.</p>
         <div className="actions"><a className="primary" href={drawn.url} target="_blank" rel="noreferrer" onClick={() => save({ id: drawn.id, startedAt: Date.now(), plan: '' })}>Ouvrir et lancer le chrono</a>
           <button className="secondary" onClick={draw}>En tirer un autre</button></div>

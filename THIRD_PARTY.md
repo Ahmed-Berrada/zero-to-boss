@@ -4,7 +4,7 @@ Les leçons, exercices, tests et solutions sont originaux. Les pages citées com
 
 | Élément | Licence |
 |---|---|
-| Overpass, Overpass Mono (polices) | SIL OFL 1.1, `public/fonts/OFL-overpass.txt` |
+| Bricolage Grotesque, Nunito, Martian Mono (polices) | SIL OFL 1.1, `public/fonts/OFL-*.txt` |
 | Pyodide | MPL 2.0 |
 | CPython (dans Pyodide) | PSF 2.0 |
 | SQLite, sqlite-wasm | Domaine public, Apache 2.0 |

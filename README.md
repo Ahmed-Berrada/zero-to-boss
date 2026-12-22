@@ -2,7 +2,7 @@
 
 Une séance courte chaque jour pour garder ses bases tech et préparer ses entretiens juniors. En français, gratuit, sans compte : la progression reste dans le navigateur.
 
-- **Le plan** : cinq lignes (algorithmes, Python, SQL, socle tech, entretien), une station par compétence.
+- **Le parcours** : cinq matières (algorithmes, Python, SQL, socle tech, entretien), une étape par compétence. L'algorithmique revient une séance sur deux.
 - **La séance** : révisions, leçon courte, lecture de code, code exécuté dans le navigateur, une minute à voix haute.
 - **Le boss** : chaque semaine, un problème externe jamais vu, chronométré, sans IA.
 
@@ -18,7 +18,7 @@ npm run e2e        # parcours complets, ordinateur et téléphone
 npm run test:srs   # attend la vraie répétition espacée (échoue tant qu'elle est provisoire)
 ```
 
-## Ajouter une station
+## Ajouter une étape
 
 Un fichier dans `content/skills/`, un dans `content/solutions/`. Voir `docs/content-guide.md`.
 

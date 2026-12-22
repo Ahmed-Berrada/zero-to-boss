@@ -99,10 +99,10 @@ export const solvedAlone = (s: State): number => {
   return n
 }
 
-export type StationStatus = 'nouvelle' | 'en-cours' | 'acquise' | 'tenue'
-export interface Station { status: StationStatus; done: number; total: number }
+export type SkillStatus = 'nouvelle' | 'en-cours' | 'acquise' | 'tenue'
+export interface SkillProgress { status: SkillStatus; done: number; total: number }
 
-export function station(s: State, skill: Skill): Station {
+export function progressOf(s: State, skill: Skill): SkillProgress {
   const mine = s.attempts.filter((a) => a.skill === skill.id)
   const passed = new Set(mine.filter((a) => a.ok).map((a) => a.ex))
   const done = skill.exercises.filter((e) => passed.has(e.id)).length
