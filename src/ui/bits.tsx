@@ -29,6 +29,12 @@ export function FocusHeading({ children }: { children: ReactNode }) {
 export const Paragraphs = ({ text }: { text: string }) =>
   text.split(/\n{2,}/).map((p, i) => <p key={i} className="pre-line"><Rich text={p} /></p>)
 
+/** First paragraph as the title, the rest as plain text. */
+export function Prompt({ text }: { text: string }) {
+  const [first = '', ...rest] = text.split(/\n{2,}/)
+  return <><h2 className="prompt"><Rich text={first} /></h2>{rest.length > 0 && <div className="prompt-more"><Paragraphs text={rest.join('\n\n')} /></div>}</>
+}
+
 export const Code = ({ children, label }: { children: string; label?: string }) => (
   <pre className="code" tabIndex={0} aria-label={label ?? 'Code'}><code>{children}</code></pre>
 )

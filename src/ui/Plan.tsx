@@ -27,7 +27,7 @@ export function Plan() {
           <p className="departure-line"><LineBadge line={next.line} /> Prochaine station</p>
           <h1>{next.title}</h1>
           <p><span>{next.summary}</span>{due > 0 && <span> D’abord, {due} révision{due > 1 ? 's' : ''}.</span>}</p>
-          <a className="primary go" href={`#/seance/${next.id}`}>{already ? 'Refaire une séance' : 'Commencer la séance'}</a>
+          <a className="primary go" href={`#/seance/${next.id}`}>{already ? 'Faire une autre séance' : 'Commencer la séance'}</a>
         </section>
         <WeekTicket />
       </div>

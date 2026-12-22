@@ -4,7 +4,7 @@ import { loadSolution } from '../content/load'
 import { fillCode, sameOutput } from '../content/validate'
 import { cancel, readTables, RunCancelled, RunCrash, runPython, runSql, RunTimeout, warm, type SqlRun } from '../run/runner'
 import type { RunResult } from '../run/harness'
-import { Code, FocusHeading, Paragraphs, Rich, Rows } from './bits'
+import { Code, FocusHeading, Paragraphs, Prompt, Rich, Rows } from './bits'
 
 const Editor = lazy(() => import('./Editor'))
 
@@ -44,7 +44,7 @@ export function FreeRecall({ prompt, answer, onDone, locked }: { prompt: string;
   const reveal = (e: FormEvent) => { e.preventDefault(); setShown(true) }
   return (
     <form onSubmit={reveal}>
-      <h2 className="prompt"><Rich text={prompt} /></h2>
+      <Prompt text={prompt} />
       <label className="field">Ta réponse, de mémoire
         <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} readOnly={shown} autoFocus />
       </label>
@@ -67,7 +67,7 @@ function McqView({ ex, onDone, locked, seed }: Props<Mcq>) {
   const [picked, setPicked] = useState<number | null>(null)
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (picked !== null) onDone(picked === ex.answer) }}>
-      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <Prompt text={ex.prompt} />
       {ex.code && <Code>{ex.code}</Code>}
       <fieldset className="choices" disabled={locked}>
         <legend className="sr">Choix</legend>
@@ -88,7 +88,7 @@ function PredictView({ ex, onDone, locked }: Props<Predict>) {
   const [text, setText] = useState('')
   return (
     <form onSubmit={(e) => { e.preventDefault(); onDone(sameOutput(text, ex.answer)) }}>
-      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <Prompt text={ex.prompt} />
       <Code>{ex.code}</Code>
       <label className="field">Ce qui s’affiche
         <textarea className="mono" rows={Math.max(2, ex.answer.split('\n').length)} value={text} readOnly={locked} autoFocus
@@ -105,7 +105,7 @@ function BugView({ ex, onDone, locked }: Props<Bug>) {
   const [picked, setPicked] = useState<number | null>(null)
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (picked) onDone(picked === ex.answer) }}>
-      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <Prompt text={ex.prompt} />
       <fieldset className="code-lines" disabled={locked}>
         <legend className="hint">Choisis la ligne fautive.</legend>
         {ex.code.split('\n').map((l, i) => (
@@ -146,7 +146,7 @@ function ParsonsView({ ex, onDone, locked, seed }: Props<Parsons>) {
   })
   return (
     <div ref={root}>
-      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <Prompt text={ex.prompt} />
       <p className="hint">Touche les lignes dans l’ordre. {ex.distractors.length > 1 ? 'Certaines sont en trop.' : 'Une ligne est en trop.'}</p>
       <ol className="assembly" aria-label="Ton programme">
         {code.length === 0 && <li className="empty">Ton programme se construit ici.</li>}
@@ -178,7 +178,7 @@ function FillView({ ex, onDone, locked, seed }: Props<Fill>) {
   const set = (i: number, v: string) => setAnswers((a) => a.with(i, v))
   return (
     <div>
-      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <Prompt text={ex.prompt} />
       <pre className="code"><code>{parts.map((p, i) => (
         <span key={i}>{p}{i < ex.blanks.length && (
           <button type="button" className={i === next ? 'blank blank-next' : 'blank'} disabled={locked || !answers[i]} onClick={() => set(i, '')}
@@ -295,7 +295,7 @@ function CodeView({ ex, skillId, onDone, locked }: Props<CodeEx>) {
   const hiddenFailed = result?.tests.slice(visible).filter((t) => !t.ok).length ?? 0
   return (
     <div>
-      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <Prompt text={ex.prompt} />
       <div className="examples"><h3>Exemples</h3><ul>{ex.tests.slice(0, visible).map((t, i) => {
         const r = result?.tests[i]
         return <li key={i} data-state={r ? (r.ok ? 'right' : 'wrong') : undefined}><code>{t.call}</code> donne <code>{t.expected}</code>{r && (r.ok ? <span className="ok-text"> réussi</span> : <span className="bad-text"> obtenu : <code>{r.got}</code></span>)}</li>
@@ -334,7 +334,7 @@ function SqlView({ ex, skillId, onDone, locked }: Props<SqlEx>) {
   }
   return (
     <div>
-      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <Prompt text={ex.prompt} />
       <div className="tables">{tables.map((t) => <Rows key={t.name} caption={t.name} columns={t.columns} rows={t.rows} />)}</div>
       <EditorBox value={draft.initial} lang="sql" onChange={draft.write} onRun={run} />
       <div role="status" className="run-output">

@@ -19,7 +19,7 @@ export async function setCode(page: Page, code: string) {
 
 /** Finds the exercise on screen, by its prompt and the skill shown above it. */
 export async function current(page: Page): Promise<{ ex: Exercise; skill: Skill } | null> {
-  const prompt = plain(await page.locator('.prompt').innerText())
+  const prompt = plain((await page.locator('.prompt, .prompt-more').allInnerTexts()).join(' '))
   const context = await page.locator('.context').innerText()
   for (const skill of skills) if (context.endsWith(skill.title)) for (const ex of skill.exercises) if (plain(ex.prompt) === prompt) return { ex, skill }
   return null

@@ -35,6 +35,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 [tabindex='-1']:focus { outline: none; }
 code, .mono { font-family: var(--mono); font-size: .94em; }
+code, .mono, .code, .cm-scroller { font-variant-ligatures: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .quiet, .hint { color: var(--soft); font-size: .9375rem; }
 .pre-line { white-space: pre-line; }
@@ -191,6 +192,7 @@ summary { cursor: pointer; font-weight: 600; }
 .session-body .actions { margin-top: .25rem; }
 .context { display: flex; gap: .5rem; align-items: center; color: var(--soft); font-weight: 600; margin-bottom: .75rem; }
 .prompt { font-size: 1.3125rem; line-height: 1.4; font-weight: 650; white-space: pre-line; }
+.prompt-more { font-size: 1.0625rem; line-height: 1.55; margin-top: -.5rem; }
 .choices { display: grid; gap: .625rem; }
 .choice { display: flex; gap: .75rem; align-items: baseline; background: var(--tile); border: 2px solid var(--rule); border-radius: 6px; padding: .875rem 1rem; cursor: pointer; }
 .choice input { accent-color: var(--plaque); transform: translateY(1px); }
@@ -204,7 +206,7 @@ summary { cursor: pointer; font-weight: 600; }
 .code-line input { position: absolute; opacity: 0; }
 .num { color: var(--soft); font: .8125rem var(--mono); width: 1.25rem; text-align: right; }
 .strip { max-width: 100%; text-align: left; background: var(--tile); border: 2px solid var(--rule); border-radius: 4px; padding: .5rem .75rem; min-height: 2.75rem; overflow-x: auto; }
-.strip code { white-space: pre; }
+.strip code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .assembly { list-style: none; background: var(--code); border: 1px solid var(--rule); border-left: 8px solid var(--line); border-radius: 4px; padding: .625rem; min-height: 6rem; display: grid; gap: .375rem; align-content: start; }
 .assembly li { display: flex; gap: .375rem; min-width: 0; }
 .assembly .strip { flex: 1; min-width: 0; }
@@ -218,6 +220,7 @@ summary { cursor: pointer; font-weight: 600; }
 .blank { min-width: 3.5rem; border: 0; border-bottom: 3px solid var(--soft); background: var(--tile); border-radius: 3px 3px 0 0; padding: .125rem .5rem; font: inherit; }
 .blank-next { border-color: var(--link); background: var(--wall); }
 .blank:disabled { cursor: default; color: inherit; }
+.prompt-more p + p { margin-top: .75rem; }
 .examples ul { list-style: none; display: grid; gap: .5rem; margin-top: .5rem; }
 .tables { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .tables > * { max-width: 100%; }

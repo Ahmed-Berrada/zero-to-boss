@@ -13,7 +13,7 @@ export function WeekTicket({ punch }: { punch?: boolean }) {
   return (
     <section className="ticket" aria-label="Ta semaine">
       <p className="ticket-text"><strong>{done} jour{done > 1 ? 's' : ''} sur {WEEKLY_GOAL}</strong>
-        <span>{left > 0 ? 'Écris du code pour composter la journée.' : 'Objectif de la semaine atteint.'}</span></p>
+        <span>{left <= 0 ? 'Objectif de la semaine atteint.' : week.some((d) => d.today && d.done) ? 'Journée compostée.' : 'Écris du code pour composter la journée.'}</span></p>
       <ol>
         {week.map((d, i) => (
           <li key={d.day} data-done={d.done || undefined} data-today={d.today || undefined} data-punch={(punch && d.today && d.done) || undefined}>
