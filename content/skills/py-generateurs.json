@@ -35,7 +35,7 @@
    },
    {
     "kind": "text",
-    "text": "Le module `itertools` complète l'ensemble : `islice` prend un morceau, `chain` met des sources bout à bout, `count` compte sans fin. Tous sont paresseux."
+    "text": "Le module `itertools` complète l'ensemble : `islice` prend un morceau, `chain` met des sources bout à bout, `count` compte sans fin. Tous sont **paresseux** : ils ne calculent une valeur que si on la demande."
    },
    {
     "kind": "key",
@@ -262,8 +262,8 @@
      "expected": "True"
     },
     {
-     "call": "list(scores(['FINAL;3', 'b;0']))",
-     "expected": "[('FINAL', 3), ('b', 0)]"
+     "call": "list(scores(['FINAL;3', 'b#2;0']))",
+     "expected": "[('FINAL', 3), ('b#2', 0)]"
     }
    ]
   },
@@ -342,6 +342,10 @@
     {
      "call": "list(__import__('itertools').islice(visites(__import__('itertools').count(0, 10), 3), 3))",
      "expected": "[[0], [10], [20]]"
+    },
+    {
+     "call": "(lambda s: (next(visites(s, 3)), next(s)))(iter([0, 10, 20]))",
+     "expected": "([0], 20)"
     }
    ]
   }

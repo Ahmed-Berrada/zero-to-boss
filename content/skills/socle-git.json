@@ -28,6 +28,10 @@
    },
    {
     "kind": "text",
+    "text": "**Partager.** `git switch -c essai` crée la branche `essai` et t'y place. `git push -u origin essai` l'envoie et l'associe à celle du dépôt distant : ensuite, `git push` suffit."
+   },
+   {
+    "kind": "text",
     "text": "**Annuler.** Demande-toi d'abord où se trouve l'erreur, puis si quelqu'un d'autre l'a déjà reçue."
    },
    {
@@ -209,7 +213,7 @@
    "code": "git switch suivi-colis\ngit fetch origin\ngit rebase origin/main\ngit push --force origin main",
    "answer": 4,
    "fix": "git push --force-with-lease origin suivi-colis",
-   "explain": "Après un rebase, un envoi forcé est normal, mais seulement vers ta propre branche. Ici, la cible est `main` : des commits de l'équipe peuvent disparaître. `--force-with-lease` refuse d'écraser un état distant différent de celui que tu connais.",
+   "explain": "Après un rebase, un envoi forcé est normal, mais seulement vers ta propre branche. Ici, la cible est `main` : des commits de l'équipe peuvent disparaître. `--force-with-lease` refuse d'écraser la branche si elle a changé depuis ton dernier `fetch`. Regarde donc ce que `fetch` a rapporté avant d'envoyer.",
    "source": "https://git-scm.com/docs/git-push"
   },
   {

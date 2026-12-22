@@ -124,7 +124,7 @@
    "level": 2,
    "prompt": "Pour repérer un badge présent deux fois, tu hésites : comparer toutes les paires, ou retenir les badges déjà vus dans un ensemble. Comment annonces-tu le coût des deux et ton choix ?",
    "explain": "Citer une notation ne suffit pas. On attend la définition de n, le temps **et** la mémoire, puis un choix lié au contexte.",
-   "source": "https://wiki.python.org/python/language/TimeComplexity.html",
+   "source": "https://docs.python.org/fr/3/builtins/time-complexity.html",
    "answer": "Je définis n, le nombre de badges. Toutes les paires : temps O(n²), mémoire supplémentaire O(1). L'ensemble : temps O(n) en moyenne, mémoire O(n). Pour 10 000 badges, cela fait environ 50 millions de comparaisons contre 10 000 recherches dans l'ensemble. Je choisis l'ensemble si la mémoire le permet, et je dis que j'échange de la mémoire contre du temps."
   },
   {

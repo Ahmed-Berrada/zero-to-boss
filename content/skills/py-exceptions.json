@@ -31,7 +31,7 @@
      ],
      [
       "`else`",
-      "Si le `try` va au bout, sans erreur ni `return`"
+      "Si le `try` va au bout, sans erreur, `return`, `break` ni `continue`"
      ],
      [
       "`finally`",
@@ -55,7 +55,7 @@
    },
    {
     "kind": "text",
-    "text": "**Gestionnaire de contexte.** `with open(chemin) as f:` garantit la fermeture du fichier, même en cas d'erreur. L'objet fournit `__enter__`, appelé à l'entrée, et `__exit__`, appelé à la sortie. Si `__exit__` renvoie `True`, l'erreur est étouffée ; sinon, elle remonte. Plus court : une fonction décorée par `@contextmanager`. Elle s'arrête à `yield` pendant le bloc `with`, puis reprend à la sortie."
+    "text": "**Gestionnaire de contexte.** `with open(chemin) as f:` garantit la fermeture du fichier, même en cas d'erreur. L'objet fournit `__enter__`, appelé à l'entrée, et `__exit__`, appelé à la sortie. Si `__exit__` renvoie `True`, l'erreur est étouffée ; sinon, elle remonte. Plus court : une fonction décorée par `@contextmanager`. Elle s'arrête à `yield` pendant le bloc `with`, puis reprend à la sortie. Si le bloc échoue, l'erreur réapparaît à la ligne du `yield`."
    },
    {
     "kind": "text",
@@ -364,16 +364,16 @@
      "expected": "('ConnectionError', [9])"
     },
     {
-     "call": "(lambda a: (nom_erreur(lambda: insister(a, 5)), a.reste))(scenario(ConnectionError(), KeyError(), 9))",
-     "expected": "('KeyError', [9])"
+     "call": "(lambda a: (nom_erreur(lambda: insister(a, 5)), a.reste))(scenario(ConnectionError(), TimeoutError(), 9))",
+     "expected": "('TimeoutError', [9])"
     },
     {
-     "call": "insister(scenario(ConnectionError(), ConnectionError(), 0), 3)",
+     "call": "insister(scenario(ConnectionResetError(), ConnectionError(), 0), 3)",
      "expected": "0"
     },
     {
-     "call": "nom_erreur(lambda: insister(scenario(ConnectionError(), ConnectionResetError(), 7), 2))",
-     "expected": "'ConnectionResetError'"
+     "call": "__import__('unittest').TestCase().assertRaisesRegex(ConnectionResetError, 'panne 2', insister, scenario(ConnectionError('panne 1'), ConnectionResetError('panne 2'), 7), 2)",
+     "expected": "None"
     },
     {
      "call": "nom_erreur(lambda: insister(scenario(ConnectionError(), 7), 1))",

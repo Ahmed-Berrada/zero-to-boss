@@ -1,4 +1,4 @@
 {
  "algo-pile-10": "def actions_finales(operations):\n    faites, annulees = [], []\n    for op in operations:\n        if op == \"annuler\":\n            if faites:\n                annulees.append(faites.pop())\n        elif op == \"retablir\":\n            if annulees:\n                faites.append(annulees.pop())\n        else:\n            faites.append(op)\n            annulees.clear()\n    return faites\n",
- "algo-pile-11": "def suivants_plus_lourds(colis):\n    resultat = [None] * len(colis)\n    en_attente = []\n    for i, (nom, poids) in enumerate(colis):\n        while en_attente and colis[en_attente[-1]][1] < poids:\n            resultat[en_attente.pop()] = nom\n        en_attente.append(i)\n    return resultat\n"
+ "algo-pile-11": "def poids_sortis(poids):\n    resultat = []\n    zone = []\n    for p in poids:\n        total = 0\n        while zone and zone[-1] < p:\n            total += zone.pop()\n        zone.append(p)\n        resultat.append(total)\n    return resultat\n"
 }

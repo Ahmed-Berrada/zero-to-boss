@@ -1,5 +1,5 @@
 {
  "sql-jointures-04": "SELECT t.id AS trajet_id, l.nom AS ligne, t.retard\nFROM trajets t\nJOIN lignes l ON l.id = t.ligne_id\nWHERE t.retard > 10\nORDER BY t.id",
  "sql-jointures-09": "SELECT t.id, t.nom\nFROM techniciens t\nLEFT JOIN sessions s\n  ON s.technicien_id = t.id\n  AND s.module = 'securite'\n  AND s.resultat = 'valide'\nWHERE s.id IS NULL\nORDER BY t.id",
- "sql-jointures-10": "SELECT a.id AS premiere, b.id AS seconde\nFROM reservations a\nJOIN reservations b\n  ON b.salle = a.salle\n  AND a.id < b.id\n  AND a.debut < b.fin\n  AND b.debut < a.fin\nORDER BY a.id, b.id"
+ "sql-jointures-10": "SELECT a.id AS arrivant, p.id AS present, p.fin - a.debut AS reste\nFROM recharges a\nJOIN recharges p\n  ON p.borne = a.borne\n  AND p.debut < a.debut\n  AND p.fin > a.debut\nORDER BY a.id, p.id"
 }

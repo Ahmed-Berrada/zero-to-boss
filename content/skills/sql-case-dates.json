@@ -246,64 +246,68 @@
      1
     ]
    ],
-   "explain": "Sans l'année, janvier 2025 et janvier 2026 tombent dans le même groupe. L'erreur reste invisible tant que les données couvrent moins d'un an.",
+   "explain": "Sans l'année, janvier 2025 et janvier 2026 tombent dans le même groupe. L'erreur reste invisible tant que les données restent dans une seule année civile.",
    "source": "https://www.sqlite.org/lang_datefunc.html"
   },
   {
    "id": "sql-case-dates-07",
    "type": "sql",
    "level": 1,
-   "prompt": "La table `ticket` donne l'attente en minutes, ou NULL si le client attend encore. Compte les tickets par `tranche` : `court` (moins de 10), `moyen` (de 10 à 30 inclus), `long` (plus de 30), `en cours` (NULL). Colonnes : `tranche`, `nb`. Une tranche sans ticket n'apparaît pas. Ordre libre.",
-   "setup": "CREATE TABLE ticket (id INTEGER, attente INTEGER);\nINSERT INTO ticket VALUES (1, 4), (2, 10), (3, 30), (4, 31), (5, NULL), (6, 9), (7, 75), (8, NULL);",
+   "prompt": "La table `ticket` donne l'attente en minutes de chaque client, ou NULL s'il attend encore. Affiche une ligne par guichet : `guichet` et `etat`. L'état dépend de la plus longue attente connue du guichet : `calme` (moins de 10), `chargé` (de 10 à 30 inclus), `saturé` (plus de 30). Si aucune attente n'est connue, affiche `sans mesure`. Ordre libre.",
+   "setup": "CREATE TABLE ticket (id INTEGER, guichet TEXT NOT NULL, attente INTEGER);\nINSERT INTO ticket VALUES (1, 'A', 4), (2, 'A', 9), (3, 'B', 30), (4, 'B', 2), (5, 'B', NULL), (6, 'C', 31), (7, 'C', 8), (8, 'D', NULL), (9, 'D', NULL);",
    "starter": "SELECT ",
    "expected": [
     [
-     "court",
-     2
+     "A",
+     "calme"
     ],
     [
-     "en cours",
-     2
+     "B",
+     "chargé"
     ],
     [
-     "long",
-     2
+     "C",
+     "saturé"
     ],
     [
-     "moyen",
-     2
+     "D",
+     "sans mesure"
     ]
    ],
    "ordered": false,
    "extra": [
     {
-     "setup": "CREATE TABLE ticket (id INTEGER, attente INTEGER);\nINSERT INTO ticket VALUES (1, 30), (2, 10), (3, NULL);",
+     "setup": "CREATE TABLE ticket (id INTEGER, guichet TEXT NOT NULL, attente INTEGER);\nINSERT INTO ticket VALUES (1, 'A', 10), (2, 'A', 10), (3, 'B', NULL), (4, 'B', 75), (5, 'B', 12);",
      "expected": [
       [
-       "en cours",
-       1
+       "A",
+       "chargé"
       ],
       [
-       "moyen",
-       2
+       "B",
+       "saturé"
       ]
      ]
     },
     {
-     "setup": "CREATE TABLE ticket (id INTEGER, attente INTEGER);\nINSERT INTO ticket VALUES (1, 0), (2, 31);",
+     "setup": "CREATE TABLE ticket (id INTEGER, guichet TEXT NOT NULL, attente INTEGER);\nINSERT INTO ticket VALUES (1, 'A', 0), (2, 'A', NULL), (3, 'B', NULL), (4, 'C', 16), (5, 'C', 16);",
      "expected": [
       [
-       "court",
-       1
+       "A",
+       "calme"
       ],
       [
-       "long",
-       1
+       "B",
+       "sans mesure"
+      ],
+      [
+       "C",
+       "chargé"
       ]
      ]
     }
    ],
-   "explain": "On calcule la catégorie de chaque ligne, puis on groupe dessus. NULL se traite en premier, et `COUNT(*)` compte bien les lignes sans attente connue.",
+   "explain": "On calcule d'abord le maximum de chaque groupe, puis `CASE` le classe. `MAX` ignore les NULL et ne renvoie NULL que si aucune attente n'est connue : ce cas doit être prévu, sinon `ELSE` le range au mauvais endroit.",
    "source": "https://www.sqlite.org/lang_expr.html#the_case_expression"
   },
   {
@@ -424,6 +428,21 @@
        "2026-05",
        1,
        2.0
+      ]
+     ]
+    },
+    {
+     "setup": "CREATE TABLE mission (id INTEGER, debut TEXT NOT NULL, fin TEXT);\nINSERT INTO mission VALUES (1, '2026-01-01', '2026-01-03'), (2, '2026-02-01', '2026-02-05'), (3, '2026-03-01', NULL);\nCREATE INDEX i1 ON mission (strftime('%Y-%m', fin) DESC, debut, fin);\nCREATE INDEX i2 ON mission (substr(fin, 1, 7) DESC, debut, fin);",
+     "expected": [
+      [
+       "2026-01",
+       1,
+       2.0
+      ],
+      [
+       "2026-02",
+       1,
+       4.0
       ]
      ]
     }

@@ -102,7 +102,7 @@
    "id": "algo-graphes-03",
    "type": "bug",
    "level": 0,
-   "prompt": "`nb_joignables` doit renvoyer le nombre de machines joignables depuis `depart`, **machine de départ comprise**. Quelle ligne est fautive ?",
+   "prompt": "`nb_joignables` doit renvoyer le nombre de machines joignables depuis `depart`, **machine de départ comprise**, et n'explorer chaque machine qu'une seule fois. Quelle ligne est fautive ?",
    "lang": "python",
    "code": "def nb_joignables(reseau, depart):\n    vus = set()\n    pile = [depart]\n    while pile:\n        machine = pile.pop()\n        for voisine in reseau[machine]:\n            if voisine not in vus:\n                vus.add(voisine)\n                pile.append(voisine)\n    return len(vus)",
    "answer": 2,
@@ -269,7 +269,7 @@
     }
    ],
    "explain": "Une tâche ne s'ajoute à l'ordre qu'après tous ses besoins : c'est un tri topologique par parcours en profondeur. `ordre` sert aussi à éviter les répétitions ; sur un gros graphe, un ensemble rendrait ce test plus rapide.",
-   "source": "https://docs.python.org/fr/3/library/graphlib.html"
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/GraphTopsort.html"
   },
   {
    "id": "algo-graphes-09",
@@ -278,7 +278,7 @@
    "prompt": "Des tâches dépendent les unes des autres. Comment sais-tu qu'aucun ordre d'exécution n'existe ?",
    "answer": "S'il y a un cycle. Méthode 1 : retirer sans cesse les tâches sans besoin restant ; s'il en reste à la fin, il y a un cycle. Méthode 2 : parcours en profondeur avec trois états (non vue, en cours, finie) ; retomber sur une tâche en cours prouve un cycle.",
    "explain": "Un ordre existe exactement quand le graphe orienté n'a pas de cycle. Un simple ensemble de sommets vus ne suffit pas : retomber sur une tâche déjà terminée est normal.",
-   "source": "https://docs.python.org/fr/3/library/graphlib.html"
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/GraphTopsort.html"
   },
   {
    "id": "algo-graphes-10",
@@ -335,51 +335,51 @@
    "id": "algo-graphes-11",
    "type": "code",
    "level": 2,
-   "prompt": "Un robot à chenilles traverse un terrain. `altitudes` est une grille rectangulaire d'entiers. Il part de la case en haut à gauche et vise la case en bas à droite. À chaque pas, il va sur une case voisine (haut, bas, gauche, droite) si la différence d'altitude, en montée comme en descente, ne dépasse pas `pente`, un entier positif ou nul.\n\nÉcris `traversee(altitudes, pente)`, qui renvoie le nombre minimal de pas, ou -1 si le trajet est impossible. Une grille vide (`[]`) donne -1. Une seule case donne 0.",
-   "starter": "def traversee(altitudes, pente):\n    pass",
+   "prompt": "Un robot à chenilles traverse un terrain. `altitudes` est une grille rectangulaire d'entiers, en mètres. Il part de la case en haut à gauche et vise la case en bas à droite. À chaque pas, il va sur une case voisine (haut, bas, gauche, droite) à deux conditions : s'il monte, il ne gagne pas plus de `montee` mètres ; s'il descend, il ne perd pas plus de `descente` mètres. `montee` et `descente` sont deux entiers positifs ou nuls, parfois différents.\n\nÉcris `traversee(altitudes, montee, descente)`, qui renvoie le nombre minimal de pas, ou -1 si le trajet est impossible. Une grille vide (`[]`) donne -1. Une seule case donne 0.",
+   "starter": "def traversee(altitudes, montee, descente):\n    pass",
    "tests": [
     {
-     "call": "traversee([[1, 2], [5, 3]], 1)",
+     "call": "traversee([[1, 2], [5, 3]], 1, 0)",
      "expected": "2"
     },
     {
-     "call": "traversee([[0, 9], [9, 0]], 3)",
+     "call": "traversee([[0, 9], [9, 0]], 9, 3)",
      "expected": "-1"
     },
     {
-     "call": "traversee([], 1)",
+     "call": "traversee([], 1, 1)",
      "expected": "-1"
     },
     {
-     "call": "traversee([[4]], 0)",
+     "call": "traversee([[4]], 0, 0)",
      "expected": "0"
     },
     {
-     "call": "traversee([[0, 9, 0, 0, 0], [0, 9, 0, 9, 0], [0, 0, 0, 9, 0]], 0)",
+     "call": "traversee([[0, 9, 0, 0, 0], [0, 9, 0, 9, 0], [0, 0, 0, 9, 0]], 0, 0)",
      "expected": "10"
     },
     {
-     "call": "traversee([[0, 1, 2], [7, 7, 3], [6, 5, 4]], 1)",
-     "expected": "4"
+     "call": "traversee([[0, 0, 0], [9, 9, 0], [0, 0, 0], [0, 9, 9], [0, 0, 0]], 0, 0)",
+     "expected": "10"
     },
     {
-     "call": "traversee([[0, 0, 0, 0, 0], [0, 9, 9, 9, 0], [0, 9, 0, 0, 0], [0, 9, 0, 9, 9], [0, 0, 0, 0, 0]], 0)",
+     "call": "traversee([[0, 0, 0, 0, 0], [0, 9, 9, 9, 0], [0, 9, 0, 0, 0], [0, 9, 0, 9, 0], [0, 0, 0, 9, 0]], 0, 0)",
      "expected": "8"
     },
     {
-     "call": "traversee([[0, 0, 0, 0, 0], [0, 9, 9, 9, 0], [0, 9, 0, 0, 0], [0, 9, 0, 9, 0], [0, 0, 0, 9, 0]], 0)",
-     "expected": "8"
+     "call": "traversee([[0, 1, 2, 3], [1, 2, 3, 4], [2, 3, 4, 9], [3, 4, 9, 9], [0, 0, 0, 0]], 1, 4)",
+     "expected": "7"
     },
     {
-     "call": "traversee([[0, 1, 9]], 1)",
+     "call": "traversee([[0, 1, 9]], 1, 9)",
      "expected": "-1"
     },
     {
-     "call": "traversee([[9, 1, 0]], 1)",
-     "expected": "-1"
+     "call": "traversee([[5, 1, 1], [4, 9, 1], [3, 9, 1], [2, 1, 1]], 0, 1)",
+     "expected": "5"
     }
    ],
-   "explain": "Chaque case est un sommet, et la règle de pente décide des arêtes. Tous les pas coûtent autant, donc explorer par distance croissante donne le minimum. Le trajet peut remonter ou reculer.",
+   "explain": "Chaque case est un sommet, et les deux limites décident des arêtes. Une arête peut exister dans un seul sens : monter et descendre ne sont pas la même règle. Tous les pas coûtent autant, donc explorer par distance croissante donne le minimum. Le trajet peut remonter ou reculer.",
    "source": "https://cp-algorithms.com/graph/breadth-first-search.html"
   }
  ]

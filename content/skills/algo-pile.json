@@ -133,7 +133,7 @@
    "id": "algo-pile-04",
    "type": "parsons",
    "level": 0,
-   "prompt": "Des colis sont empilés ; le dernier de la liste est au sommet. Remets les lignes dans l'ordre. `a_deplacer(pile, colis)` renvoie les colis à retirer pour atteindre `colis`, dans l'ordre où on les retire. Si `colis` est absent, tous sont retirés.",
+   "prompt": "Des colis sont empilés ; le dernier de la liste est au sommet. Les noms sont tous différents. Remets les lignes dans l'ordre. `a_deplacer(pile, colis)` renvoie les colis à retirer pour atteindre `colis`, dans l'ordre où on les retire. Si `colis` est absent, tous sont retirés.",
    "explain": "On teste `pile` avant `pile[-1]` : sur une pile vide, lire le sommet lèverait une `IndexError`. Python s'arrête au premier test faux d'un `and`.",
    "source": "https://docs.python.org/fr/3/tutorial/datastructures.html#using-lists-as-stacks",
    "lang": "python",
@@ -324,46 +324,46 @@
    "id": "algo-pile-11",
    "type": "code",
    "level": 2,
-   "prompt": "Des colis passent sur un tapis, dans l'ordre. Chaque colis est un couple `(nom, poids)`. Pour chacun, on veut le nom du premier colis arrivé **après** lui qui est strictement plus lourd.\n\nÉcris `suivants_plus_lourds(colis)` qui renvoie une liste de même longueur, dans l'ordre d'arrivée, avec ce nom, ou `None` s'il n'existe pas. Deux colis de même poids ne se dépassent pas. Deux colis peuvent porter le même nom. Une liste vide donne `[]`. Le tapis peut voir passer des centaines de milliers de colis.",
-   "explain": "On garde les indices des colis qui attendent encore leur réponse. Leurs poids ne remontent jamais, donc un colis lourd résout d'abord les plus récents. Chaque indice entre et sort au plus une fois : O(n) au lieu de O(n²).",
+   "prompt": "Des colis arrivent un par un dans une zone d'attente. `poids[i]` est le poids (entier strictement positif) du colis d'indice `i`. À chaque arrivée, tous les colis de la zone **strictement plus légers** que le nouveau en sortent, puis le nouveau y entre à son tour.\n\nÉcris `poids_sortis(poids)` qui renvoie une liste de même longueur : pour chaque arrivée, le poids total des colis qui sortent à ce moment-là, ou `0` si aucun ne sort. Un colis de même poids que le nouveau reste dans la zone. Une liste vide donne `[]`. La zone peut voir passer des centaines de milliers de colis.",
+   "explain": "Après chaque arrivée, les poids encore dans la zone ne remontent jamais, du plus ancien au plus récent. Les colis à sortir sont donc toujours les derniers entrés : une pile suffit. Chaque colis entre une fois et sort au plus une fois : O(n) au lieu de O(n²).",
    "source": "https://cp-algorithms.com/data_structures/stack_queue_modification.html",
-   "starter": "def suivants_plus_lourds(colis):\n    pass\n",
+   "starter": "def poids_sortis(poids):\n    pass\n",
    "tests": [
     {
-     "call": "suivants_plus_lourds([('a', 4), ('b', 2), ('c', 3), ('d', 9)])",
-     "expected": "['d', 'c', 'd', None]"
+     "call": "poids_sortis([4, 2, 3, 9])",
+     "expected": "[0, 0, 2, 7]"
     },
     {
-     "call": "suivants_plus_lourds([('a', 5), ('b', 5), ('c', 6)])",
-     "expected": "['c', 'c', None]"
+     "call": "poids_sortis([5, 5, 6])",
+     "expected": "[0, 0, 10]"
     },
     {
-     "call": "suivants_plus_lourds([])",
+     "call": "poids_sortis([])",
      "expected": "[]"
     },
     {
-     "call": "suivants_plus_lourds([('a', 1)])",
-     "expected": "[None]"
+     "call": "poids_sortis([1])",
+     "expected": "[0]"
     },
     {
-     "call": "suivants_plus_lourds([('a', 9), ('b', 7), ('c', 3)])",
-     "expected": "[None, None, None]"
+     "call": "poids_sortis([9, 7, 3])",
+     "expected": "[0, 0, 0]"
     },
     {
-     "call": "suivants_plus_lourds([('a', 1), ('a', 2), ('a', 3)])",
-     "expected": "['a', 'a', None]"
+     "call": "poids_sortis([1, 2, 3])",
+     "expected": "[0, 1, 2]"
     },
     {
-     "call": "suivants_plus_lourds([('a', 8), ('b', 3), ('c', 1), ('d', 5), ('e', 8), ('f', 10)])",
-     "expected": "['f', 'd', 'd', 'e', 'f', None]"
+     "call": "poids_sortis([8, 3, 1, 5, 8, 10])",
+     "expected": "[0, 0, 0, 4, 5, 16]"
     },
     {
-     "call": "suivants_plus_lourds([('a', 2), ('b', 2)])",
-     "expected": "[None, None]"
+     "call": "poids_sortis([2, 2])",
+     "expected": "[0, 0]"
     },
     {
-     "call": "suivants_plus_lourds([('a', 1)] * 30000).count(None)",
-     "expected": "30000"
+     "call": "sum(poids_sortis(list(range(60000, 30000, -1)) + [1, 2] * 15000))",
+     "expected": "15000"
     }
    ]
   }

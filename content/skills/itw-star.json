@@ -111,7 +111,7 @@
    "level": 1,
    "prompt": "Tu dis : « On a développé une application de covoiturage et on a réglé des bugs. » On te relance : « Et vous, concrètement ? » Comment reformules-tu, sans effacer l'équipe ni gonfler ton rôle ?",
    "explain": "On recrute une personne, pas son groupe. Attribuer aussi leur part aux autres rend la tienne plus crédible.",
-   "source": "https://www.welcometothejungle.com/fr/articles/methode-star-entretien-embauche",
+   "source": "https://www.gov.nt.ca/careers/fr/files/xstartechniqueapplicant-frenchpdf",
    "answer": "Je nomme l'équipe une fois, puis je passe au « je » pour ma part exacte. Par exemple : « Nous étions quatre. J'étais chargé de la recherche de trajets. J'ai corrigé un bug qui montrait des trajets déjà complets et j'ai écrit un test pour ce cas. Une camarade a fait l'interface. » Si une décision était collective, je le dis et je précise ce que j'y ai apporté."
   },
   {
@@ -135,7 +135,7 @@
    "level": 2,
    "prompt": "« Parlez-moi d'un échec. » Quel échec choisis-tu, et comment le racontes-tu pour qu'il serve ta candidature ?",
    "explain": "La question teste la lucidité et la capacité à apprendre. La preuve n'est pas « j'ai compris », mais ce que tu as fait autrement la fois suivante.",
-   "source": "https://www.welcometothejungle.com/fr/articles/methode-star-entretien-embauche",
+   "source": "https://www.welcometothejungle.com/fr/articles/comment-parler-echecs-entretien",
    "answer": "Un échec réel, dont j'ai une part de responsabilité, et qui a eu une conséquence. Je dis vite ce qui s'est passé, puis mon erreur de jugement, sans accuser les autres. J'explique ce que j'ai fait pour réparer. Je finis par un changement de méthode et une occasion où je l'ai vraiment appliqué. J'évite le faux échec du type « je suis trop perfectionniste »."
   },
   {
@@ -144,7 +144,7 @@
    "level": 2,
    "prompt": "« Racontez un désaccord avec quelqu'un de votre équipe. » Tu n'as jamais travaillé en entreprise. Quelle histoire choisis-tu, et que doit-elle montrer ?",
    "explain": "On évalue ta façon de travailler avec quelqu'un qui pense autrement, pas qui avait raison. Répondre « je n'ai jamais de désaccord » laisse la question sans réponse.",
-   "source": "https://www.jobteaser.com/fr/advices/methode-star-reussir-entretiens-embauche",
+   "source": "https://www.gov.nt.ca/careers/fr/files/xstartechniqueapplicant-frenchpdf",
    "answer": "Je prends un projet d'études, une association ou un petit boulot, avec un désaccord sur le travail et non sur la personne. Je présente la position de l'autre de façon juste, avec ses raisons. Je raconte comment on a tranché : un essai, une mesure, un critère commun ou l'avis d'un tiers. Je dis la décision prise, même si ce n'était pas la mienne, et comment je l'ai suivie."
   }
  ]

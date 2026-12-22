@@ -117,7 +117,7 @@
    "choices": [
     "`sorted(xs)[-1]` en O(n log n), car il faut ranger avant de chercher",
     "`max(xs)` en O(n), car un seul passage suffit pour comparer",
-    "Une dichotomie en O(log n), car on élimine la moitié à chaque fois",
+    "Une recherche par moitiés (dichotomie) en O(log n), qui est plus rapide que O(n)",
     "`sorted(xs)[-1]` en O(1), car lire le dernier indice est immédiat"
    ],
    "answer": 1,
@@ -304,7 +304,7 @@
    ],
    "distractors": [
     "    while i > 0 and triee[i - 1] < triee[i]:",
-    "    i = len(triee)"
+    "        i += 1"
    ],
    "check": [
     {
@@ -335,47 +335,51 @@
    "id": "algo-tri-11",
    "type": "code",
    "level": 2,
-   "prompt": "Une salle est réservée sur des créneaux `(debut, fin)`, en heures entières, avec `debut < fin`. Les créneaux arrivent en désordre, peuvent se chevaucher, se contenir ou être en double.\n\nÉcris `plus_long_creux(creneaux)`, qui renvoie la durée de la plus longue période sans réservation entre le premier début et la dernière fin.\n\nExemple : `[(10, 12), (0, 3), (2, 5)]` donne `5`, car la salle est libre de 5 à 10. S'il n'y a aucun creux, ou si la liste est vide, renvoie `0`. Deux créneaux qui se touchent ne laissent pas de creux. La liste peut contenir 20 000 créneaux.",
-   "starter": "def plus_long_creux(creneaux):\n    pass",
+   "prompt": "Une salle est réservée sur des créneaux `(debut, fin)`, en heures entières, avec `debut < fin`. Les créneaux arrivent en désordre, peuvent se chevaucher, se contenir ou être en double.\n\nOn veut y faire des ménages de `duree` heures, un entier au moins égal à 1. Un ménage se fait d'un seul bloc, quand la salle est libre, entre le premier début et la dernière fin. Deux ménages peuvent se suivre sans pause.\n\nÉcris `nb_menages(creneaux, duree)`, qui renvoie le nombre maximal de ménages possibles.\n\nExemple : `nb_menages([(10, 12), (0, 3), (2, 5)], 2)` donne `2`, car la salle est libre de 5 à 10. Une liste vide donne `0`. La liste peut contenir 20 000 créneaux.",
+   "starter": "def nb_menages(creneaux, duree):\n    pass",
    "tests": [
     {
-     "call": "plus_long_creux([(10, 12), (0, 3), (2, 5)])",
-     "expected": "5"
+     "call": "nb_menages([(10, 12), (0, 3), (2, 5)], 2)",
+     "expected": "2"
     },
     {
-     "call": "plus_long_creux([])",
+     "call": "nb_menages([], 1)",
      "expected": "0"
     },
     {
-     "call": "plus_long_creux([(0, 10), (1, 2), (11, 12)])",
+     "call": "nb_menages([(0, 10), (1, 2), (11, 12)], 1)",
      "expected": "1"
     },
     {
-     "call": "plus_long_creux([(4, 6), (2, 4)])",
+     "call": "nb_menages([(4, 6), (2, 4)], 1)",
      "expected": "0"
     },
     {
-     "call": "plus_long_creux([(3, 8)])",
+     "call": "nb_menages([(3, 8)], 1)",
      "expected": "0"
     },
     {
-     "call": "plus_long_creux([(1, 2), (1, 2), (5, 6), (9, 20)])",
-     "expected": "3"
+     "call": "nb_menages([(1, 2), (1, 2), (5, 6), (9, 20)], 2)",
+     "expected": "2"
     },
     {
-     "call": "plus_long_creux([(20, 25), (0, 2), (10, 18)])",
-     "expected": "8"
+     "call": "nb_menages([(20, 25), (0, 2), (10, 18)], 3)",
+     "expected": "2"
     },
     {
-     "call": "plus_long_creux([(0, 100), (20, 30), (50, 60)])",
+     "call": "nb_menages([(0, 100), (20, 30), (50, 60)], 5)",
      "expected": "0"
     },
     {
-     "call": "plus_long_creux([(i * 10, i * 10 + 4) for i in range(20000)][::-1])",
-     "expected": "6"
+     "call": "nb_menages([(0, 4), (6, 8), (10, 12)], 4)",
+     "expected": "0"
+    },
+    {
+     "call": "nb_menages([(i * 10, i * 10 + 4) for i in range(20000)][::-1], 2)",
+     "expected": "59997"
     }
    ],
-   "explain": "On range par début, puis on retient la fin la plus tardive déjà vue. Comparer seulement au créneau précédent est faux quand un long créneau en contient un court. Coût : O(n log n) pour le tri, puis O(n).",
+   "explain": "On range par début, puis on retient la fin la plus tardive déjà vue. Chaque creux est compté à part avec une division entière, car un ménage ne se coupe pas. Comparer seulement au créneau précédent est faux quand un long créneau en contient un court. Coût : O(n log n).",
    "source": "https://docs.python.org/fr/3/howto/sorting.html"
   }
  ]

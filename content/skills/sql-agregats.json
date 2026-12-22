@@ -55,7 +55,7 @@
    },
    {
     "kind": "text",
-    "text": "Pour un taux, multiplie par `100.0`. Entre deux entiers, `1 / 2` vaut 0."
+    "text": "Pour un taux, multiplie par `100.0`. Entre deux entiers, `1 / 2` vaut 0. Pour arrondir à 1 décimale, écris `ROUND(x, 1)`."
    },
    {
     "kind": "key",
@@ -390,12 +390,12 @@
      ]
     },
     {
-     "setup": "CREATE TABLE operations(id INTEGER PRIMARY KEY, compte TEXT, jour TEXT NOT NULL, montant INTEGER NOT NULL, statut TEXT NOT NULL);\nINSERT INTO operations VALUES (1,'A','2026-02-01',5,'valide'),(2,'A','2026-02-01',6,'valide');",
+     "setup": "CREATE TABLE operations(id INTEGER PRIMARY KEY, compte TEXT, jour TEXT NOT NULL, montant INTEGER NOT NULL, statut TEXT NOT NULL);\nINSERT INTO operations VALUES (1,'A','2026-02-01',5,'valide'),(2,'A','2026-02-01',6,'valide'),(3,'B','2026-02-01',5,'valide');",
      "expected": []
     }
    ],
    "explain": "Regroupe sur toutes les colonnes qui définissent l'identité, puis garde les groupes de plus d'une ligne. Dans un `GROUP BY`, tous les `NULL` tombent dans le même groupe : sans filtre, ils passeraient pour des doublons.",
-   "source": "https://docs.postgresql.fr/current/sql-select.html#SQL-GROUPBY"
+   "source": "https://www.sqlite.org/lang_select.html#resultset"
   }
  ]
 }

@@ -256,7 +256,7 @@
    "level": 1,
    "prompt": "Une équipe traite des alertes. `alertes` est une liste de couples `(nom, gravite)`, aux noms tous différents, avec une gravité entière d'au moins 1.\n\nÀ chaque tour, l'équipe traite l'alerte la plus grave. En cas d'égalité, elle prend le premier nom dans l'ordre alphabétique. Après le traitement, la gravité de cette alerte est divisée par deux (division entière : 5 devient 2). Si elle tombe à 0, l'alerte disparaît.\n\nRenvoie la liste des noms traités pendant les `n` premiers tours. S'il n'y a plus d'alerte, arrête-toi avant. Liste vide ou `n` égal à 0 : renvoie `[]`.",
    "starter": "def ordre_traitement(alertes, n):\n    pass",
-   "explain": "L'ordre change à chaque tour, donc un tri unique ne suffit pas. Un tas de couples (opposé de la gravité, nom) donne la plus grave et règle les égalités. Chaque tour coûte O(log n).",
+   "explain": "L'ordre change à chaque tour, donc un tri unique ne suffit pas. Un tas de couples (opposé de la gravité, nom) donne la plus grave et règle les égalités. Avec m alertes, chaque tour coûte O(log m).",
    "source": "https://docs.python.org/fr/3/library/heapq.html",
    "tests": [
     {
@@ -352,6 +352,10 @@
     {
      "call": "meilleurs_passages([('m', 3), ('d', 9), ('m', 9), ('f', 1), ('d', 3)], 4)",
      "expected": "[('d', 9), ('m', 9), ('m', 3), ('d', 3)]"
+    },
+    {
+     "call": "meilleurs_passages([('a', 6), ('b', 0), ('c', 5)], 4)",
+     "expected": "[('a', 6), ('c', 5), ('b', 0)]"
     },
     {
      "call": "meilleurs_passages((('e' + str(i % 7), i * 37 % 1009) for i in range(5000)), 3)",

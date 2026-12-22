@@ -231,7 +231,7 @@
    "id": "py-fonctions-08",
    "type": "code",
    "level": 1,
-   "prompt": "Une réponse de formulaire passe par une suite de traitements. Écris `nettoyer(reponse, etapes)` : `etapes` est une liste de fonctions à un argument. Applique-les dans l'ordre de la liste, chacune sur le résultat de la précédente, et renvoie le résultat final.\n\nSi une étape renvoie `None`, la réponse est rejetée : renvoie `None` sans exécuter la suite. Les autres résultats, y compris `0` et `\"\"`, sont valides. Si `etapes` est vide, renvoie `reponse` telle quelle. `reponse` n'est jamais `None`.",
+   "prompt": "Une réponse de formulaire passe par une suite de traitements. Écris `nettoyer(reponse, etapes)` : `etapes` est une liste de fonctions à un argument. Applique-les dans l'ordre de la liste, chacune sur le résultat de la précédente, et renvoie le résultat final.\n\nSi une étape renvoie `None`, la réponse est rejetée : renvoie `None` sans exécuter la suite. Les autres résultats, y compris `0` et `\"\"`, sont valides. Si `etapes` est vide, renvoie `reponse` telle quelle. `reponse` n'est jamais `None`. Ne modifie pas `etapes`.",
    "explain": "Les fonctions sont des valeurs : la boucle les appelle sans connaître leur nom. Le test `is None` évite de confondre un rejet avec `0` ou une chaîne vide.",
    "source": "https://docs.python.org/fr/3/faq/programming.html#how-do-you-make-a-higher-order-function-in-python",
    "starter": "def nettoyer(reponse, etapes):\n    ...",
@@ -267,6 +267,10 @@
     {
      "call": "nettoyer(1, [lambda x: None])",
      "expected": "None"
+    },
+    {
+     "call": "(lambda e: (nettoyer(\" 5 \", e), nettoyer(\" 6 \", e)))([str.strip, int])",
+     "expected": "(5, 6)"
     }
    ]
   },
@@ -351,6 +355,10 @@
     {
      "call": "(lambda f: [f(), f()])(economiser(lambda: 0, 3))",
      "expected": "[0, 0]"
+    },
+    {
+     "call": "(lambda vus: ([f(7) for f in [economiser(vus.append, 2)] for _ in range(3)], vus))([])",
+     "expected": "([None, None, None], [7, 7])"
     }
    ]
   }

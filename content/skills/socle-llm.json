@@ -12,7 +12,7 @@
   "blocks": [
    {
     "kind": "text",
-    "text": "Un LLM (grand modèle de langue) prédit la suite d'un texte, morceau par morceau. Ces morceaux s'appellent des **tokens** : un mot, un bout de mot ou un signe. Il produit une suite **probable**, pas une suite vérifiée. C'est pourquoi il peut inventer avec assurance : on parle d'hallucination."
+    "text": "Un LLM (grand modèle de langue) prédit la suite d'un texte, morceau par morceau. Ces morceaux s'appellent des **tokens** : un mot, un bout de mot ou un signe. La **température** règle la part de hasard dans le choix du token suivant : basse, les réponses varient moins. Le modèle produit une suite **probable**, pas une suite vérifiée. C'est pourquoi il peut inventer avec assurance : on parle d'hallucination."
    },
    {
     "kind": "text",
@@ -57,6 +57,10 @@
    {
     "title": "Injection de prompt (en anglais)",
     "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+   },
+   {
+    "title": "Comparer un LLM juge à des humains (en anglais)",
+    "url": "https://huggingface.co/learn/cookbook/llm_judge"
    }
   ]
  },
@@ -81,9 +85,9 @@
    "id": "socle-llm-02",
    "type": "mcq",
    "level": 0,
-   "prompt": "Un assistant suit bien ta consigne « réponds en trois lignes », puis l'ignore après une très longue conversation. Le programme n'envoie que les derniers messages qui tiennent dans la limite. Quelle est la cause la plus probable ?",
+   "prompt": "Un assistant suit bien ta consigne « réponds en trois lignes », puis l'ignore après une très longue conversation. Le programme respecte la taille maximale acceptée par le modèle. Quelle est la cause la plus probable ?",
    "explain": "Le modèle ne garde pas la conversation : il relit ce qu'on lui envoie à chaque appel. Une consigne coupée n'existe plus pour lui. On la renvoie donc à chaque fois et on résume l'historique.",
-   "source": "https://developers.google.com/machine-learning/glossary?hl=fr",
+   "source": "https://developers.google.com/machine-learning/glossary?hl=fr#context-window",
    "choices": [
     "Le modèle s'est réentraîné sur la conversation et a appris un autre style.",
     "Les embeddings des premiers messages ont expiré et doivent être recalculés.",
@@ -144,11 +148,11 @@
    "type": "mcq",
    "level": 1,
    "prompt": "Un programme demande à un LLM d'extraire la date et le montant de factures. Les réponses varient d'un essai à l'autre, et le format change parfois. Que mets-tu en place ?",
-   "explain": "Une température basse réduit la variation, mais une réponse stable peut être stable et fausse. Le format imposé et les contrôles dans le code attrapent une partie des erreurs.",
-   "source": "https://huggingface.co/blog/how-to-generate",
+   "explain": "Une température basse réduit la variation, mais une réponse stable peut être stable et fausse. Le format imposé et les contrôles dans le code attrapent une partie des erreurs. Certains modèles récents ne laissent plus régler la température : le format et les contrôles restent valables.",
+   "source": "https://huggingface.co/learn/cookbook/structured_generation",
    "choices": [
     "Une température élevée et dix essais, pour garder la réponse la plus détaillée.",
-    "Une température basse, un format imposé, et un contrôle du résultat dans le code.",
+    "Un format imposé, un contrôle du résultat dans le code, et peu de hasard si le modèle le permet.",
     "Une température à zéro, qui suffit : le modèle ne peut alors plus se tromper de montant.",
     "Une consigne « sois exact et ne te trompe pas », répétée au début et à la fin."
    ],
@@ -160,7 +164,7 @@
    "level": 1,
    "prompt": "Chaque cas est un couple `(attendu, resultats)` : le bon passage et les passages trouvés, du meilleur au moins bon. `rappel_a_k` doit renvoyer la part des questions dont le bon passage est dans les `k` premiers. Son score est trop beau. Trouve la ligne fautive et corrige-la.",
    "explain": "Le code cherchait dans tous les résultats et ignorait `k`. Or le LLM ne lit que les `k` premiers : un bon passage en dixième position ne lui sert à rien si `k` vaut 3.",
-   "source": "https://huggingface.co/learn/cookbook/rag_evaluation",
+   "source": "https://langfuse.com/resources/engineering/rag-evaluation",
    "lang": "python",
    "code": "def rappel_a_k(cas, k):\n    trouves = 0\n    for attendu, resultats in cas:\n        if attendu in resultats:\n            trouves += 1\n    return trouves / len(cas)",
    "answer": 4,
@@ -216,7 +220,7 @@
    "level": 2,
    "prompt": "Tu as construit un assistant RAG. Il « a l'air de bien marcher ». Comment l'évalues-tu avant de l'ouvrir à 500 personnes ?",
    "explain": "Quelques essais à la main flattent toujours le système. Un jeu de questions fixe permet de comparer deux versions et de savoir quelle étape échoue.",
-   "source": "https://huggingface.co/learn/cookbook/rag_evaluation",
+   "source": "https://langfuse.com/resources/engineering/rag-evaluation",
    "answer": "Je prépare un jeu de vraies questions, avec la réponse attendue et le bon passage, y compris des questions sans réponse dans les documents. Je mesure d'abord la recherche : le bon passage est-il trouvé ? Puis la réponse : est-elle correcte et fidèle au passage ? Je note aussi le coût et le temps. Si un LLM sert de juge, je compare ses notes à celles d'humains. Je rejoue ce jeu à chaque changement et j'ouvre d'abord à un petit groupe."
   }
  ]

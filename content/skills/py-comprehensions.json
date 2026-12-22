@@ -67,7 +67,7 @@
    },
    {
     "kind": "key",
-    "text": "Une compréhension fabrique une collection. Pour toute autre intention, une boucle est plus claire."
+    "text": "Une compréhension fabrique une collection, ou alimente un calcul comme `sum`. Pour plusieurs étapes ou un effet, une boucle est plus claire."
    }
   ],
   "sources": [
@@ -276,8 +276,8 @@
      "expected": "['A1', 'A1', 'A1']"
     },
     {
-     "call": "codes_propres([\" lot b7 \"])",
-     "expected": "['LOT B7']"
+     "call": "codes_propres([\"\\tlot  b7 \"])",
+     "expected": "['LOT  B7']"
     },
     {
      "call": "codes_propres([\" \", \"\\t\"])",

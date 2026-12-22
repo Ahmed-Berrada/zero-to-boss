@@ -372,11 +372,11 @@
    "id": "algo-deux-pointeurs-11",
    "type": "code",
    "level": 2,
-   "prompt": "Des élèves passent un oral par deux. Tu reçois la durée prévue pour chaque élève, **en désordre**, et un temps maximal `limite` par duo.\n\nÉcris `nb_duos(durees, limite)`, qui renvoie le nombre de duos possibles dont la durée totale est inférieure **ou égale** à `limite`. Deux élèves de même durée sont distincts, un élève ne forme pas un duo avec lui-même, et l'ordre dans le duo ne compte pas.\n\nExemple : `nb_duos([5, 1, 3], 6)` donne `2`. Avec zéro ou un élève, renvoie `0`. Ne modifie pas la liste reçue. Elle peut contenir 20 000 durées.",
+   "prompt": "Des élèves passent un oral par deux. Tu reçois la durée prévue pour chaque élève, un entier positif ou nul, **en désordre**. Dans un duo, chacun parle pendant sa durée. Puis l'élève qui a la plus longue répond à des questions pendant **encore une fois** cette durée. Ainsi, un duo 3 et 5 prend 3 + 5 + 5 = 13. À durées égales, un seul des deux répond : 4 et 4 prend 12.\n\nÉcris `nb_duos(durees, limite)`, qui renvoie le nombre de duos possibles dont le temps total est inférieur **ou égal** à `limite`. Deux élèves de même durée sont distincts, un élève ne forme pas un duo avec lui-même, et l'ordre dans le duo ne compte pas.\n\nExemple : `nb_duos([5, 1, 3], 11)` donne `2`. Avec zéro ou un élève, renvoie `0`. Ne modifie pas la liste reçue. Elle peut contenir 20 000 durées.",
    "starter": "def nb_duos(durees, limite):\n    pass",
    "tests": [
     {
-     "call": "nb_duos([5, 1, 3], 6)",
+     "call": "nb_duos([5, 1, 3], 11)",
      "expected": "2"
     },
     {
@@ -384,7 +384,7 @@
      "expected": "0"
     },
     {
-     "call": "nb_duos([4, 4, 4], 8)",
+     "call": "nb_duos([4, 4, 4], 12)",
      "expected": "3"
     },
     {
@@ -392,23 +392,23 @@
      "expected": "0"
     },
     {
-     "call": "nb_duos([9, 8, 7], 10)",
+     "call": "nb_duos([9, 8, 7], 22)",
      "expected": "0"
     },
     {
-     "call": "nb_duos([6, 2, 9, 4, 1], 8)",
+     "call": "nb_duos([6, 2, 9, 4, 1], 14)",
      "expected": "5"
     },
     {
-     "call": "(lambda t: (nb_duos(t, 5), t))([3, 1, 2])",
+     "call": "(lambda t: (nb_duos(t, 8), t))([3, 1, 2])",
      "expected": "(3, [3, 1, 2])"
     },
     {
-     "call": "nb_duos(list(range(20000))[::-1], 19999)",
-     "expected": "100000000"
+     "call": "nb_duos(list(range(20000))[::-1], 30000)",
+     "expected": "75005000"
     }
    ],
-   "explain": "On travaille sur une copie triée. Si la plus petite et la plus grande durée tiennent ensemble, la plus petite va avec toutes celles entre les deux : on ajoute `d - g` d'un coup. Coût : O(n log n) à cause du tri, puis O(n).",
+   "explain": "On travaille sur une copie triée : à droite se trouve toujours la durée qui compte double. Si la plus petite et la plus grande durée tiennent ensemble, la plus petite va avec toutes celles entre les deux : on ajoute `d - g` d'un coup. Sinon, la plus grande ne va avec personne. Coût : O(n log n) à cause du tri, puis O(n).",
    "source": "https://usaco.guide/silver/two-pointers"
   }
  ]

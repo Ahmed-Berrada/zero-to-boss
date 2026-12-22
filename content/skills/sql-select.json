@@ -20,7 +20,7 @@
    },
    {
     "kind": "text",
-    "text": "Conséquence : un alias créé dans `SELECT` n'existe pas encore dans `WHERE`. SQLite l'accepte, PostgreSQL le refuse. Dans `ORDER BY`, il est disponible partout, s'il est écrit seul."
+    "text": "Conséquence : un **alias** (nom donné à une colonne avec `AS`) créé dans `SELECT` n'existe pas encore dans `WHERE`. SQLite l'accepte, PostgreSQL le refuse. Dans `ORDER BY`, il est disponible partout, s'il est écrit seul."
    },
    {
     "kind": "table",
@@ -49,7 +49,11 @@
    },
    {
     "kind": "text",
-    "text": "Une valeur saisie par un utilisateur ne se colle jamais dans le texte de la requête : elle pourrait en changer le sens. C'est l'**injection SQL**. On écrit un emplacement, `WHERE salle = ?`, et on transmet la valeur séparément. Le symbole dépend du pilote : `?`, `%s` ou `$1`."
+    "text": "`LIMIT 3 OFFSET 10` saute 10 lignes, puis en garde 3."
+   },
+   {
+    "kind": "text",
+    "text": "Une valeur saisie par un utilisateur ne se colle jamais dans le texte de la requête : elle pourrait en changer le sens. C'est l'**injection SQL**. On écrit un emplacement, `WHERE salle = ?`, et on transmet la valeur séparément. Le symbole dépend du pilote, la bibliothèque qui relie ton code à la base : `?`, `%s` ou `$1`."
    },
    {
     "kind": "text",
@@ -336,6 +340,23 @@
        "x"
       ]
      ]
+    },
+    {
+     "setup": "CREATE TABLE incidents(id INTEGER PRIMARY KEY, gare TEXT NOT NULL, motif TEXT NOT NULL, minutes INTEGER NOT NULL);\nINSERT INTO incidents VALUES (1,'B','x',9),(2,'B','x',1),(3,'B','x',2),(4,'A','y',1),(5,'A','y',9),(6,'A','y',2),(7,'A','x',7);\nCREATE INDEX idx_incidents ON incidents(gare DESC, motif DESC);",
+     "expected": [
+      [
+       "A",
+       "x"
+      ],
+      [
+       "A",
+       "y"
+      ],
+      [
+       "B",
+       "x"
+      ]
+     ]
     }
    ],
    "explain": "`DISTINCT` porte sur toute la ligne affichée, pas seulement sur la première colonne. Ajouter `minutes` au `SELECT` ferait réapparaître des doublons.",
@@ -392,7 +413,7 @@
     }
    ],
    "explain": "Les parenthèses empêchent `AND` de ne s'appliquer qu'à l'arrivée. L'alias sert dans `ORDER BY`, mais on répète le calcul dans `WHERE` pour rester portable vers PostgreSQL.",
-   "source": "https://www.sqlite.org/lang_select.html#limitoffset"
+   "source": "https://www.sqlite.org/lang_expr.html#operators_and_parse_affecting_attributes"
   }
  ]
 }

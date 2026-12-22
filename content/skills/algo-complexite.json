@@ -10,11 +10,11 @@
   "blocks": [
    {
     "kind": "text",
-    "text": "La complexité ne mesure pas des secondes. Elle dit **comment le travail grandit** quand la taille `n` de l'entrée grandit. Si `n` double, un travail proportionnel à `n` double, un travail en `n²` quadruple, un travail en `log n` ne gagne qu'une étape."
+    "text": "La complexité ne mesure pas des secondes. Elle dit **comment le travail grandit** quand la taille `n` de l'entrée grandit. Si `n` double, un travail proportionnel à `n` double, un travail en `n²` quadruple, un travail en `log n` (le nombre de fois qu'on peut diviser `n` par 2) ne fait qu'une étape de plus. **O(1)** : le coût ne dépend pas de `n`."
    },
    {
     "kind": "text",
-    "text": "On garde le terme qui domine et on retire les constantes : `3n + 20` donne O(n). Deux boucles **l'une après l'autre** s'additionnent. Deux boucles **imbriquées** se multiplient. Si la boucle interne fait toujours 3 tours, ce 3 n'est qu'une constante."
+    "text": "On garde le terme qui domine et on retire les constantes : `3n + 20` donne O(n). Deux boucles **l'une après l'autre** s'additionnent. Deux boucles **imbriquées** se multiplient. Un nombre de tours qui ne dépend pas de `n` est une constante."
    },
    {
     "kind": "table",
@@ -47,6 +47,10 @@
    },
    {
     "kind": "text",
+    "text": "**Amorti** : un ajout coûte parfois cher, mais `n` ajouts coûtent O(n) au total."
+   },
+   {
+    "kind": "text",
     "text": "**Exemple.** On compte les badges refusés à une porte. Il y a `n` passages et `m` badges autorisés."
    },
    {
@@ -74,8 +78,8 @@
     "url": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
    },
    {
-    "title": "Python Wiki - Coût des opérations (en anglais)",
-    "url": "https://wiki.python.org/python/language/TimeComplexity.html"
+    "title": "Python - Coût des opérations (en anglais)",
+    "url": "https://docs.python.org/3/builtins/time-complexity.html"
    }
   ]
  },
@@ -133,7 +137,7 @@
    "code": "def etapes(n):\n    pas = 0\n    while n > 1:\n        n //= 2\n        pas += 1\n    return pas\n\nprint(etapes(16))\nprint(etapes(32))\nprint(etapes(1024))",
    "answer": "4\n5\n10",
    "explain": "On compte combien de fois on peut diviser par 2 avant d'arriver à 1 : c'est le logarithme en base 2. De 32 à 1024, l'entrée est multipliée par 32, mais on n'ajoute que 5 étapes.",
-   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
+   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalProgram.html"
   },
   {
    "id": "algo-complexite-05",
@@ -262,7 +266,7 @@
     }
    ],
    "explain": "On paie O(n) une fois pour préparer les cumuls, puis chaque période coûte O(1). Pour n ventes et q périodes : O(n + q) au lieu de O(n × q), contre O(n) de mémoire.",
-   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
+   "source": "https://usaco.guide/silver/prefix-sums"
   },
   {
    "id": "algo-complexite-09",
@@ -342,40 +346,44 @@
    "id": "algo-complexite-11",
    "type": "code",
    "level": 2,
-   "prompt": "Un capteur enregistre des heures de passage en secondes, **déjà rangées dans l'ordre croissant**. Écris `total_ecarts(heures)`, qui renvoie la somme des écarts entre les deux heures de chaque paire possible.\n\nExemple : `[1, 4, 6]` donne `10`, car 3 + 5 + 2 = 10. Des heures peuvent être égales : leur écart vaut 0. Une liste de zéro ou une heure donne `0`. La liste peut contenir 20 000 heures.",
+   "prompt": "Un parc a deux portes, `\"nord\"` et `\"sud\"`. Tu reçois les passages sous forme de couples `(heure, porte)`, avec l'heure en secondes. Ils sont **déjà rangés par heure croissante**.\n\nÉcris `total_ecarts(passages)`. Forme toutes les paires possibles avec un passage au nord et un passage au sud, dans n'importe quel ordre d'arrivée. Renvoie la somme des écarts de temps, toujours positifs ou nuls, de ces paires.\n\nExemple : `[(1, \"nord\"), (4, \"sud\"), (6, \"nord\")]` donne `5`, car 3 + 2 = 5. Deux passages à la même heure ont un écart de 0. S'il n'y a aucune paire, renvoie `0`. La liste peut contenir 60 000 passages.",
    "starter": "def total_ecarts(heures):\n    pass",
    "tests": [
     {
-     "call": "total_ecarts([1, 4, 6])",
-     "expected": "10"
+     "call": "total_ecarts([(1, \"nord\"), (4, \"sud\"), (6, \"nord\")])",
+     "expected": "5"
     },
     {
      "call": "total_ecarts([])",
      "expected": "0"
     },
     {
-     "call": "total_ecarts([5, 5, 5])",
+     "call": "total_ecarts([(5, \"nord\"), (5, \"sud\"), (5, \"sud\")])",
      "expected": "0"
     },
     {
-     "call": "total_ecarts([42])",
+     "call": "total_ecarts([(1, \"nord\"), (9, \"nord\")])",
      "expected": "0"
     },
     {
-     "call": "total_ecarts([0, 0, 10])",
+     "call": "total_ecarts([(42, \"sud\")])",
+     "expected": "0"
+    },
+    {
+     "call": "total_ecarts([(0, \"sud\"), (0, \"sud\"), (10, \"nord\")])",
      "expected": "20"
     },
     {
-     "call": "total_ecarts([2, 3, 5, 8])",
-     "expected": "20"
+     "call": "total_ecarts([(2, \"nord\"), (3, \"sud\"), (5, \"sud\"), (8, \"nord\")])",
+     "expected": "12"
     },
     {
-     "call": "total_ecarts(list(range(20000)))",
-     "expected": "1333333330000"
+     "call": "total_ecarts([(i, \"nord\" if i % 2 else \"sud\") for i in range(60000)])",
+     "expected": "18000000010000"
     }
    ],
-   "explain": "Avec une somme courante, l'heure de rang `i` contribue pour `i × heure - somme des précédentes`. Un passage suffit : O(n) en temps, O(1) en mémoire. Tester toutes les paires ferait environ 200 millions de tours.",
-   "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/AnalAsymptotic.html"
+   "explain": "Pour chaque porte, on garde le nombre et la somme des heures déjà vues. Un passage ajoute `nombre × heure - somme` de l'autre porte. Un seul passage sur la liste suffit : O(n) en temps, O(1) en mémoire. Tester toutes les paires ferait environ 900 millions de tours.",
+   "source": "https://usaco.guide/silver/prefix-sums"
   }
  ]
 }

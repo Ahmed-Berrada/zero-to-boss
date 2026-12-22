@@ -34,7 +34,7 @@
    },
    {
     "kind": "text",
-    "text": "Pour énumérer des possibilités, on utilise le **retour sur trace** : faire un choix, explorer la suite, puis annuler le choix avant d'essayer le suivant. Exemple : ajouter `son` à un sac, explorer toutes les sélections avec `son`, retirer `son`, puis explorer celles sans. Oublier l'annulation est l'erreur classique : le choix précédent pollue tous les suivants."
+    "text": "Pour énumérer des possibilités, on utilise le **retour sur trace** : faire un choix, explorer la suite, puis annuler le choix avant d'essayer le suivant. Exemple : préparer un sac, avec ou sans chaque objet. On ajoute la gourde, on explore toutes les sélections avec elle, on la retire, puis on explore celles sans elle. Oublier l'annulation est l'erreur classique : le choix précédent pollue tous les suivants."
    }
   ],
   "sources": [
@@ -104,7 +104,7 @@
     }
    ],
    "explain": "L'appel interne calcule la bonne valeur, mais personne ne la transmet. Sans `return`, une fonction Python renvoie `None`.",
-   "source": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/"
+   "source": "https://docs.python.org/fr/3/tutorial/controlflow.html#defining-functions"
   },
   {
    "id": "algo-recursion-04",
@@ -129,7 +129,7 @@
    "lang": "python",
    "code": "appels = []\n\ndef f(n):\n    appels.append(n)\n    if n <= 1:\n        return 1\n    return f(n - 1) + f(n - 2)\n\nprint(f(4))\nprint(len(appels))",
    "answer": "5\n9",
-   "explain": "`f(4)` appelle `f(3)` et `f(2)`, et `f(3)` recalcule `f(2)` de son côté. Neuf appels pour une si petite entrée : quand chaque appel en lance deux, le coût explose.",
+   "explain": "`f(4)` appelle `f(3)` et `f(2)`, et `f(3)` recalcule `f(2)` de son côté. Neuf appels pour une si petite entrée : quand chaque appel en lance deux sur un problème à peine plus petit, le coût explose.",
    "source": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/"
   },
   {
@@ -248,7 +248,7 @@
    "prompt": "Comment estimes-tu le temps et la mémoire d'une fonction récursive ?",
    "answer": "Temps : nombre total d'appels multiplié par le travail de chaque appel. Mémoire : profondeur maximale de la pile multipliée par la place prise par un appel, plus les résultats stockés.",
    "explain": "Les deux se séparent : une fonction à deux appels par niveau peut faire un nombre exponentiel d'appels, mais n'en garder que `n` en pause à la fois.",
-   "source": "https://glassus.github.io/terminale_nsi/T2_Programmation/2.2_Recursivite/cours/"
+   "source": "https://www.composingprograms.com/pages/28-efficiency.html"
   },
   {
    "id": "algo-recursion-10",
@@ -284,6 +284,10 @@
     {
      "call": "(lambda m: [nb_visibles(m), nb_visibles(m)])([{'masque': False, 'reponses': [{'masque': True, 'reponses': []}, {'masque': False, 'reponses': []}]}])",
      "expected": "[2, 2]"
+    },
+    {
+     "call": "(lambda m: (nb_visibles(m), m))([{'masque': False, 'reponses': [{'masque': True, 'reponses': []}]}])",
+     "expected": "(1, [{'masque': False, 'reponses': [{'masque': True, 'reponses': []}]}])"
     }
    ],
    "explain": "Le même traitement s'applique à la liste reçue et à chaque liste de réponses. La liste vide sert de cas de base : la boucle ne tourne pas.",

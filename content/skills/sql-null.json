@@ -230,7 +230,7 @@
    "id": "sql-null-07",
    "type": "bug",
    "level": 1,
-   "prompt": "Cette requête doit afficher les casiers qui n'apparaissent dans aucun dépôt. Elle ne renvoie rien, alors que des casiers sont libres. Corrige la ligne fautive.",
+   "prompt": "Cette requête doit afficher les casiers qui n'apparaissent dans aucun dépôt. Elle ne renvoie rien, alors que des casiers sont libres. Garde la forme `id NOT IN (...)` et corrige la ligne fautive.",
    "lang": "sql",
    "code": "SELECT id, allee\nFROM casiers\nWHERE id NOT IN (\n  SELECT casier_id FROM depots\n)",
    "answer": 4,

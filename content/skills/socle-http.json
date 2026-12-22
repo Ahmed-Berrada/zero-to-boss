@@ -62,6 +62,10 @@
    },
    {
     "kind": "text",
+    "text": "**Origine.** Le protocole, le domaine et le port d'une page forment son origine. Par défaut, le navigateur empêche une page de lire les réponses d'une autre origine. **CORS** est le mécanisme qui permet de lever cette limite."
+   },
+   {
+    "kind": "text",
     "text": "**HTTPS** chiffre l'échange et vérifie, grâce à un certificat, que tu parles au bon domaine. Il ne garantit pas que le code du site est sûr."
    },
    {
@@ -227,7 +231,7 @@
    "id": "socle-http-08",
    "type": "mcq",
    "level": 2,
-   "prompt": "Un serveur proxy est placé devant ton application. Les utilisateurs reçoivent soudain des erreurs 502 envoyées par ce proxy. Par où commences-tu ?",
+   "prompt": "Un proxy est placé devant ton application : il reçoit les requêtes et les lui transmet. Les utilisateurs reçoivent soudain des erreurs 502 envoyées par ce proxy. Par où commences-tu ?",
    "choices": [
     "Le DNS du site : le navigateur ne trouve plus l'adresse du proxy",
     "L'application derrière le proxy : est-elle lancée et répond-elle bien ?",

@@ -323,7 +323,7 @@
    "ordered": true,
    "extra": [
     {
-     "setup": "CREATE TABLE techniciens(id INT PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE sessions(id INTEGER PRIMARY KEY, technicien_id INTEGER, module TEXT NOT NULL, resultat TEXT, remarque TEXT);\nINSERT INTO techniciens VALUES (3,'Lina'),(1,'Omar'),(2,'Omar');\nINSERT INTO sessions VALUES (1,3,'securite',NULL,NULL),(2,1,'securite','valide',NULL),(3,1,'securite','valide','bis'),(4,NULL,'securite','valide',NULL);",
+     "setup": "CREATE TABLE techniciens(id INT, nom TEXT NOT NULL, PRIMARY KEY (id DESC));\nCREATE TABLE sessions(id INTEGER PRIMARY KEY, technicien_id INTEGER, module TEXT NOT NULL, resultat TEXT, remarque TEXT);\nINSERT INTO techniciens VALUES (3,'Lina'),(1,'Omar'),(2,'Omar');\nINSERT INTO sessions VALUES (1,3,'securite',NULL,NULL),(2,1,'securite','valide',NULL),(3,1,'securite','valide','bis'),(4,NULL,'securite','valide',NULL);\nCREATE INDEX idx_tech ON techniciens(id DESC, nom DESC);",
      "expected": [
       [
        2,
@@ -347,48 +347,89 @@
    "id": "sql-jointures-10",
    "type": "sql",
    "level": 2,
-   "prompt": "La table `reservations` donne des créneaux en minutes depuis minuit : `debut` est inclus, `fin` est exclue et toujours après `debut`. Affiche les paires de réservations en conflit : même salle et au moins une minute en commun. Une réservation qui commence quand l'autre finit n'est pas en conflit. Une réservation sans salle n'est jamais en conflit. S'il n'y en a aucune, le résultat est vide.\n\nColonnes : `premiere`, `seconde` (les deux `id`, le plus petit d'abord). Chaque paire apparaît une seule fois. Ordre : `premiere`, puis `seconde`.",
-   "setup": "CREATE TABLE reservations(id INT PRIMARY KEY, salle TEXT, debut INTEGER NOT NULL, fin INTEGER NOT NULL);\nINSERT INTO reservations VALUES (2,'Lune',600,660),(4,'Mars',540,700),(3,'Lune',590,610),(7,NULL,540,600),(1,'Lune',540,600),(6,NULL,540,600),(5,'Mars',600,620);",
-   "starter": "SELECT\nFROM reservations\n",
+   "prompt": "Dans un entrepôt, des robots se rechargent sur des bornes à plusieurs prises. Chaque ligne de `recharges` est un branchement, en minutes depuis minuit : `debut` est inclus, `fin` est exclue et toujours après `debut`. Pour chaque branchement, affiche ceux qui sont déjà en cours sur la même borne au moment où il commence, avec le nombre de minutes qu'il leur reste. Si deux branchements commencent à la même minute, aucun n'est « déjà en cours » pour l'autre. Un branchement qui finit à cette minute n'est plus en cours. Ignore les branchements dont la borne est absente. S'il n'y a rien à afficher, le résultat est vide.\n\nColonnes : `arrivant` et `present` (les `id` des deux branchements), `reste` (minutes restantes de `present`). Ordre : `arrivant`, puis `present`, croissants.",
+   "setup": "CREATE TABLE recharges(id INT PRIMARY KEY, borne TEXT, debut INTEGER NOT NULL, fin INTEGER NOT NULL);\nINSERT INTO recharges VALUES (2,'Nord',500,560),(5,'Nord',480,530),(1,'Nord',520,600),(4,'Sud',510,540),(3,'Nord',530,545),(7,NULL,480,600),(6,NULL,490,500),(8,'Sud',510,520);",
+   "starter": "SELECT\nFROM recharges\n",
    "expected": [
     [
      1,
-     3
+     2,
+     40
+    ],
+    [
+     1,
+     5,
+     10
     ],
     [
      2,
-     3
+     5,
+     30
     ],
     [
-     4,
-     5
+     3,
+     1,
+     70
+    ],
+    [
+     3,
+     2,
+     30
     ]
    ],
    "ordered": true,
    "extra": [
     {
-     "setup": "CREATE TABLE reservations(id INT PRIMARY KEY, salle TEXT, debut INTEGER NOT NULL, fin INTEGER NOT NULL);\nINSERT INTO reservations VALUES (4,'B',100,200),(1,'A',100,200),(3,'A',50,300),(2,'A',100,200),(6,'A',10,50),(5,'A',300,400);",
+     "setup": "CREATE TABLE recharges(id INT PRIMARY KEY, borne TEXT, debut INTEGER NOT NULL, fin INTEGER NOT NULL);\nINSERT INTO recharges VALUES (3,'A',100,200),(1,'A',150,160),(4,'B',90,300),(2,'A',160,250),(5,'A',200,210),(6,'A',170,180),(8,'A',155,165);\nCREATE INDEX idx_recharges ON recharges(borne, debut DESC, id DESC, fin);",
      "expected": [
       [
        1,
-       2
-      ],
-      [
-       1,
-       3
+       3,
+       50
       ],
       [
        2,
-       3
+       3,
+       40
+      ],
+      [
+       2,
+       8,
+       5
+      ],
+      [
+       5,
+       2,
+       50
+      ],
+      [
+       6,
+       2,
+       80
+      ],
+      [
+       6,
+       3,
+       30
+      ],
+      [
+       8,
+       1,
+       5
+      ],
+      [
+       8,
+       3,
+       45
       ]
      ]
     },
     {
-     "setup": "CREATE TABLE reservations(id INT PRIMARY KEY, salle TEXT, debut INTEGER NOT NULL, fin INTEGER NOT NULL);\nINSERT INTO reservations VALUES (2,'A',10,20),(3,'B',0,20),(1,'A',0,10);",
+     "setup": "CREATE TABLE recharges(id INT PRIMARY KEY, borne TEXT, debut INTEGER NOT NULL, fin INTEGER NOT NULL);\nINSERT INTO recharges VALUES (1,'A',0,10),(2,'A',10,20),(3,'B',5,20),(4,'A',10,30),(5,NULL,0,50),(6,NULL,5,40);",
      "expected": []
     }
    ],
-   "explain": "La table est jointe à elle-même. `a.id < b.id` écarte une ligne comparée à elle-même et la paire inversée. Deux créneaux se chevauchent si chacun commence avant la fin de l'autre : ce test couvre aussi un créneau contenu dans l'autre.",
+   "explain": "La table joue deux rôles : `a` arrive, `p` est présent. Il faut deux tests : `p` a commencé avant `a`, et finit après le début de `a`. L'inégalité stricte sur `debut` écarte aussi un branchement comparé à lui-même. Une borne absente n'est égale à aucune autre.",
    "source": "https://docs.postgresql.fr/current/tutorial-join.html"
   }
  ]

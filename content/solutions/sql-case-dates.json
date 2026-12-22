@@ -1,5 +1,5 @@
 {
- "sql-case-dates-07": "SELECT CASE\n         WHEN attente IS NULL THEN 'en cours'\n         WHEN attente < 10 THEN 'court'\n         WHEN attente <= 30 THEN 'moyen'\n         ELSE 'long'\n       END AS tranche,\n       COUNT(*) AS nb\nFROM ticket\nGROUP BY tranche;",
+ "sql-case-dates-07": "SELECT guichet,\n       CASE\n         WHEN MAX(attente) IS NULL THEN 'sans mesure'\n         WHEN MAX(attente) < 10 THEN 'calme'\n         WHEN MAX(attente) <= 30 THEN 'chargé'\n         ELSE 'saturé'\n       END AS etat\nFROM ticket\nGROUP BY guichet;",
  "sql-case-dates-08": "SELECT site,\n       SUM(CASE WHEN resultat = 'ok' THEN 1 ELSE 0 END) AS nb_ok,\n       SUM(CASE WHEN resultat = 'ko' THEN 1 ELSE 0 END) AS nb_ko,\n       ROUND(100.0 * SUM(CASE WHEN resultat = 'ko' THEN 1 ELSE 0 END) / COUNT(resultat), 1) AS taux_ko\nFROM controle\nGROUP BY site;",
  "sql-case-dates-10": "SELECT strftime('%Y-%m', fin) AS mois,\n       COUNT(*) AS nb,\n       ROUND(AVG(julianday(fin) - julianday(debut)), 1) AS duree_moyenne\nFROM mission\nWHERE fin IS NOT NULL\nGROUP BY mois\nORDER BY mois;"
 }

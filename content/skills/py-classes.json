@@ -30,11 +30,11 @@
    },
    {
     "kind": "text",
-    "text": "**Méthodes spéciales.** `len(x)`, `a == b` ou `a + b` appellent `__len__`, `__eq__` et `__add__`. Tu les définis pour que ton objet s'utilise comme un type intégré."
+    "text": "**Méthodes spéciales.** `len(x)`, `a == b` ou `a + b` appellent `__len__`, `__eq__` et `__add__`. `str(x)` appelle `__str__`, ou `__repr__` s'il manque. `sorted` compare avec `__lt__` (« plus petit que »). Un ensemble utilise `__hash__`, qui renvoie un entier, le même pour deux objets égaux."
    },
    {
     "kind": "text",
-    "text": "**Dataclass.** `@dataclass` écrit pour toi `__init__`, `__repr__` et `__eq__` à partir des champs annotés. Attention : une classe qui définit `__eq__` sans `__hash__` ne peut plus entrer dans un ensemble. Avec `frozen=True`, on ne peut plus réaffecter les champs, et la dataclass reçoit aussi un `__hash__`."
+    "text": "**Dataclass.** `@dataclass` écrit pour toi `__init__`, `__repr__` et `__eq__` à partir des champs annotés. Attention : les objets d'une classe qui définit `__eq__` sans `__hash__` ne peuvent pas entrer dans un ensemble. Avec `frozen=True`, on ne peut plus réaffecter les champs, et la dataclass reçoit aussi un `__hash__`."
    },
    {
     "kind": "table",
@@ -147,7 +147,7 @@
    "id": "py-classes-04",
    "type": "bug",
    "level": 1,
-   "prompt": "`AlerteUrgente(\"fuite\", \"Lina\").ajouter(\"vu\")` échoue avec une `AttributeError`. Trouve la ligne fautive et corrige-la.",
+   "prompt": "`AlerteUrgente(\"fuite\", \"Lina\").ajouter(\"vu\")` échoue avec une `AttributeError`. Une seule ligne est à remplacer : trouve-la et corrige-la.",
    "explain": "La sous-classe redéfinit `__init__` et recopie une partie du travail du parent : `notes` n'est jamais créé. Appeler `super().__init__` délègue tout au parent, même s'il évolue.",
    "source": "https://docs.python.org/fr/3/tutorial/classes.html#inheritance",
    "lang": "python",
@@ -284,7 +284,7 @@
    "level": 2,
    "prompt": "Une classe `Rapport` doit envoyer des e-mails. Un collègue propose `class Rapport(ClientMail)`. Que réponds-tu, et que proposes-tu ?",
    "explain": "L'héritage promet qu'un rapport peut remplacer un client mail partout, ce qui est faux ici. La composition garde les deux rôles séparés.",
-   "source": "https://docs.python.org/fr/3/tutorial/classes.html#inheritance",
+   "source": "https://python-patterns.guide/gang-of-four/composition-over-inheritance/",
    "answer": "Un rapport n'est pas un client mail, il en utilise un. Avec l'héritage, il exposerait toutes les méthodes du client et dépendrait de ses détails. Je préfère la composition : passer le client à `__init__` et le garder dans un attribut. On peut alors changer de client ou en donner un faux dans les tests."
   },
   {
@@ -348,8 +348,8 @@
      "expected": "2"
     },
     {
-     "call": "[str(d) for d in sorted([Duree(90), Duree(5), Duree(60)])]",
-     "expected": "['0h05', '1h00', '1h30']"
+     "call": "[str(d) for d in sorted([Duree(600), Duree(5), Duree(540)])]",
+     "expected": "['0h05', '9h00', '10h00']"
     },
     {
      "call": "str(Duree(0))",

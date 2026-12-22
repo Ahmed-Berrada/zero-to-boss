@@ -16,6 +16,10 @@
    },
    {
     "kind": "text",
+    "text": "En **supervisé**, chaque exemple a sa réponse : une catégorie (classification) ou un nombre (régression). En **non supervisé**, il n'y a pas de réponse : on cherche une structure, comme des groupes."
+   },
+   {
+    "kind": "text",
     "text": "**Surapprentissage.** Le modèle retient les détails du jeu d'entraînement, bruit compris. Il brille en entraînement et déçoit ailleurs. S'il est mauvais partout, c'est le sous-apprentissage : il est souvent trop simple, ou ses données l'aident peu."
    },
    {
@@ -82,7 +86,7 @@
    "type": "mcq",
    "level": 0,
    "prompt": "Un modèle a 99 % de bonnes réponses sur l'entraînement et 71 % sur la validation. Les classes sont équilibrées. Que se passe-t-il, et que fais-tu d'abord ?",
-   "explain": "Le grand écart entre les deux scores est le signe du surapprentissage. Un modèle plus simple ou plus de données variées réduit cet écart.",
+   "explain": "Le grand écart entre les deux scores est le signe du surapprentissage. Un modèle plus simple ou plus de données variées réduit souvent cet écart. Régulariser, c'est pénaliser les modèles trop compliqués pendant l'apprentissage.",
    "source": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting?hl=fr",
    "choices": [
     "Il surapprend : je le simplifie ou le régularise, et je cherche plus de données.",
@@ -144,7 +148,7 @@
    "type": "mcq",
    "level": 1,
    "prompt": "Tu as 800 dossiers décrits par 12 colonnes. Il faut prédire oui ou non, et expliquer chaque décision à un conseiller. Par quoi commences-tu ?",
-   "explain": "Peu de données, un tableau et un besoin d'explication : un modèle simple est un bon départ, et sert de point de comparaison. Une régression linéaire peut sortir une valeur sous 0 ou au-dessus de 1, difficile à lire comme une probabilité. Un regroupement ignore les réponses connues.",
+   "explain": "Peu de données, un tableau et un besoin d'explication : un modèle simple est un bon départ, et sert de point de comparaison. La régression logistique additionne les colonnes avec des poids, puis transforme le total en probabilité entre 0 et 1. Une régression linéaire peut sortir une valeur sous 0 ou au-dessus de 1, difficile à lire comme une probabilité. Un regroupement ignore les réponses connues.",
    "source": "https://developers.google.com/machine-learning/crash-course/logistic-regression?hl=fr",
    "choices": [
     "Un réseau de neurones profond, car il trouve seul les bonnes variables, même sur peu de dossiers.",

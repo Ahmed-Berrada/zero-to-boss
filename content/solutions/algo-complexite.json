@@ -1,4 +1,4 @@
 {
  "algo-complexite-09": "def depuis_erreur(etats):\n    derniere = None\n    sortie = []\n    for i, etat in enumerate(etats):\n        if etat == \"ERREUR\":\n            derniere = i\n        sortie.append(-1 if derniere is None else i - derniere)\n    return sortie",
- "algo-complexite-11": "def total_ecarts(heures):\n    total = 0\n    somme = 0\n    for i, heure in enumerate(heures):\n        total += i * heure - somme\n        somme += heure\n    return total"
+ "algo-complexite-11": "def total_ecarts(passages):\n    nb = {\"nord\": 0, \"sud\": 0}\n    somme = {\"nord\": 0, \"sud\": 0}\n    total = 0\n    for heure, porte in passages:\n        autre = \"sud\" if porte == \"nord\" else \"nord\"\n        total += nb[autre] * heure - somme[autre]\n        nb[porte] += 1\n        somme[porte] += heure\n    return total"
 }

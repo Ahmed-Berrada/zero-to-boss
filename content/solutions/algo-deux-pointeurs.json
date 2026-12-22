@@ -1,4 +1,4 @@
 {
  "algo-deux-pointeurs-09": "def journal(a, b):\n    i, j = 0, 0\n    sortie = []\n    while i < len(a) or j < len(b):\n        if j == len(b) or (i < len(a) and a[i] <= b[j]):\n            sortie.append((a[i], \"A\"))\n            i += 1\n        else:\n            sortie.append((b[j], \"B\"))\n            j += 1\n    return sortie",
- "algo-deux-pointeurs-11": "def nb_duos(durees, limite):\n    triees = sorted(durees)\n    g, d = 0, len(triees) - 1\n    total = 0\n    while g < d:\n        if triees[g] + triees[d] <= limite:\n            total += d - g\n            g += 1\n        else:\n            d -= 1\n    return total"
+ "algo-deux-pointeurs-11": "def nb_duos(durees, limite):\n    triees = sorted(durees)\n    g, d = 0, len(triees) - 1\n    total = 0\n    while g < d:\n        if triees[g] + 2 * triees[d] <= limite:\n            total += d - g\n            g += 1\n        else:\n            d -= 1\n    return total"
 }

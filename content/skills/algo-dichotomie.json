@@ -103,9 +103,9 @@
    "type": "recall",
    "level": 0,
    "prompt": "Quelle condition faut-il pour utiliser une recherche dichotomique dans une liste ? Combien de comparaisons environ pour un million d'éléments ?",
-   "explain": "Sans ordre, comparer au milieu n'apprend rien sur les autres éléments. Il faut aussi un accès direct au milieu, ce qu'offre une liste Python.",
+   "explain": "Si les valeurs sont dans le désordre, comparer au milieu n'apprend rien sur les autres éléments. Il faut aussi un accès direct au milieu, ce qu'offre une liste Python.",
    "source": "https://fr.wikipedia.org/wiki/Recherche_dichotomique",
-   "answer": "La liste doit être triée selon le critère cherché, pour qu'une comparaison élimine une moitié. Il faut environ 20 comparaisons, car 2 puissance 20 vaut un peu plus d'un million. Le coût est O(log n)."
+   "answer": "Il faut que la réponse à la question posée bascule une seule fois le long de la liste. Une liste triée selon le critère cherché le garantit : une comparaison élimine alors une moitié. Il faut environ 20 comparaisons, car 2 puissance 20 vaut un peu plus d'un million. Le coût est O(log n)."
   },
   {
    "id": "algo-dichotomie-02",
@@ -176,7 +176,7 @@
    "id": "algo-dichotomie-06",
    "type": "bug",
    "level": 1,
-   "prompt": "`indice_de(valeurs, cible)` cherche `cible` dans une liste triée sans doublon et renvoie son indice, ou `-1`. Une ligne est fausse. Trouve-la et corrige-la.",
+   "prompt": "`indice_de(valeurs, cible)` cherche `cible` dans une liste triée sans doublon et renvoie son indice, ou `-1`. Une ligne est fausse, mais pas la dernière. Trouve-la et corrige-la.",
    "explain": "Ici, `droite` est inclus dans l'intervalle. Quand `gauche == droite`, il reste un élément à examiner : il faut entrer dans la boucle. Avec un intervalle à fin exclue, `<` serait juste.",
    "source": "https://fr.wikipedia.org/wiki/Recherche_dichotomique",
    "lang": "python",
@@ -331,6 +331,10 @@
     {
      "call": "nb_requetes(range(10**9), 5, 10)",
      "expected": "6"
+    },
+    {
+     "call": "nb_requetes(range(10**9), 0, 10**9 - 1)",
+     "expected": "1000000000"
     }
    ]
   },
@@ -338,25 +342,25 @@
    "id": "algo-dichotomie-11",
    "type": "code",
    "level": 2,
-   "prompt": "Des agents traitent des dossiers en parallèle, sans pause, à partir de la minute 0. `durees[i]` est le nombre de minutes (entier strictement positif) que met l'agent `i` pour un dossier. Un dossier compte seulement quand il est terminé.\n\nÉcris `minute_de_fin(durees, objectif)` qui renvoie la première minute à laquelle l'équipe a terminé au moins `objectif` dossiers au total. Si `objectif` vaut 0, renvoie `0`. S'il n'y a aucun agent et que `objectif` est positif, renvoie `-1`. Plusieurs agents peuvent avoir la même durée. `objectif` peut atteindre un milliard.",
-   "explain": "Le nombre de dossiers terminés ne baisse jamais avec le temps : la question « l'objectif est-il atteint à cette minute ? » bascule une seule fois. On cherche donc dans les réponses possibles, pas dans une liste. L'agent le plus rapide, seul, fournit une borne haute sûre.",
+   "prompt": "Des agents traitent des dossiers en parallèle. Chaque agent est un couple `(arrivee, duree)` : il commence à la minute `arrivee` (entier positif ou nul), puis enchaîne les dossiers sans pause, avec `duree` minutes par dossier (entier strictement positif). Un dossier compte seulement quand il est terminé.\n\nÉcris `minute_de_fin(agents, objectif)` qui renvoie la première minute à laquelle l'équipe a terminé au moins `objectif` dossiers au total. Si `objectif` vaut 0, renvoie `0`. S'il n'y a aucun agent et que `objectif` est positif, renvoie `-1`. Plusieurs agents peuvent être identiques. `objectif` peut atteindre un milliard ; une arrivée ou une durée peut atteindre un million.",
+   "explain": "Le nombre de dossiers terminés ne baisse jamais avec le temps : la question « l'objectif est-il atteint à cette minute ? » bascule une seule fois. On cherche donc dans les réponses possibles, pas dans une liste. Un agent pas encore arrivé compte pour 0, jamais pour un nombre négatif. L'agent qui atteindrait l'objectif le plus tôt en travaillant seul fournit une borne haute sûre.",
    "source": "https://cp-algorithms.com/num_methods/binary_search.html",
-   "starter": "def minute_de_fin(durees, objectif):\n    pass\n",
+   "starter": "def minute_de_fin(agents, objectif):\n    pass\n",
    "tests": [
     {
-     "call": "minute_de_fin([2, 3], 4)",
+     "call": "minute_de_fin([(0, 2), (0, 3)], 4)",
      "expected": "6"
     },
     {
-     "call": "minute_de_fin([5], 3)",
-     "expected": "15"
+     "call": "minute_de_fin([(1, 5)], 3)",
+     "expected": "16"
     },
     {
      "call": "minute_de_fin([], 2)",
      "expected": "-1"
     },
     {
-     "call": "minute_de_fin([4, 7], 0)",
+     "call": "minute_de_fin([(4, 1), (7, 2)], 0)",
      "expected": "0"
     },
     {
@@ -364,20 +368,28 @@
      "expected": "0"
     },
     {
-     "call": "minute_de_fin([4, 4, 4], 3)",
+     "call": "minute_de_fin([(2, 4), (2, 4), (2, 4)], 3)",
+     "expected": "6"
+    },
+    {
+     "call": "minute_de_fin([(2, 4), (2, 4), (2, 4)], 4)",
+     "expected": "10"
+    },
+    {
+     "call": "minute_de_fin([(0, 2), (0, 2), (50, 1)], 4)",
      "expected": "4"
     },
     {
-     "call": "minute_de_fin([4, 4, 4], 4)",
-     "expected": "8"
+     "call": "minute_de_fin([(1000, 1), (0, 10)], 5)",
+     "expected": "50"
     },
     {
-     "call": "minute_de_fin([10, 1], 5)",
-     "expected": "5"
+     "call": "minute_de_fin([(3, 3), (0, 5), (8, 7)], 1000000000)",
+     "expected": "1478873244"
     },
     {
-     "call": "minute_de_fin([3, 5, 7], 1000000000)",
-     "expected": "1478873241"
+     "call": "minute_de_fin([(1000000, 1000000)], 1000000000)",
+     "expected": "1000000001000000"
     }
    ]
   }

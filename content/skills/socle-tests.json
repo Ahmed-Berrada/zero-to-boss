@@ -101,7 +101,7 @@
    "level": 1,
    "prompt": "Le tarif est réduit **avant** 18 ans, plein à partir de 18 ans. Choisis les deux âges qui permettent à `tester` d'accepter la bonne version et de repérer une erreur d'un an, dans un sens ou dans l'autre.",
    "explain": "Les erreurs de seuil se cachent juste à la frontière. Avec 10 et 40, une version qui écrit `<= 18` ou `< 17` passerait sans être vue.",
-   "source": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+   "source": "https://en.wikipedia.org/wiki/Boundary-value_analysis",
    "lang": "python",
    "code": "def tester(tarif):\n    assert tarif(___) == \"réduit\"\n    assert tarif(___) == \"plein\"\n\ndef detecte(version):\n    try:\n        tester(version)\n    except AssertionError:\n        return True\n    return False",
    "blanks": [
@@ -139,7 +139,7 @@
    "level": 1,
    "prompt": "Un utilisateur signale un total faux sur une commande précise. Tu as accès au code et à ses tests. Que fais-tu en premier ?",
    "explain": "Tant que l'erreur n'est pas reproduite, tu ne peux pas savoir si ta correction marche. Le test qui échoue prouve le problème, puis il empêche son retour.",
-   "source": "https://docs.pytest.org/en/stable/getting-started.html",
+   "source": "https://martinfowler.com/bliki/SelfTestingCode.html",
    "choices": [
     "Écrire un test qui reproduit ce total faux, et vérifier qu'il échoue.",
     "Corriger la ligne la plus suspecte, puis demander à l'utilisateur de réessayer.",
@@ -154,7 +154,7 @@
    "level": 1,
    "prompt": "`verifier_total` devrait repérer un calcul faux, mais elle renvoie `\"ok\"` pour n'importe quel calcul. Trouve la ligne fautive et corrige-la.",
    "explain": "Avec les parenthèses, `assert` reçoit un tuple de deux éléments. Un tuple non vide est toujours vrai, donc le test ne peut jamais échouer. Python le signale par un `SyntaxWarning`, facile à manquer. Voir un test échouer au moins une fois évite ce piège.",
-   "source": "https://docs.python.org/fr/3/reference/simple_stmts.html#the-assert-statement",
+   "source": "https://docs.astral.sh/ruff/rules/assert-tuple/",
    "lang": "python",
    "code": "def verifier_total(calcul):\n    resultat = calcul([2, 3, 5])\n    assert (resultat == 10, \"total incorrect\")\n    return \"ok\"\n\ndef detecte(version):\n    try:\n        verifier_total(version)\n    except AssertionError:\n        return True\n    return False",
    "answer": 3,

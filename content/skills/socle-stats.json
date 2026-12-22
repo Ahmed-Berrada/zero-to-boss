@@ -28,7 +28,7 @@
    },
    {
     "kind": "text",
-    "text": "**De l'échantillon au public.** On observe rarement tout le monde. Un grand échantillon réduit le hasard, pas le **biais** : si on interroge les mauvaises personnes, en interroger plus ne corrige rien."
+    "text": "**De l'échantillon à la population** (tous ceux qu'on veut décrire). On observe rarement tout le monde. Un **intervalle de confiance** donne une fourchette de valeurs compatibles avec les données. Un grand échantillon réduit le hasard, pas le **biais** : si on interroge les mauvaises personnes, en interroger plus ne corrige rien."
    },
    {
     "kind": "text",
@@ -36,7 +36,7 @@
    },
    {
     "kind": "text",
-    "text": "**Corrélation.** Deux choses varient ensemble : l'une peut causer l'autre, l'inverse aussi, ou une troisième cause les deux. Un tirage au sort entre deux groupes aide à trancher."
+    "text": "**Corrélation.** Deux choses varient ensemble : l'une peut causer l'autre, l'inverse aussi, ou une troisième cause les deux. C'est parfois un simple hasard, surtout avec peu de données. Un tirage au sort entre deux groupes aide à trancher."
    },
    {
     "kind": "key",
@@ -147,7 +147,7 @@
    "type": "mcq",
    "level": 1,
    "prompt": "Les personnes qui activent les rappels reviennent deux fois plus sur une application de lecture. L'équipe veut activer les rappels pour tout le monde afin de doubler les retours. Que réponds-tu ?",
-   "explain": "Celles qui activent les rappels étaient peut-être déjà plus motivées. Un tirage au sort rend les deux groupes comparables ; l'écart restant peut alors être attribué aux rappels.",
+   "explain": "Celles qui activent les rappels étaient peut-être déjà plus motivées. Un tirage au sort rend les deux groupes comparables ; un écart trop grand pour s'expliquer par le hasard peut alors être attribué aux rappels.",
    "source": "https://openstax.org/books/introductory-statistics-2e/pages/1-4-experimental-design-and-ethics",
    "choices": [
     "D'accord : un facteur deux est trop grand pour venir d'autre chose que des rappels.",

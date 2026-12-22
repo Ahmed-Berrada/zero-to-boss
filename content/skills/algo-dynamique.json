@@ -80,6 +80,10 @@
    {
     "title": "Python - functools.lru_cache",
     "url": "https://docs.python.org/fr/3/library/functools.html#functools.lru_cache"
+   },
+   {
+    "title": "Python - sys.setrecursionlimit",
+    "url": "https://docs.python.org/fr/3/library/sys.html#sys.setrecursionlimit"
    }
   ]
  },
@@ -135,7 +139,7 @@
    ],
    "answer": 1,
    "explain": "Le plus gros d'abord donne 5+1+1+1, soit 4 sachets, contre 4+4. Un choix local peut fermer une meilleure suite. Le sachet de 1 garantit seulement qu'une solution existe, pas qu'elle est la meilleure.",
-   "source": "https://glassus.github.io/terminale_nsi/T3_Algorithmique/3.2_Programmation_dynamique/cours/"
+   "source": "https://fr.wikipedia.org/wiki/Probl%C3%A8me_du_rendu_de_monnaie"
   },
   {
    "id": "algo-dynamique-05",
@@ -144,7 +148,7 @@
    "prompt": "Mémoïsation ou tabulation : quelle différence, et comment choisis-tu ?",
    "answer": "La mémoïsation part du grand cas, en récursion, avec un cache : facile à écrire, et elle ne calcule que les états utiles. La tabulation part des petits cas, avec une boucle : pas de limite de récursion, et on peut souvent réduire la mémoire. En entretien, je commence par la plus claire, puis je propose l'autre.",
    "explain": "Les deux ont en général le même coût en temps. La différence porte sur la profondeur d'appels, la mémoire et l'ordre de calcul.",
-   "source": "https://glassus.github.io/terminale_nsi/T3_Algorithmique/3.2_Programmation_dynamique/cours/"
+   "source": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
   },
   {
    "id": "algo-dynamique-06",
@@ -164,8 +168,8 @@
     "    f = [0] * (longueur + 1)",
     "                f[n] = f[n - m]"
    ],
-   "explain": "`f[n]` est le nombre d'assemblages de longueur n. Le dernier module posé fait m cases : il reste `f[n - m]` façons de faire le début, et on additionne. Sans le 1 de départ, tout resterait à 0.",
-   "source": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
+   "explain": "`f[n]` est le nombre d'assemblages de longueur n. Le dernier module posé fait m cases : il reste `f[n - m]` façons de faire le début, et on additionne. Sans le 1 de départ, tout resterait à 0. Sans `if m <= n`, un indice négatif lirait la fin de la liste.",
+   "source": "https://en.wikipedia.org/wiki/Composition_(combinatorics)",
    "check": [
     {
      "call": "nb_assemblages(5, [1, 2])",
@@ -182,6 +186,10 @@
     {
      "call": "nb_assemblages(3, [2])",
      "expected": "0"
+    },
+    {
+     "call": "nb_assemblages(3, [1, 4])",
+     "expected": "1"
     }
    ],
    "lang": "python"
@@ -233,7 +241,7 @@
    "id": "algo-dynamique-08",
    "type": "code",
    "level": 1,
-   "prompt": "Une troupe loue une salle plusieurs soirs de suite. `prix[i]` est le prix du soir `i` s'il est payé seul (entier positif ou nul). Tu peux aussi acheter un forfait au prix fixe `forfait` (entier positif ou nul) : il couvre 3 soirs consécutifs, ou moins s'il n'en reste pas 3. Tu peux acheter autant de forfaits que tu veux.\n\nChaque soir doit être payé. Renvoie le prix total le plus bas. Liste vide : renvoie 0.",
+   "prompt": "Une troupe loue une salle plusieurs soirs de suite. `prix[i]` est le prix du soir `i` s'il est payé seul (entier positif ou nul). Tu peux aussi acheter un forfait au prix fixe `forfait` (entier positif ou nul) : il couvre 3 soirs consécutifs, ou moins s'il n'en reste pas 3. Tu peux acheter autant de forfaits que tu veux.\n\nChaque soir doit être payé. Renvoie le prix total le plus bas. Liste vide : renvoie 0. La liste peut contenir plusieurs centaines d'éléments.",
    "starter": "def facture_min(prix, forfait):\n    pass",
    "explain": "État : le prix minimal pour les i premiers soirs. Le dernier soir est payé seul, ou couvert par un forfait qui se termine sur lui. On garde le moins cher des deux : O(n). Décider trois par trois depuis le début rate de meilleurs découpages.",
    "source": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
@@ -265,6 +273,14 @@
     {
      "call": "facture_min([0, 6, 0, 6, 0, 6, 0], 5)",
      "expected": "10"
+    },
+    {
+     "call": "facture_min([1, 5, 4, 3, 5], 2)",
+     "expected": "4"
+    },
+    {
+     "call": "facture_min([3, 3, 5, 6], 2)",
+     "expected": "4"
     },
     {
      "call": "facture_min([i * 7 % 11 for i in range(200)], 13)",
@@ -355,18 +371,18 @@
    "id": "algo-dynamique-11",
    "type": "code",
    "level": 2,
-   "prompt": "Une machine peut lancer au plus une production par créneau. `gains[i]` est le gain du créneau `i`, un entier parfois négatif. Après une production, la machine doit rester arrêtée pendant `pause` créneaux avant de pouvoir relancer. `pause` est un entier positif ou nul.\n\nChoisis les créneaux à utiliser et renvoie le gain total le plus élevé. Tu as le droit de ne rien lancer : le gain est alors 0. Liste vide : renvoie 0.",
-   "starter": "def gain_max(gains, pause):\n    pass",
-   "explain": "État : le meilleur gain sur les i premiers créneaux. Soit on saute le créneau, soit on l'utilise et on reprend le meilleur gain d'avant la pause. Coût : O(n). Prendre toujours le plus gros gain disponible peut bloquer deux bons voisins.",
+   "prompt": "Une machine peut lancer au plus une production par créneau. `gains[i]` est le gain du créneau `i`, un entier parfois négatif. Si la machine a déjà produit au créneau juste avant, elle est encore chaude : la nouvelle production rapporte `usure` de moins. Un créneau d'arrêt suffit à la refroidir. `usure` est un entier positif ou nul.\n\nChoisis les créneaux à utiliser et renvoie le gain total le plus élevé. Tu as le droit de ne rien lancer : le gain est alors 0. Liste vide : renvoie 0. La liste peut contenir plusieurs centaines d'éléments.",
+   "starter": "def gain_max(gains, usure):\n    pass",
+   "explain": "État : deux meilleurs gains après chaque créneau, l'un si la machine vient de produire, l'autre si elle est à l'arrêt. Le gain seul ne suffit pas, car la suite dépend de l'état de la machine. Coût : O(n). Décider créneau par créneau, sans garder les deux cas, peut faire rater un meilleur total.",
    "source": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
    "tests": [
     {
-     "call": "gain_max([5, 6, 5], 1)",
+     "call": "gain_max([5, 6, 5], 4)",
      "expected": "10"
     },
     {
      "call": "gain_max([4, 9, 3, 8, 7], 2)",
-     "expected": "16"
+     "expected": "24"
     },
     {
      "call": "gain_max([], 1)",
@@ -385,12 +401,20 @@
      "expected": "8"
     },
     {
-     "call": "gain_max([6, 6, 6, 6], 1)",
+     "call": "gain_max([6, 6, 6, 6], 6)",
      "expected": "12"
     },
     {
-     "call": "gain_max([(i * 13 % 17) - 4 for i in range(200)], 3)",
-     "expected": "492"
+     "call": "gain_max([5, 6, 5, 5], 3)",
+     "expected": "13"
+    },
+    {
+     "call": "gain_max([4, 3, 5, 1, 6, 6], 4)",
+     "expected": "17"
+    },
+    {
+     "call": "gain_max([(i * 13 % 17) - 4 for i in range(200)], 5)",
+     "expected": "608"
     }
    ]
   }

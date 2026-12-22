@@ -297,45 +297,49 @@
    "prompt": "Tu parcours tout un arbre binaire de n nœuds. Compare la mémoire utilisée en profondeur et en largeur. Quand préfères-tu chacune ?",
    "answer": "Profondeur : O(h), la hauteur ; risque sur un arbre très profond. Largeur : la taille du niveau le plus rempli, soit jusqu'à n/2 nœuds environ. Largeur pour une question de niveau ou de nœud le plus proche de la racine ; profondeur pour combiner les réponses des sous-arbres ou examiner des chemins.",
    "explain": "Le temps est O(n) dans les deux cas : c'est la forme de l'arbre et la question posée qui décident.",
-   "source": "https://glassus.github.io/terminale_nsi/T1_Structures_de_donnees/1.3_Arbres/cours/"
+   "source": "https://en.wikipedia.org/wiki/Tree_traversal"
   },
   {
    "id": "algo-arbres-10",
    "type": "code",
    "level": 1,
-   "prompt": "Un réseau d'eau part d'une station. Chaque nœud a une `valeur` : la variation de pression à cet endroit (négative, nulle ou positive). Ses branches sont `gauche` et `droite` (`None` si la branche n'existe pas). Un bout de réseau est un nœud sans aucun enfant.\n\nÉcris `pire_chute(racine)`, qui renvoie la plus petite somme de variations sur un trajet complet, de la racine à un bout de réseau. Un réseau vide (`None`) donne 0.",
-   "starter": "class Noeud:\n    def __init__(self, valeur, gauche=None, droite=None):\n        self.valeur = valeur\n        self.gauche = gauche\n        self.droite = droite\n\ndef pire_chute(racine):\n    pass",
+   "prompt": "Un réseau d'eau part d'une station. Chaque nœud a une `valeur` : la variation de pression à cet endroit (négative, nulle ou positive). Ses branches sont `gauche` et `droite` (`None` si la branche n'existe pas). Un bout de réseau est un nœud sans aucun enfant.\n\nLa pression à un nœud est la somme des variations depuis la racine, ce nœud compris. Un trajet complet va de la racine à un bout de réseau. Il est sûr si la pression est supérieure ou égale à `seuil` à **chacun** de ses nœuds.\n\nÉcris `trajets_surs(racine, seuil)`, qui renvoie le nombre de trajets complets sûrs. `seuil` est un entier, parfois négatif. Un réseau vide (`None`) donne 0.",
+   "starter": "class Noeud:\n    def __init__(self, valeur, gauche=None, droite=None):\n        self.valeur = valeur\n        self.gauche = gauche\n        self.droite = droite\n\ndef trajets_surs(racine, seuil):\n    pass",
    "tests": [
     {
-     "call": "pire_chute(Noeud(-2, Noeud(-1), Noeud(-4)))",
-     "expected": "-6"
+     "call": "trajets_surs(Noeud(3, Noeud(-2), Noeud(-5)), 0)",
+     "expected": "1"
     },
     {
-     "call": "pire_chute(Noeud(3, Noeud(5)))",
-     "expected": "8"
+     "call": "trajets_surs(Noeud(2, Noeud(-4, Noeud(5)), Noeud(1)), 0)",
+     "expected": "1"
     },
     {
-     "call": "pire_chute(None)",
+     "call": "trajets_surs(None, -5)",
      "expected": "0"
     },
     {
-     "call": "pire_chute(Noeud(7))",
-     "expected": "7"
-    },
-    {
-     "call": "pire_chute(Noeud(-1, Noeud(-9, Noeud(20)), Noeud(2)))",
+     "call": "trajets_surs(Noeud(4), 4)",
      "expected": "1"
     },
     {
-     "call": "pire_chute(Noeud(0, None, Noeud(4, Noeud(-3), Noeud(-3))))",
+     "call": "trajets_surs(Noeud(-1, Noeud(4)), 0)",
+     "expected": "0"
+    },
+    {
+     "call": "trajets_surs(Noeud(1, Noeud(2, Noeud(3), Noeud(-1))), 0)",
+     "expected": "2"
+    },
+    {
+     "call": "trajets_surs(Noeud(5, None, Noeud(-5, Noeud(0), Noeud(3, None, Noeud(-4)))), 0)",
      "expected": "1"
     },
     {
-     "call": "pire_chute(Noeud(1, Noeud(2, None, Noeud(-8)), Noeud(-3, Noeud(1))))",
-     "expected": "-5"
+     "call": "trajets_surs(Noeud(-2, Noeud(-1, Noeud(6), Noeud(0)), Noeud(1)), -3)",
+     "expected": "3"
     }
    ],
-   "explain": "Un nœud avec un seul enfant n'est pas un bout de réseau : traiter son côté vide comme un trajet de somme 0 donne une mauvaise réponse.",
+   "explain": "Chaque nœud a besoin de la pression accumulée depuis la racine : on la transmet en descendant. Vérifier seulement le total à l'arrivée ne suffit pas, car la pression a pu passer sous le seuil avant de remonter. Un nœud avec un seul enfant n'est pas un bout de réseau.",
    "source": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BinaryTreeTraversal.html"
   },
   {
@@ -372,6 +376,10 @@
     {
      "call": "etage_noir(Noeud(1, Noeud(1, Noeud(1, Noeud(0))), Noeud(0)))",
      "expected": "3"
+    },
+    {
+     "call": "etage_noir(Noeud(1, Noeud(1), Noeud(1, Noeud(0))))",
+     "expected": "2"
     }
    ],
    "explain": "Regrouper les nœuds par étage permet de s'arrêter au premier étage qui convient. La difficulté est de savoir où finit un étage.",

@@ -178,7 +178,7 @@
    "level": 1,
    "prompt": "Un code cherche la plus longue série consécutive dont le total ne dépasse pas une limite. Il agrandit par la droite et retire par la gauche tant que le total dépasse. On lui donne maintenant des valeurs qui peuvent être négatives. Que se passe-t-il ?",
    "explain": "Avec des valeurs positives, une série trop chère le reste si on l'allonge. Une valeur négative casse cette propriété : on a pu abandonner trop tôt un début qui était bon. Il faut alors une autre approche, par exemple des sommes cumulées.",
-   "source": "https://usaco.guide/gold/sliding-window",
+   "source": "https://atcoder.jp/contests/awc0056/editorial/18867",
    "choices": [
     "Rien ne change : chaque élément entre et sort toujours au plus une fois.",
     "Le résultat reste juste, mais le temps de calcul devient quadratique.",
@@ -191,7 +191,7 @@
    "id": "algo-fenetre-06",
    "type": "bug",
    "level": 1,
-   "prompt": "`plus_longue_liaison(etats, tolerance)` renvoie la longueur de la plus longue suite d'états consécutifs contenant au plus `tolerance` états `\"perdu\"`. Une ligne est fausse. Trouve-la et corrige-la.",
+   "prompt": "`plus_longue_liaison(etats, tolerance)` renvoie la longueur de la plus longue suite d'états consécutifs contenant au plus `tolerance` états `\"perdu\"`. Le début avance d'un seul état à la fois, c'est voulu. Une ligne est fausse. Trouve-la et corrige-la.",
    "explain": "L'élément qui sort n'est pas forcément une perte. Il faut le regarder avant de baisser le compteur, sinon le compteur ne décrit plus la fenêtre. En Python, `True` vaut 1 et `False` vaut 0 dans un calcul.",
    "source": "https://usaco.guide/gold/sliding-window",
    "lang": "python",
@@ -323,8 +323,8 @@
      "expected": "0"
     },
     {
-     "call": "creneau([2, 3], 0)",
-     "expected": "-1"
+     "call": "[creneau([2, 3], 0), creneau([2, 3], -1)]",
+     "expected": "[-1, -1]"
     },
     {
      "call": "creneau([0, 0, 0, 0], 3)",
@@ -344,45 +344,45 @@
    "id": "algo-fenetre-11",
    "type": "code",
    "level": 2,
-   "prompt": "Un service de livraison garde la liste ordonnée des clients livrés, qui peut contenir des centaines de milliers d'entrées. Pour préparer une statistique, on cherche la plus longue suite de livraisons consécutives dans laquelle aucun client n'apparaît plus de `m` fois.\n\nÉcris `plus_longue_tournee(clients, m)` qui renvoie la longueur de cette suite. `clients` est une liste de chaînes, avec des doublons possibles. Une liste vide donne `0`. Si `m` vaut 0, la réponse est `0`. `m` n'est jamais négatif.",
-   "explain": "Seul le client qui vient d'entrer peut dépasser la limite : c'est donc le seul compteur à tester. Chaque livraison entre et sort au plus une fois, d'où un temps O(n), avec une mémoire proportionnelle au nombre de clients différents.",
+   "prompt": "Un service de livraison garde la liste ordonnée des clients livrés, qui peut contenir des centaines de milliers d'entrées. Certains clients ont signé un contrat qui limite leur nombre de livraisons par tournée. On cherche la plus longue suite de livraisons consécutives qui respecte tous les contrats.\n\nÉcris `plus_longue_tournee(clients, limites)`, qui renvoie la longueur de cette suite. `clients` est une liste de chaînes, avec des doublons possibles. `limites` est un dictionnaire client → nombre maximal de livraisons, un entier positif ou nul. Un client absent de `limites` n'a aucune limite. Un client limité à 0 ne peut pas figurer dans la suite.\n\nExemple : `plus_longue_tournee(['ana', 'bob', 'ana', 'bob'], {'ana': 1})` donne `3`. Une liste vide donne `0`. Ne modifie pas `limites`.",
+   "explain": "Seul le client qui vient d'entrer peut dépasser sa limite : c'est donc le seul compteur à tester. Chaque livraison entre et sort au plus une fois, d'où un temps O(n) en moyenne, avec une mémoire proportionnelle au nombre de clients différents.",
    "source": "https://usaco.guide/gold/sliding-window",
-   "starter": "def plus_longue_tournee(clients, m):\n    pass\n",
+   "starter": "def plus_longue_tournee(clients, limites):\n    pass\n",
    "tests": [
     {
-     "call": "plus_longue_tournee(['ana', 'bob', 'ana', 'ana'], 1)",
-     "expected": "2"
-    },
-    {
-     "call": "plus_longue_tournee(['ana', 'bob', 'ana', 'ana', 'bob'], 2)",
-     "expected": "4"
-    },
-    {
-     "call": "plus_longue_tournee([], 3)",
-     "expected": "0"
-    },
-    {
-     "call": "plus_longue_tournee(['ana', 'bob'], 0)",
-     "expected": "0"
-    },
-    {
-     "call": "plus_longue_tournee(['ana'] * 5, 2)",
-     "expected": "2"
-    },
-    {
-     "call": "plus_longue_tournee(['ana', 'bob', 'cleo'], 1)",
+     "call": "plus_longue_tournee(['ana', 'bob', 'ana', 'bob'], {'ana': 1})",
      "expected": "3"
     },
     {
-     "call": "plus_longue_tournee(['ana', 'bob', 'cleo', 'bob', 'dan', 'eve', 'ana'], 1)",
-     "expected": "5"
+     "call": "plus_longue_tournee(['ana', 'ana', 'bob', 'ana'], {})",
+     "expected": "4"
     },
     {
-     "call": "plus_longue_tournee(['ana', 'ana', 'bob', 'bob', 'ana', 'cleo', 'bob'], 2)",
-     "expected": "5"
+     "call": "plus_longue_tournee([], {'ana': 2})",
+     "expected": "0"
     },
     {
-     "call": "plus_longue_tournee([str(i) for i in range(60000)], 1)",
+     "call": "plus_longue_tournee(['ana', 'bob', 'cleo', 'bob', 'ana'], {'cleo': 0})",
+     "expected": "2"
+    },
+    {
+     "call": "plus_longue_tournee(['ana'] * 5, {'ana': 0})",
+     "expected": "0"
+    },
+    {
+     "call": "plus_longue_tournee(['ana', 'ana', 'bob', 'bob', 'ana', 'cleo', 'bob'], {'ana': 2, 'bob': 1})",
+     "expected": "3"
+    },
+    {
+     "call": "plus_longue_tournee(['bob', 'bob', 'ana', 'bob', 'ana'], {'ana': 1, 'bob': 2, 'dan': 0})",
+     "expected": "3"
+    },
+    {
+     "call": "(lambda l: (plus_longue_tournee(['ana', 'bob', 'ana'], l), l))({'ana': 1})",
+     "expected": "(2, {'ana': 1})"
+    },
+    {
+     "call": "plus_longue_tournee([str(i) for i in range(60000)], {str(i): 1 for i in range(60000)})",
      "expected": "60000"
     }
    ]

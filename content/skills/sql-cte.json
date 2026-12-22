@@ -68,6 +68,16 @@
    },
    {
     "kind": "text",
+    "text": "Une CTE **récursive** se relit elle-même. La première partie donne le départ. La seconde part de la dernière ligne produite et en ajoute une, tant que son filtre est vrai."
+   },
+   {
+    "kind": "code",
+    "lang": "sql",
+    "code": "WITH RECURSIVE n(x) AS (\n  SELECT 1\n  UNION ALL\n  SELECT x + 1 FROM n WHERE x < 4\n)\nSELECT x FROM n;\n-- 1, 2, 3, 4",
+    "caption": "Quand `x` vaut 4, le filtre est faux : la suite s'arrête."
+   },
+   {
+    "kind": "text",
     "text": "**Piège.** Joindre deux tables « enfants » au même parent multiplie les lignes entre elles : les sommes gonflent. Agrège chaque enfant dans sa CTE, puis joins."
    },
    {
@@ -233,12 +243,17 @@
    "ordered": false,
    "extra": [
     {
-     "setup": "CREATE TABLE livraison (camion TEXT NOT NULL, jour TEXT NOT NULL, colis INTEGER NOT NULL);\nINSERT INTO livraison VALUES ('X', '2026-01-01', 0), ('X', '2026-01-02', 7), ('X', '2026-01-02', 4), ('X', '2026-01-05', 9);",
+     "setup": "CREATE TABLE livraison (camion TEXT NOT NULL, jour TEXT NOT NULL, colis INTEGER NOT NULL);\nINSERT INTO livraison VALUES ('X', '2026-01-01', 0), ('X', '2026-01-02', 7), ('X', '2026-01-02', 4), ('X', '2026-01-05', 9), ('Z', '2026-01-01', 6), ('Z', '2026-01-02', 6), ('Z', '2026-01-03', 9);",
      "expected": [
       [
        "X",
        6.7,
        11
+      ],
+      [
+       "Z",
+       7.0,
+       9
       ]
      ]
     }

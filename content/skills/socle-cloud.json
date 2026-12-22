@@ -59,6 +59,10 @@
    },
    {
     "kind": "text",
+    "text": "**Adresses.** `10.0.1.0/24` désigne un groupe de 256 adresses, de `10.0.1.0` à `10.0.1.255`. `0.0.0.0/0` les désigne toutes."
+   },
+   {
+    "kind": "text",
     "text": "**Moindre privilège.** Chaque personne et chaque programme reçoit seulement les droits utiles. Si une clé fuit, les dégâts restent limités."
    },
    {
@@ -90,7 +94,7 @@
   "Un service géré si personne ne veut administrer de serveur, avec sa limite : moins de contrôle",
   "Les données hors de l'instance, dans une base gérée et sauvegardée",
   "Seule l'entrée web est publique ; droits minimaux et secrets hors du code",
-  "Un ordre de coût, avec une alerte de budget"
+  "Un ordre de grandeur du coût, avec une alerte de budget"
  ],
  "exercises": [
   {
@@ -198,7 +202,7 @@
    "id": "socle-cloud-08",
    "type": "mcq",
    "level": 2,
-   "prompt": "Tu passes ton application d'une à trois instances derrière un répartiteur de charge. Depuis, des utilisateurs sont déconnectés au hasard. Les sessions sont gardées en mémoire. Quelle correction règle la cause ?",
+   "prompt": "Tu passes ton application d'une à trois instances derrière un répartiteur de charge, qui distribue les requêtes entre elles. Depuis, des utilisateurs sont déconnectés au hasard. Les sessions sont gardées en mémoire. Quelle correction règle la cause ?",
    "explain": "Chaque requête peut arriver sur une autre instance, qui ne connaît pas la session. Un stockage commun rend les instances interchangeables. Attacher un utilisateur à une instance masque le problème : la session meurt avec elle.",
    "source": "https://12factor.net/fr/processes",
    "choices": [

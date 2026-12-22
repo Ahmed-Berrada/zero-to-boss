@@ -157,10 +157,10 @@
    "level": 0,
    "prompt": "Quatre équipes ont 9, 9, 7 et 5 points. On les classe par points décroissants. Quelle fonction donne les rangs 1, 1, 3 et 4 ?",
    "choices": [
-    "`ROW_NUMBER`, qui numérote chaque ligne",
-    "`DENSE_RANK`, qui garde des rangs qui se suivent",
-    "`RANK`, qui saute un rang après une égalité",
-    "`COUNT`, qui compte les équipes déjà classées"
+    "`ROW_NUMBER`",
+    "`DENSE_RANK`",
+    "`RANK`",
+    "`COUNT`"
    ],
    "answer": 2,
    "explain": "`RANK` donne 1 aux deux premières, puis 3, car deux lignes sont déjà passées. `DENSE_RANK` donnerait 1, 1, 2, 3 et `ROW_NUMBER` 1, 2, 3, 4.",
@@ -329,60 +329,40 @@
    "id": "sql-fenetres-09",
    "type": "sql",
    "level": 2,
-   "prompt": "Dans chaque `categorie`, garde les essais qui ont l'un des deux meilleurs scores **différents**. Exemple : avec 9, 9, 7 et 5, on garde les deux 9 et le 7. Un score NULL est un essai annulé : ignore-le. Affiche `categorie`, `equipe`, `score`. Si tous les scores d'une catégorie sont égaux, garde tous ces essais. Ordre libre.",
+   "prompt": "Pour chaque `categorie`, on veut savoir si la victoire a été serrée. Affiche `categorie`, `meilleur` (le meilleur score) et `ecart` : le meilleur score moins le plus grand score **strictement plus bas**. Exemple : avec 9, 9, 7 et 5, l'écart vaut 2. Un score NULL est un essai annulé : ignore-le. S'il n'existe aucun score plus bas que le meilleur, `ecart` vaut NULL. Une catégorie sans aucun score n'apparaît pas. Ordre libre.",
    "setup": "CREATE TABLE essai (equipe TEXT NOT NULL, categorie TEXT NOT NULL, score INTEGER);\nINSERT INTO essai VALUES ('Ibis', 'robot', 9), ('Lynx', 'robot', 9), ('Orque', 'robot', 7), ('Puma', 'robot', 5), ('Ibis', 'drone', 4), ('Lynx', 'drone', NULL), ('Orque', 'drone', 4);",
    "starter": "SELECT ",
    "expected": [
     [
      "drone",
-     "Ibis",
-     4
-    ],
-    [
-     "drone",
-     "Orque",
-     4
+     4,
+     null
     ],
     [
      "robot",
-     "Ibis",
-     9
-    ],
-    [
-     "robot",
-     "Lynx",
-     9
-    ],
-    [
-     "robot",
-     "Orque",
-     7
+     9,
+     2
     ]
    ],
    "ordered": false,
    "extra": [
     {
-     "setup": "CREATE TABLE essai (equipe TEXT NOT NULL, categorie TEXT NOT NULL, score INTEGER);\nINSERT INTO essai VALUES ('A', 'x', NULL), ('B', 'x', 3), ('C', 'x', 2), ('D', 'x', 2), ('E', 'x', 1), ('F', 'y', NULL);",
+     "setup": "CREATE TABLE essai (equipe TEXT NOT NULL, categorie TEXT NOT NULL, score INTEGER);\nINSERT INTO essai VALUES ('A', 'x', NULL), ('B', 'x', 3), ('C', 'x', 2), ('D', 'x', 2), ('E', 'x', 1), ('F', 'y', NULL), ('G', 'z', 0), ('H', 'z', 5);",
      "expected": [
       [
        "x",
-       "B",
-       3
+       3,
+       1
       ],
       [
-       "x",
-       "C",
-       2
-      ],
-      [
-       "x",
-       "D",
-       2
+       "z",
+       5,
+       5
       ]
      ]
     }
    ],
-   "explain": "On compte des scores différents, pas des lignes : `DENSE_RANK` ne saute pas de rang après une égalité. Les NULL doivent partir avant le classement, car leur place dans un tri change selon le moteur.",
+   "explain": "On compare des scores différents, pas des lignes : `DENSE_RANK` donne le rang 2 au deuxième score différent, même après une égalité. On réunit ensuite les rangs 1 et 2 sur une ligne : sans rang 2, l'écart reste NULL. Les NULL partent avant le classement, car leur place dans un tri change selon le moteur.",
    "source": "https://www.sqlite.org/windowfunctions.html#built_in_window_functions"
   },
   {

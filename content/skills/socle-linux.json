@@ -54,6 +54,14 @@
       "`grep -rn 'mot' .`"
      ],
      [
+      "Chercher sans tenir compte des majuscules",
+      "`grep -i 'mot' notes.txt`"
+     ],
+     [
+      "Suivre un fichier en direct",
+      "`tail -f notes.txt`"
+     ],
+     [
       "Place disque",
       "`df -h`, `du -sh *`"
      ]
@@ -182,7 +190,7 @@
    ],
    "answer": 0,
    "explain": "Il manque seulement `x` pour toi. `777` laisserait n'importe quel compte modifier un script que tu exécutes. Même `sudo` échoue ici : sans aucun `x`, l'administrateur ne peut pas lancer le fichier directement.",
-   "source": "https://man7.org/linux/man-pages/man1/chmod.1.html"
+   "source": "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
   },
   {
    "id": "socle-linux-07",

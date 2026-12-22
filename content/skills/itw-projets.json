@@ -106,7 +106,7 @@
    "level": 0,
    "prompt": "Tu as construit un outil qui prévoit l'affluence d'une cantine. Quelle première phrase aide le plus la personne qui t'écoute ?",
    "explain": "On comprend aussitôt le problème et l'utilité. Les outils et les modèles viennent après, comme réponses à ce besoin. « Complexe » ne donne aucune information.",
-   "source": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6173226-preparez-vous-aux-mini-projets-de-developpement",
+   "source": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6171136-preparez-vous-aux-discussions-techniques",
    "choices": [
     "« C'est un projet Python avec pandas, une API, Docker et un tableau de bord, déployé sur un serveur. »",
     "« C'est un projet d'IA assez complexe, sur lequel j'ai passé beaucoup de temps et énormément appris. »",
@@ -121,7 +121,7 @@
    "level": 1,
    "prompt": "« Quelle part de ce code vient d'une IA ? » Une grande partie a été générée. Comment réponds-tu sans mentir ni te dévaloriser ?",
    "explain": "L'outil n'est pas le vrai sujet. On cherche à savoir qui a décidé, qui a vérifié et qui pourra corriger demain.",
-   "source": "https://www.francetravail.fr/actualites/a-laffiche/2026/comprendre-attentes-recruteurs.html",
+   "source": "https://www.free-work.com/fr/tech-it/blog/actualites-informatiques/la-nouvelle-question-piege-en-entretien-tech-comment-utilisez-vous-lia",
    "answer": "Je réponds directement, puis je donne des faits. « Une grande partie a été générée. J'ai fixé les règles de réservation et le schéma des données. J'ai relu ce code et rejeté une version qui acceptait deux réservations au même créneau. J'ai écrit moi-même les tests de ce cas. » Je propose ensuite d'expliquer ou de modifier une partie. Je ne cite que ce que j'ai vraiment fait."
   },
   {
@@ -154,7 +154,7 @@
    "level": 2,
    "prompt": "On ouvre ton dépôt et on montre une fonction : « Expliquez-moi ces lignes. » Tu ne les comprends plus. Que fais-tu, à voix haute, puis après l'entretien ?",
    "explain": "Lire du code inconnu fait partie du métier : ta méthode compte même si le souvenir manque. Affirmer une explication fausse fait perdre bien plus.",
-   "source": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6173226-preparez-vous-aux-mini-projets-de-developpement",
+   "source": "https://openclassrooms.com/fr/courses/6045521-preparez-vous-aux-tests-techniques-pour-devenir-developpeur/6171136-preparez-vous-aux-discussions-techniques",
    "answer": "Je le dis tout de suite : « Je ne m'en souviens plus, je vais la relire. » Je pars des entrées et de la sortie, puis je suis un petit exemple ligne par ligne. Je sépare ce que je lis de ce que je suppose. Si une ligne m'échappe encore, je dis comment je vérifierais : documentation, test ou affichage. Après l'entretien, je réécris la fonction seul et j'ajoute un test."
   }
  ]

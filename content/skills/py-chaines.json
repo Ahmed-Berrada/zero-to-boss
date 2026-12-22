@@ -12,7 +12,7 @@
   "blocks": [
    {
     "kind": "text",
-    "text": "Une chaîne `str` est une suite de caractères **immuable**. Aucune méthode ne la modifie : chacune **renvoie une nouvelle chaîne**. Si tu ne gardes pas le résultat, il est perdu."
+    "text": "Une chaîne `str` est une suite de caractères **immuable**. Aucune méthode ne la modifie. Celles qui transforment le texte, comme `strip` ou `upper`, **renvoient une nouvelle chaîne**. Si tu ne gardes pas le résultat, il est perdu."
    },
    {
     "kind": "text",
@@ -174,12 +174,14 @@
    "id": "py-chaines-05",
    "type": "mcq",
    "level": 1,
-   "prompt": "Une ligne de log vaut `ligne = \" id  zone temp\\n\"`, avec deux espaces après `id`. Quelle expression renvoie `['id', 'zone', 'temp']` ?",
+   "prompt": "Voici une ligne de log, avec deux espaces après `id`. Quelle expression renvoie `['id', 'zone', 'temp']` ?",
+   "lang": "python",
+   "code": "ligne = \" id  zone temp\\n\"",
    "choices": [
     "`ligne.split()`",
     "`ligne.split(\" \")`",
     "`ligne.strip().split(\" \")`",
-    "`ligne.strip().split(\"  \")`"
+    "`ligne.split(\"\\n\")`"
    ],
    "answer": 0,
    "explain": "Sans argument, `split` coupe sur toute suite de blancs et ignore les bords. Avec `\" \"`, chaque espace compte : deux espaces de suite produisent une chaîne vide.",
@@ -244,7 +246,7 @@
    "id": "py-chaines-09",
    "type": "code",
    "level": 1,
-   "prompt": "Un capteur envoie des lignes comme `\"zone=nord; temp=21.5\"`. Écris `lire_champs(ligne)`, qui renvoie un dictionnaire associant chaque nom à sa valeur, en texte.\n\nLes champs sont séparés par `;`. Le nom s'arrête au premier `=` : la valeur peut en contenir d'autres. Enlève les espaces autour du nom et de la valeur. Ignore les champs sans `=`. Si un nom revient, garde la dernière valeur. Une ligne vide donne `{}`.",
+   "prompt": "Un capteur envoie des lignes comme `\"zone=nord; temp=21.5\"`. Écris `lire_champs(ligne)`, qui renvoie un dictionnaire associant chaque nom à sa valeur, en texte.\n\nLes champs sont séparés par `;`. Le nom s'arrête au premier `=` : la valeur peut en contenir d'autres. Enlève les espaces autour du nom et de la valeur. Ignore les champs sans `=`. Le nom n'est jamais vide. Si un nom revient, garde la dernière valeur. Une ligne vide donne `{}`.",
    "starter": "def lire_champs(ligne):\n    ...",
    "tests": [
     {
@@ -272,14 +274,14 @@
      "expected": "{'mode': 'nuit douce', 'niveau': ''}"
     }
    ],
-   "explain": "Le piège est la valeur qui contient elle-même un `=` : il faut limiter la coupe au premier. Les champs vides et mal formés doivent être filtrés avant la coupe.",
+   "explain": "Le piège est la valeur qui contient elle-même un `=` : il faut limiter la coupe au premier. Les champs vides ou sans `=` doivent être écartés.",
    "source": "https://docs.python.org/fr/3/builtins/stdtypes.html#str.split"
   },
   {
    "id": "py-chaines-10",
    "type": "parsons",
    "level": 2,
-   "prompt": "Remets les lignes en ordre. Un texte plus long que `limite` est raccourci ainsi : on garde ses `limite - 3` premiers caractères, on retire le dernier espace et tout ce qui le suit (s'il y en a un), puis on ajoute `...`. Un texte assez court est renvoyé tel quel.",
+   "prompt": "Remets les lignes en ordre. Un texte plus long que `limite` est raccourci ainsi : on garde ses `limite - 3` premiers caractères, on retire le dernier espace et tout ce qui le suit (s'il y en a un), puis on ajoute `...`. Un texte assez court est renvoyé tel quel. `limite` vaut au moins 3.",
    "lang": "python",
    "lines": [
     "def raccourcir(texte, limite):",
@@ -354,7 +356,7 @@
      "expected": "['n1,2b', 'c']"
     }
    ],
-   "explain": "Un simple découpage sur la virgule ne sait pas où sont les guillemets. Il faut retenir un état pendant le parcours, et penser à ajouter le dernier champ après la boucle. Dans un vrai projet, on utiliserait le module `csv`, dont les règles diffèrent un peu : par défaut, un guillemet précédé d'une espace n'y ouvre pas un champ protégé.",
+   "explain": "Un simple découpage sur la virgule ne sait pas où sont les guillemets. Il faut retenir un état pendant le parcours, et penser à ajouter le dernier champ après la boucle. Dans un vrai projet, on utiliserait le module `csv`, dont les règles diffèrent un peu : par défaut, un guillemet précédé d'un espace n'y ouvre pas un champ protégé.",
    "source": "https://docs.python.org/fr/3/library/csv.html"
   }
  ]

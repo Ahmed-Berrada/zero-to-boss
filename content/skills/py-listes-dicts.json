@@ -219,7 +219,7 @@
    "type": "recall",
    "level": 1,
    "prompt": "À quoi servent `Counter`, `defaultdict` et `deque` ? Donne une phrase pour chacun.",
-   "answer": "`Counter` compte les occurrences d'un itérable. `defaultdict` fabrique une valeur par défaut quand une clé manque, pratique pour regrouper. `deque` ajoute et retire vite aux deux extrémités, pratique pour une file d'attente.",
+   "answer": "`Counter` compte combien de fois chaque élément apparaît, par exemple dans une liste. `defaultdict` fabrique une valeur par défaut quand une clé manque, pratique pour regrouper. `deque` ajoute et retire vite aux deux extrémités, pratique pour une file d'attente.",
    "explain": "Piège de `defaultdict` : lire une clé absente avec `d[cle]` la crée. Avec `Counter`, une clé absente vaut 0 et n'est pas ajoutée.",
    "source": "https://docs.python.org/fr/3/library/collections.html"
   },

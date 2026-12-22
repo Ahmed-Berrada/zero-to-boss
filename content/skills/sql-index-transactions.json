@@ -12,7 +12,7 @@
   "blocks": [
    {
     "kind": "text",
-    "text": "**Index.** Sans index, la base lit toute la table pour trouver une ligne. Un index est une copie triée de certaines colonnes, avec un lien vers chaque ligne. La recherche descend dans un arbre : le coût passe de O(n) à environ O(log n)."
+    "text": "**Index.** Sans index, la base lit toute la table pour trouver une ligne. Un index est une copie triée de certaines colonnes, avec un lien vers chaque ligne. La recherche descend dans un arbre : sur un million de lignes, une vingtaine d'étapes au plus, au lieu d'un million de lectures."
    },
    {
     "kind": "text",
@@ -63,6 +63,10 @@
    },
    {
     "kind": "text",
+    "text": "**Course.** Deux transactions peuvent lire la même valeur, puis écrire chacune de leur côté : la seconde décide sur une valeur périmée. On teste et on écrit dans la même instruction, ou on **verrouille** la ligne : les autres attendent. Une règle `CHECK` dans la table refuse aussi une valeur interdite."
+   },
+   {
+    "kind": "text",
     "text": "**Clés.** Une clé primaire identifie une ligne. Une clé étrangère interdit de citer une ligne absente. Normaliser, c'est ranger chaque fait à un seul endroit, pour ne pas avoir deux versions contradictoires. Exemple : l'adresse d'un client va dans `client`, pas dans chaque commande."
    },
    {
@@ -104,7 +108,7 @@
    "prompt": "Pourquoi ne met-on pas un index sur chaque colonne d'une table ?",
    "answer": "Chaque index prend de la place et doit être mis à jour à chaque écriture. On garde ceux qui servent à des filtres, jointures ou tris fréquents.",
    "explain": "Un index inutilisé coûte sans rien rapporter. Sur une petite table ou un filtre qui garde presque tout, lire la table entière est souvent aussi rapide.",
-   "source": "https://www.sqlite.org/queryplanner.html"
+   "source": "https://docs.postgresql.fr/current/index-intro.html"
   },
   {
    "id": "sql-index-transactions-02",
@@ -119,7 +123,7 @@
    ],
    "answer": 2,
    "explain": "C'est l'atomicité : sans `COMMIT`, la base revient à l'état d'avant la transaction. La durabilité ne protège que ce qui a été validé.",
-   "source": "https://www.sqlite.org/lang_transaction.html"
+   "source": "https://www.sqlite.org/transactional.html"
   },
   {
    "id": "sql-index-transactions-03",
@@ -164,12 +168,12 @@
    "choices": [
     "`jour >= '2026-01-01' AND jour < '2027-01-01'`",
     "`substr(jour, 1, 4) = '2026'`",
-    "`CAST(strftime('%Y', jour) AS INTEGER) = 2026`",
+    "`date(jour) >= '2026-01-01' AND date(jour) < '2027-01-01'`",
     "`date(jour, 'start of year') = '2026-01-01'`"
    ],
    "answer": 0,
    "explain": "L'index est trié selon `jour`, pas selon le résultat d'une fonction appliquée à `jour`. Laisser la colonne seule d'un côté permet de viser un intervalle. Sinon, il faut un index sur l'expression.",
-   "source": "https://www.sqlite.org/queryplanner.html"
+   "source": "https://www.sqlite.org/expridx.html"
   },
   {
    "id": "sql-index-transactions-05",
@@ -211,7 +215,7 @@
    "id": "sql-index-transactions-07",
    "type": "sql",
    "level": 1,
-   "prompt": "On veut ajouter une règle d'unicité : un badge passe au plus une fois par jour. Des lignes en trop la bloquent. Supprime-les : pour chaque badge et chaque jour, garde seulement la ligne au plus petit `id`. `badge` est NULL pour un visiteur : plusieurs visiteurs le même jour sont permis, donc garde toutes leurs lignes. Garde la dernière ligne du départ pour afficher le résultat.",
+   "prompt": "On veut ajouter une règle d'unicité : un badge passe au plus une fois par jour. Des lignes en trop la bloquent. Supprime-les : pour chaque badge et chaque jour, garde seulement la ligne au plus petit `id`. `badge` est NULL pour un visiteur : plusieurs visiteurs le même jour sont permis, donc garde toutes leurs lignes. La table elle-même doit changer, pas seulement l'affichage. Garde la dernière ligne du départ pour afficher le résultat.",
    "setup": "CREATE TABLE passage (id INTEGER PRIMARY KEY, badge TEXT, jour TEXT NOT NULL);\nINSERT INTO passage VALUES (1, 'K1', '2026-09-01'), (2, 'K1', '2026-09-01'), (3, 'K1', '2026-09-02'), (4, 'K2', '2026-09-01'), (5, NULL, '2026-09-01'), (6, NULL, '2026-09-01'), (7, 'K3', '2026-09-03'), (8, 'K3', '2026-09-03'), (9, 'K3', '2026-09-03');",
    "starter": "-- écris ton instruction ici\n\nSELECT id, badge, jour FROM passage ORDER BY id;",
    "expected": [
@@ -365,7 +369,7 @@
    "id": "sql-index-transactions-10",
    "type": "sql",
    "level": 2,
-   "prompt": "Transfère 30 litres de la cuve `A` vers la cuve `B`, seulement si `A` contient au moins 30 litres. Sinon, aucune cuve ne change. Aucun état à moitié fait ne doit rester en cas de panne. Les deux cuves existent toujours, et les autres ne bougent pas. Garde la dernière ligne du départ pour afficher le résultat.",
+   "prompt": "Transfère 30 litres de la cuve `A` vers la cuve `B`, seulement si `A` contient au moins 30 litres. Sinon, aucune cuve ne change. Aucun état à moitié fait ne doit rester en cas de panne : à chaque écriture enregistrée, la somme des litres doit être celle du départ. Un test caché le vérifie. Les deux cuves existent toujours, et les autres ne bougent pas. Garde la dernière ligne du départ pour afficher le résultat.",
    "setup": "CREATE TABLE cuve (nom TEXT PRIMARY KEY, litres INTEGER NOT NULL CHECK (litres >= 0));\nINSERT INTO cuve VALUES ('A', 50), ('B', 10), ('C', 5);",
    "starter": "-- écris tes instructions ici\n\nSELECT nom, litres FROM cuve ORDER BY nom;",
    "expected": [
@@ -426,9 +430,22 @@
        37
       ]
      ]
+    },
+    {
+     "setup": "PRAGMA foreign_keys = ON;\nCREATE TABLE cuve (nom TEXT PRIMARY KEY, litres INTEGER NOT NULL CHECK (litres >= 0));\nINSERT INTO cuve VALUES ('A', 40), ('B', 15);\nCREATE TABLE somme_depart (total INTEGER PRIMARY KEY);\nINSERT INTO somme_depart VALUES (55);\nCREATE TABLE controle (total INTEGER REFERENCES somme_depart(total) DEFERRABLE INITIALLY DEFERRED);\nINSERT INTO controle VALUES (55);\nCREATE TRIGGER suivi AFTER UPDATE ON cuve BEGIN\n  UPDATE controle SET total = (SELECT SUM(litres) FROM cuve);\nEND;",
+     "expected": [
+      [
+       "A",
+       10
+      ],
+      [
+       "B",
+       45
+      ]
+     ]
     }
    ],
-   "explain": "La condition doit décider des deux écritures à la fois. Un seul `UPDATE` est déjà atomique ; avec deux, il faut `BEGIN` et `COMMIT`, et le test ne doit pas lire la valeur déjà diminuée. Les tests vérifient l'état final, pas la présence de la transaction : contrôle ce point toi-même.",
+   "explain": "La condition doit décider des deux écritures à la fois. Un seul `UPDATE` est déjà atomique ; avec deux, il faut `BEGIN` et `COMMIT`, et le test ne doit pas lire la valeur déjà diminuée. Un test caché refuse deux `UPDATE` enregistrés séparément. Mais il ne voit pas un `COMMIT` oublié : sans lui, rien n'est gardé, même si le `SELECT` affiche le bon résultat.",
    "source": "https://www.sqlite.org/lang_transaction.html"
   }
  ]
