@@ -2,6 +2,8 @@ import { RUN_TIMEOUT_MS } from '../config'
 import type { PyTest, Row, SqlCase } from '../content/types'
 import { finish, sameRows, type RunResult } from './harness'
 
+declare const __PYODIDE_VERSION__: string
+
 export class RunTimeout extends Error {}
 export class RuntimeUnavailable extends Error {}
 
@@ -27,7 +29,7 @@ class Runtime {
       })
       ready.catch(() => {})
       this.slot = { worker, ready }
-      worker.postMessage({ type: 'init', base: new URL('pyodide/', document.baseURI).href })
+      worker.postMessage({ type: 'init', base: new URL(`pyodide/${__PYODIDE_VERSION__}/`, document.baseURI).href })
     }
     return this.slot.ready
   }

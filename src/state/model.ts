@@ -12,7 +12,11 @@ export const CAUSES = {
 } as const
 export type Cause = keyof typeof CAUSES
 
-export interface Attempt { ex: string; skill: string; day: Day; ok: boolean; production: boolean; first: boolean }
+export interface Attempt {
+  ex: string; skill: string; day: Day; ok: boolean; production: boolean
+  /** Right on the first run, without trial and error. */
+  clean: boolean
+}
 export interface BossTry { id: string; day: Day; solved: boolean; alone: boolean; minutes: number; plan: string; cause: Cause | null }
 export interface Note { id: string; front: string; back: string; day: Day }
 
@@ -40,9 +44,8 @@ function review(s: State, id: string, ok: boolean, today: Day): State['reviews']
   return { ...s.reviews, [id]: schedule(prev, ok, today) }
 }
 
-export function answer(s: State, ex: Exercise, skill: string, ok: boolean, today: Day): State {
-  const first = !s.attempts.some((a) => a.ex === ex.id)
-  const attempt: Attempt = { ex: ex.id, skill, day: today, ok, production: PRODUCTION.has(ex.type), first }
+export function answer(s: State, ex: Exercise, skill: string, ok: boolean, today: Day, clean = ok): State {
+  const attempt: Attempt = { ex: ex.id, skill, day: today, ok, production: PRODUCTION.has(ex.type), clean }
   return { ...s, attempts: [...s.attempts, attempt], reviews: review(s, ex.id, ok, today) }
 }
 
@@ -110,7 +113,7 @@ export function station(s: State, skill: Skill): Station {
   for (const [i, a] of production.entries()) {
     const prev = production[i - 1]
     if (!a.ok) held = false
-    else if (prev && daysBetween(prev.day, a.day) >= HELD_AFTER_DAYS) held = true
+    else if (a.clean && prev && daysBetween(prev.day, a.day) >= HELD_AFTER_DAYS) held = true
   }
   return { status: held ? 'tenue' : done === total ? 'acquise' : 'en-cours', done, total }
 }
@@ -133,7 +136,7 @@ export function parseState(text: string): State | null {
   try { v = JSON.parse(text) } catch { return null }
   if (!isObj(v) || v.version !== 1) return null
   const ok =
-    listOf(v.attempts, (a) => typeof a.ex === 'string' && typeof a.skill === 'string' && isDay(a.day) && typeof a.ok === 'boolean' && typeof a.production === 'boolean' && typeof a.first === 'boolean') &&
+    listOf(v.attempts, (a) => typeof a.ex === 'string' && typeof a.skill === 'string' && isDay(a.day) && typeof a.ok === 'boolean' && typeof a.production === 'boolean' && typeof a.clean === 'boolean') &&
     isObj(v.reviews) && Object.values(v.reviews).every((r) => isObj(r) && typeof r.streak === 'number' && isDay(r.last) && isDay(r.due)) &&
     isObj(v.lessons) && Object.values(v.lessons).every(isDay) &&
     Array.isArray(v.sessions) && v.sessions.every(isDay) &&

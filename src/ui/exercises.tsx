@@ -1,0 +1,301 @@
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import type { Bug, CodeEx, Exercise, Fill, Mcq, Parsons, Predict, Recall, SqlEx } from '../content/types'
+import { loadSolution } from '../content/load'
+import { fillCode, sameOutput } from '../content/validate'
+import { readTables, runPython, runSql, RunTimeout, warm, type SqlRun } from '../run/runner'
+import type { RunResult } from '../run/harness'
+import { Code, Paragraphs, Rich, Rows } from './bits'
+
+const Editor = lazy(() => import('./Editor'))
+
+/** `clean` is false when the code needed several runs. */
+export type Done = (ok: boolean, clean?: boolean) => void
+interface Props<T> { ex: T; skillId: string; seed: number; onDone: Done; locked: boolean }
+
+/** Stable shuffle, never the original order when it would give the answer away. */
+export function shuffle<T>(xs: T[], seed: number): T[] {
+  const out = [...xs]
+  let n = (seed * 2654435761 + 1) >>> 0
+  for (let i = out.length - 1; i > 0; i--) {
+    n = (Math.imul(n, 1664525) + 1013904223) >>> 0
+    const j = Math.floor((n / 2 ** 32) * (i + 1))
+    ;[out[i], out[j]] = [out[j]!, out[i]!]
+  }
+  return out.length > 1 && out.every((x, i) => x === xs[i]) ? [...out.slice(1), out[0]!] : out
+}
+
+export function ExerciseView(p: Props<Exercise>) {
+  const { ex } = p
+  switch (ex.type) {
+    case 'recall': return <RecallView {...p} ex={ex} />
+    case 'mcq': return <McqView {...p} ex={ex} />
+    case 'predict': return <PredictView {...p} ex={ex} />
+    case 'bug': return <BugView {...p} ex={ex} />
+    case 'parsons': return <ParsonsView {...p} ex={ex} />
+    case 'fill': return <FillView {...p} ex={ex} />
+    case 'code': return <CodeView {...p} ex={ex} />
+    case 'sql': return <SqlView {...p} ex={ex} />
+  }
+}
+
+export function FreeRecall({ prompt, answer, onDone, locked }: { prompt: string; answer: string; onDone: Done; locked: boolean }) {
+  const [text, setText] = useState('')
+  const [shown, setShown] = useState(false)
+  const reveal = (e: FormEvent) => { e.preventDefault(); setShown(true) }
+  return (
+    <form onSubmit={reveal}>
+      <h2 className="prompt"><Rich text={prompt} /></h2>
+      <label className="field">Ta réponse, de mémoire
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} readOnly={shown} autoFocus />
+      </label>
+      {!shown && <div className="actions"><button className="primary" disabled={!text.trim()}>Comparer</button>
+        <button type="button" className="secondary" onClick={() => { setShown(true); onDone(false) }}>Je ne sais pas</button></div>}
+      {shown && <div className="model-answer" role="status"><h3>Réponse modèle</h3><Paragraphs text={answer} /></div>}
+      {shown && !locked && <div className="actions">
+        <button type="button" className="primary" onClick={() => onDone(true)}>J’avais l’essentiel</button>
+        <button type="button" className="secondary" onClick={() => onDone(false)}>À revoir</button>
+      </div>}
+    </form>
+  )
+}
+
+const RecallView = ({ ex, onDone, locked }: Props<Recall>) =>
+  <FreeRecall prompt={ex.prompt} answer={ex.answer} onDone={onDone} locked={locked} />
+
+function McqView({ ex, onDone, locked, seed }: Props<Mcq>) {
+  const order = useMemo(() => shuffle(ex.choices.map((_, i) => i), seed), [ex, seed])
+  const [picked, setPicked] = useState<number | null>(null)
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); if (picked !== null) onDone(picked === ex.answer) }}>
+      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      {ex.code && <Code>{ex.code}</Code>}
+      <fieldset className="choices" disabled={locked}>
+        <legend className="sr">Choix</legend>
+        {order.map((i) => (
+          <label key={i} className="choice" data-state={locked && i === ex.answer ? 'right' : locked && i === picked ? 'wrong' : undefined}>
+            <input type="radio" name={ex.id} checked={picked === i} onChange={() => setPicked(i)} />
+            <span><Rich text={ex.choices[i]!} /></span>
+          </label>
+        ))}
+      </fieldset>
+      {!locked && <div className="actions"><button className="primary" disabled={picked === null}>Vérifier</button>
+        <button type="button" className="secondary" onClick={() => onDone(false)}>Je ne sais pas</button></div>}
+    </form>
+  )
+}
+
+function PredictView({ ex, onDone, locked }: Props<Predict>) {
+  const [text, setText] = useState('')
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onDone(sameOutput(text, ex.answer)) }}>
+      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <Code>{ex.code}</Code>
+      <label className="field">Ce qui s’affiche
+        <textarea className="mono" rows={Math.max(2, ex.answer.split('\n').length)} value={text} readOnly={locked} autoFocus
+          autoCapitalize="off" autoCorrect="off" spellCheck={false} onChange={(e) => setText(e.target.value)} />
+      </label>
+      {!locked && <div className="actions"><button className="primary" disabled={!text.trim()}>Vérifier</button>
+        <button type="button" className="secondary" onClick={() => onDone(false)}>Je ne sais pas</button></div>}
+      {locked && <div className="model-answer"><h3>Sortie réelle</h3><Code>{ex.answer}</Code></div>}
+    </form>
+  )
+}
+
+function BugView({ ex, onDone, locked }: Props<Bug>) {
+  const [picked, setPicked] = useState<number | null>(null)
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); if (picked) onDone(picked === ex.answer) }}>
+      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <fieldset className="code-lines" disabled={locked}>
+        <legend className="hint">Choisis la ligne fautive.</legend>
+        {ex.code.split('\n').map((l, i) => (
+          <label key={i} className="code-line" data-state={locked && i + 1 === ex.answer ? 'right' : locked && i + 1 === picked ? 'wrong' : undefined}>
+            <input type="radio" name={ex.id} checked={picked === i + 1} onChange={() => setPicked(i + 1)} disabled={!l.trim()} />
+            <span className="num" aria-hidden="true">{i + 1}</span><code>{l || ' '}</code>
+          </label>
+        ))}
+      </fieldset>
+      {!locked && <div className="actions"><button className="primary" disabled={!picked}>Vérifier</button>
+        <button type="button" className="secondary" onClick={() => onDone(false)}>Je ne sais pas</button></div>}
+      {locked && <div className="model-answer"><h3>Ligne {ex.answer} corrigée</h3><Code>{ex.fix || '(ligne supprimée)'}</Code></div>}
+    </form>
+  )
+}
+
+function ParsonsView({ ex, onDone, locked, seed }: Props<Parsons>) {
+  const bank = useMemo(() => shuffle([...ex.lines, ...ex.distractors], seed), [ex, seed])
+  const [chosen, setChosen] = useState<number[]>([])
+  const code = chosen.map((i) => bank[i]!)
+  const move = (at: number, by: number) => setChosen((c) => {
+    const to = at + by
+    if (to < 0 || to >= c.length) return c
+    const next = [...c];[next[at], next[to]] = [next[to]!, next[at]!]
+    return next
+  })
+  return (
+    <div>
+      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <p className="hint">Touche les lignes dans l’ordre. {ex.distractors.length > 1 ? 'Certaines sont en trop.' : 'Une ligne est en trop.'}</p>
+      <ol className="assembly" aria-label="Ton programme">
+        {code.length === 0 && <li className="empty">Ton programme se construit ici.</li>}
+        {code.map((l, at) => (
+          <li key={chosen[at]}>
+            <button type="button" className="strip" disabled={locked} onClick={() => setChosen((c) => c.filter((_, i) => i !== at))} aria-label={`Retirer : ${l.trim()}`}><code>{l}</code></button>
+            {!locked && <span className="nudge">
+              <button type="button" disabled={at === 0} onClick={() => move(at, -1)} aria-label={`Monter : ${l.trim()}`}>▲</button>
+              <button type="button" disabled={at === code.length - 1} onClick={() => move(at, 1)} aria-label={`Descendre : ${l.trim()}`}>▼</button>
+            </span>}
+          </li>
+        ))}
+      </ol>
+      {!locked && <div className="bank" role="group" aria-label="Lignes disponibles">
+        {bank.map((l, i) => !chosen.includes(i) && <button key={i} type="button" className="strip" onClick={() => setChosen((c) => [...c, i])}><code>{l}</code></button>)}
+      </div>}
+      {locked && code.join('\n') !== ex.lines.join('\n') && <div className="model-answer"><h3>Programme attendu</h3><Code>{ex.lines.join('\n')}</Code></div>}
+      {!locked && <div className="actions"><button className="primary" disabled={!code.length} onClick={() => onDone(code.join('\n') === ex.lines.join('\n'))}>Vérifier</button>
+        <button type="button" className="secondary" onClick={() => onDone(false)}>Je ne sais pas</button></div>}
+    </div>
+  )
+}
+
+function FillView({ ex, onDone, locked, seed }: Props<Fill>) {
+  const options = useMemo(() => shuffle(ex.options, seed), [ex, seed])
+  const [answers, setAnswers] = useState<string[]>(ex.blanks.map(() => ''))
+  const next = answers.indexOf('')
+  const parts = ex.code.split('___')
+  const set = (i: number, v: string) => setAnswers((a) => a.with(i, v))
+  return (
+    <div>
+      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <pre className="code"><code>{parts.map((p, i) => (
+        <span key={i}>{p}{i < ex.blanks.length && (
+          <button type="button" className={i === next ? 'blank blank-next' : 'blank'} disabled={locked || !answers[i]} onClick={() => set(i, '')}
+            data-state={locked ? (ex.blanks[i]!.includes(answers[i]!) ? 'right' : 'wrong') : undefined}
+            aria-label={answers[i] ? `Trou ${i + 1} : ${answers[i]}, retirer` : `Trou ${i + 1}, vide`}>{answers[i] || ' '}</button>
+        )}</span>
+      ))}</code></pre>
+      {!locked && <div className="chips" role="group" aria-label="Propositions">
+        {options.map((o) => <button key={o} type="button" className="chip" disabled={next < 0} onClick={() => set(next, o)}><code>{o}</code></button>)}
+      </div>}
+      {locked && !answers.every((a, i) => ex.blanks[i]!.includes(a)) && <div className="model-answer"><h3>Version complète</h3><Code>{fillCode(ex.code, ex.blanks.map((b) => b[0]!))}</Code></div>}
+      {!locked && <div className="actions"><button className="primary" disabled={next >= 0} onClick={() => onDone(answers.every((a, i) => ex.blanks[i]!.includes(a)))}>Vérifier</button>
+        <button type="button" className="secondary" onClick={() => onDone(false)}>Je ne sais pas</button></div>}
+    </div>
+  )
+}
+
+type Busy = 'loading' | 'ready' | 'running' | 'unavailable'
+
+function useRuntime(lang: 'python' | 'sql') {
+  const [busy, setBusy] = useState<Busy>('loading')
+  const alive = useRef(true)
+  const load = () => {
+    setBusy('loading')
+    warm(lang).then(() => alive.current && setBusy('ready'), () => alive.current && setBusy('unavailable'))
+  }
+  useEffect(() => { alive.current = true; load(); return () => { alive.current = false } }, [lang])
+  return { busy, setBusy, load }
+}
+
+function RunBar({ busy, load, run, giveUp, label, lang }: { busy: Busy; load: () => void; run: () => void; giveUp: () => void; label: string; lang: string }) {
+  return (
+    <div className="actions">
+      {busy === 'unavailable'
+        ? <button className="primary" onClick={load}>Recharger {lang}</button>
+        : <button className="primary" disabled={busy !== 'ready'} onClick={run}>{busy === 'loading' ? `Chargement de ${lang}…` : busy === 'running' ? 'Exécution…' : label}</button>}
+      <button className="secondary" onClick={giveUp}>Voir une solution</button>
+      {busy === 'unavailable' && <p className="error" role="alert">{lang} n’a pas pu se charger. Vérifie ta connexion, puis recharge.</p>}
+    </div>
+  )
+}
+
+const TIMEOUT = 'Arrêté après 8 secondes. Cherche une boucle qui ne se termine pas.'
+
+function Solution({ skillId, exId }: { skillId: string; exId: string }) {
+  const [code, setCode] = useState<string | null>(null)
+  useEffect(() => { void loadSolution(skillId, exId).then(setCode, () => setCode('')) }, [skillId, exId])
+  if (code === null) return null
+  return <details className="model-answer"><summary>Une solution possible</summary>{code ? <Code>{code}</Code> : <p>Solution indisponible hors ligne.</p>}</details>
+}
+
+function CodeView({ ex, skillId, onDone, locked }: Props<CodeEx>) {
+  const [code, setCode] = useState(ex.starter)
+  const [result, setResult] = useState<RunResult | null>(null)
+  const [message, setMessage] = useState('')
+  const runs = useRef(0)
+  const { busy, setBusy, load } = useRuntime('python')
+  const visible = Math.ceil(ex.tests.length / 3)
+
+  const run = async () => {
+    if (busy !== 'ready' || locked) return
+    setBusy('running'); setMessage(''); runs.current++
+    try {
+      const r = await runPython(code, ex.tests)
+      setResult(r); setBusy('ready')
+      if (r.ok) onDone(true, runs.current === 1)
+    } catch (e) {
+      setResult(null)
+      setMessage(e instanceof RunTimeout ? TIMEOUT : 'L’exécution a échoué. Relance.')
+      load()
+    }
+  }
+  const hiddenFailed = result?.tests.slice(visible).filter((t) => !t.ok).length ?? 0
+  return (
+    <div>
+      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <div className="examples"><h3>Exemples</h3><ul>{ex.tests.slice(0, visible).map((t, i) => {
+        const r = result?.tests[i]
+        return <li key={i} data-state={r ? (r.ok ? 'right' : 'wrong') : undefined}><code>{t.call}</code> donne <code>{t.expected}</code>{r && (r.ok ? <span className="ok-text"> réussi</span> : <span className="bad-text"> obtenu : <code>{r.got}</code></span>)}</li>
+      })}</ul></div>
+      <Suspense fallback={<p className="quiet">Chargement de l’éditeur…</p>}><Editor value={ex.starter} lang="python" onChange={setCode} onRun={run} /></Suspense>
+      <div role="status" className="run-output">
+        {message && <p className="error">{message}</p>}
+        {result?.error && <p className="error"><code>{result.error}</code></p>}
+        {result && !result.error && !result.ok && <p className="error">{hiddenFailed > 0 ? `${hiddenFailed} test${hiddenFailed > 1 ? 's cachés échouent' : ' caché échoue'}. Pense aux cas limites de l’énoncé.` : 'Un exemple ne donne pas le bon résultat.'}</p>}
+        {result?.stdout && <><h3>Affiché par ton code</h3><Code>{result.stdout}</Code></>}
+      </div>
+      {locked ? <Solution skillId={skillId} exId={ex.id} /> : <RunBar busy={busy} load={load} run={run} giveUp={() => onDone(false)} label="Lancer les tests" lang="Python" />}
+    </div>
+  )
+}
+
+function SqlView({ ex, skillId, onDone, locked }: Props<SqlEx>) {
+  const [query, setQuery] = useState(ex.starter)
+  const [result, setResult] = useState<SqlRun | null>(null)
+  const [message, setMessage] = useState('')
+  const [tables, setTables] = useState<Awaited<ReturnType<typeof readTables>>>([])
+  const runs = useRef(0)
+  const { busy, setBusy, load } = useRuntime('sql')
+  useEffect(() => { let on = true; readTables(ex.setup).then((t) => on && setTables(t), () => {}); return () => { on = false } }, [ex])
+
+  const run = async () => {
+    if (busy !== 'ready' || locked) return
+    setBusy('running'); setMessage(''); runs.current++
+    try {
+      const r = await runSql(query, [{ setup: ex.setup, expected: ex.expected }, ...ex.extra], ex.ordered)
+      setResult(r); setBusy('ready')
+      if (r.ok) onDone(true, runs.current === 1)
+    } catch (e) {
+      setResult(null)
+      setMessage(e instanceof RunTimeout ? TIMEOUT : 'L’exécution a échoué. Relance.')
+      load()
+    }
+  }
+  return (
+    <div>
+      <h2 className="prompt"><Rich text={ex.prompt} /></h2>
+      <div className="tables">{tables.map((t) => <Rows key={t.name} caption={t.name} columns={t.columns} rows={t.rows} />)}</div>
+      <Suspense fallback={<p className="quiet">Chargement de l’éditeur…</p>}><Editor value={ex.starter} lang="sql" onChange={setQuery} onRun={run} /></Suspense>
+      <div role="status" className="run-output">
+        {message && <p className="error">{message}</p>}
+        {result?.error && <p className="error"><code>{result.error}</code></p>}
+        {result && !result.error && <>
+          {!result.ok && <p className="error">{result.cases[0] ? 'Juste sur ces tables, faux sur d’autres données. Pense aux NULL et aux doublons.' : 'Ce n’est pas encore le résultat attendu.'}</p>}
+          <Rows caption="Ton résultat" columns={result.columns} rows={result.rows} />
+          {!result.cases[0] && <Rows caption="Résultat attendu" columns={[]} rows={ex.expected} />}
+        </>}
+      </div>
+      {locked ? <Solution skillId={skillId} exId={ex.id} /> : <RunBar busy={busy} load={load} run={run} giveUp={() => onDone(false)} label="Exécuter la requête" lang="SQL" />}
+    </div>
+  )
+}
